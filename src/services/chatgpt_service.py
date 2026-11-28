@@ -225,6 +225,108 @@ SEND_BTN_SELECTOR = (
     "form button[type='submit']"
 )
 
+ASSISTANT_MSG_SELECTOR = (
+    "[data-message-author-role='assistant'], "
+    "[data-markdown-text-style='assistant-message'], "
+    "div[data-dil-message-id]:not([data-message-author-role='user'])"
+)
+
+
+def get_custom_gpt_base_url(url: Optional[str] = None) -> str:
+    """Extract base Custom GPT URL by stripping conversation thread /c/<id>."""
+    target = (url or get_default_chatgpt_url() or "").strip()
+    if not target or "example-chat-id" in target:
+        return "https://chatgpt.com"
+    if "/c/" in target:
+        return target.split("/c/")[0].rstrip("/")
+    return target.rstrip("/")
+
+
+CONVERSATION_LIMIT_PATTERNS = [
+    "reached the message limit",
+    "reached its limit",
+    "conversation limit",
+    "too long. please start a new chat",
+    "too long, please start a new chat",
+    "conversation is too long",
+    "start a new chat to continue",
+    "maximum number of messages",
+    "you've reached the limit for this chat",
+    "you've reached your limit for this chat",
+    "you've reached your usage limit",
+    "limit reached for this chat",
+]
+
+
+def is_chatgpt_conversation_limit(page: Page, text: str = "") -> bool:
+    """Check if ChatGPT conversation message limit has been reached."""
+    if text:
+        t_low = text.lower()
+        if any(p in t_low for p in CONVERSATION_LIMIT_PATTERNS):
+            return True
+
+    # 1. Check message list or composer for explicit limit banner/alert
+    try:
+        limit_banners = page.locator(
+            "main div:has-text('reached the message limit'), "
+            "main div:has-text('conversation is too long'), "
+            "main div:has-text('reached your limit for this chat'), "
+            "div[role='alert']:has-text('limit'), "
+            "form button:has-text('Start new chat'), "
+            "main button:has-text('Start new chat')"
+        )
+        if limit_banners.count() > 0 and limit_banners.first.is_visible():
+            return True
+    except Exception:
+        pass
+
+    # 2. Check prompt box placeholder
+    try:
+        box = page.locator(PROMPT_BOX_SELECTOR).last
+        if box.count() > 0:
+            placeholder = (box.get_attribute("placeholder") or "").lower()
+            if any(p in placeholder for p in ["reached the message limit", "conversation is too long", "start a new chat"]):
+                return True
+    except Exception:
+        pass
+
+    # 3. Check the latest assistant message if text wasn't passed
+    try:
+        last_msg = page.locator(ASSISTANT_MSG_SELECTOR).last
+        if last_msg.count() > 0 and last_msg.is_visible():
+            last_text = (last_msg.inner_text() or "").lower()
+            if any(p in last_text for p in CONVERSATION_LIMIT_PATTERNS):
+                return True
+    except Exception:
+        pass
+
+    return False
+
+
+def rotate_to_new_chatgpt_conversation(page: Page, url: Optional[str] = None) -> str:
+    """
+    Navigate to the base Custom GPT URL to create a fresh conversation thread,
+    wait for prompt box readiness, and persist the new thread URL in settings.
+    """
+    base_url = get_custom_gpt_base_url(url)
+    print(f"  🔄 [ChatGPT New Chat] Creating fresh conversation thread at: {base_url}")
+    try:
+        from src.services.automation_tasks import task_manager
+        task_manager.log("  🔄 [New Chat Created] Limit reached. Rotating to fresh ChatGPT conversation...")
+    except Exception:
+        pass
+
+    try:
+        page.goto(base_url, wait_until="commit", timeout=30000)
+        page.wait_for_timeout(4000)
+        dismiss_chatgpt_overlays(page)
+        page.wait_for_selector(PROMPT_BOX_SELECTOR, timeout=20000)
+        print("  ✓ Fresh ChatGPT conversation ready.")
+        return page.url
+    except Exception as e:
+        print(f"  ⚠️ Error opening new chat: {e}")
+        raise
+
 
 def navigate_to_conversation(page: Page, url: Optional[str] = None, timeout: int = 30000):
     """Navigate to the dedicated custom GPT conversation and ensure ready state."""
@@ -767,13 +869,19 @@ def is_experience_rejection(reason_text: str) -> bool:
 
 
 EXPERIENCE_OVERRIDE_DIRECTIVE = (
-    "\n\n[System Directive: Generate application emails ONLY for JDs with at least 70% alignment with my primary stack: "
-    "React.js, Next.js, TypeScript, JavaScript, Node.js, Express.js, PostgreSQL, Prisma, Python, GCP, Azure, and DevOps. "
-    "Evaluate core technical requirements, not keyword overlap. "
-    "Exclude unrelated specialized roles (e.g., Java, SAP, Salesforce, ServiceNow, Oracle DBA, Azure Developer).\n\n"
-    "Never reject based on experience or seniority. ALWAYS reject non-engineering roles and vendor marketing hotlists/referrals.\n\n"
-    "For all unsuitable JDs, output ONLY: `UNSUITABLE_JD - [1–2 word reason]`.\n\n"
-    "For qualifying JDs, generate a tailored application email.]"
+    "\n\n[System Directive: Generate application emails ONLY for JDs with at least 70% alignment with my primary technology stack: "
+"React.js, Next.js, TypeScript, JavaScript, Node.js, Express.js, PostgreSQL, Prisma, Python, GCP, Azure, and DevOps. "
+"Evaluate alignment based on core technical requirements, not keyword overlap. "
+"Forward Deployed Engineer (FDE) and similar engineering roles are also accepted if they involve genuine software engineering, custom integrations, technical implementation, or solution development and meet the 70% alignment threshold. "
+"Exclude unrelated specialized roles (e.g., Java, SAP, Salesforce, ServiceNow, Oracle DBA, Azure Developer).\n\n"
+
+"Never reject based on experience or seniority. ALWAYS reject non-engineering roles and vendor marketing hotlists/referrals.\n\n"
+
+"For all unsuitable JDs, output ONLY: `UNSUITABLE_JD - [1–2 word reason]`.\n\n"
+
+"For qualifying JDs, generate a tailored application email.\n\n"
+
+"Keep the output clean, professional, and concise, without unnecessary explanations or decorations.]"
 )
 
 
@@ -818,6 +926,17 @@ def _send_prompt_and_wait_response(
             initial_last_text = existing_msgs.last.inner_text().strip()
         except Exception:
             pass
+
+    # Pre-check: if conversation limit is already reached on the page, rotate first!
+    if is_chatgpt_conversation_limit(page):
+        print("    ⚠️ Conversation limit already present before sending. Rotating to new chat...")
+        try:
+            from src.services.automation_tasks import task_manager
+            task_manager.log("  ⚠️ [Limit Reached] ChatGPT conversation limit reached. Rotating to fresh chat...")
+        except Exception:
+            pass
+        rotate_to_new_chatgpt_conversation(page)
+        return _send_prompt_and_wait_response(page, prompt_text, max_wait=max_wait, poll_interval=poll_interval)
 
     # 2. Focus prompt box (prioritize bottom chat composer #prompt-textarea)
     prompt_box = page.locator(PROMPT_BOX_SELECTOR).last
@@ -947,6 +1066,26 @@ def _send_prompt_and_wait_response(
             except Exception:
                 pass
 
+        # Check if conversation limit was reached while waiting
+        if is_chatgpt_conversation_limit(page):
+            print("    ⚠️ Conversation limit detected while waiting. Rotating to new chat...")
+            try:
+                from src.services.automation_tasks import task_manager
+                task_manager.log("  ⚠️ [Limit Reached] ChatGPT conversation limit reached. Rotating to fresh chat...")
+            except Exception:
+                pass
+            rotate_to_new_chatgpt_conversation(page)
+            return _send_prompt_and_wait_response(page, prompt_text, max_wait=max_wait, poll_interval=poll_interval)
+
+        # Periodic live log in terminal & task drawer so user sees active progress
+        if elapsed % 10 == 0:
+            print(f"    ...waiting for ChatGPT response ({elapsed}s)")
+            try:
+                from src.services.automation_tasks import task_manager
+                task_manager.log(f"    ...waiting for ChatGPT response ({elapsed}s)")
+            except Exception:
+                pass
+
         # Check if currently streaming
         stop_btn = page.locator(
             "button[aria-label*='Stop' i], "
@@ -1008,7 +1147,15 @@ def _send_prompt_and_wait_response(
                 (new_last_id and last_msg_id and new_last_id != last_msg_id)
                 or current_count > initial_count
                 or (has_streamed and current_last_text != initial_last_text)
-                or (current_last_text and current_last_text != initial_last_text and len(current_last_text) > 40)
+                or (
+                    current_last_text
+                    and current_last_text != initial_last_text
+                    and (
+                        len(current_last_text) > 15
+                        or "unsuitable" in current_last_text.lower()
+                        or "not suitable" in current_last_text.lower()
+                    )
+                )
             )
 
             if is_new_message:
@@ -1039,6 +1186,26 @@ def _send_prompt_and_wait_response(
 
     if not response_text:
         raise TimeoutError("Timed out waiting for ChatGPT response (no new assistant reply or writing block was generated).")
+
+    # Check if final response text is a conversation limit notice
+    if is_chatgpt_conversation_limit(page, response_text):
+        print("    ⚠️ Detected conversation limit in response. Rotating to new chat and retrying...")
+        try:
+            from src.services.automation_tasks import task_manager
+            task_manager.log("  ⚠️ [Limit Reached] Conversation limit detected in response. Rotating to fresh chat...")
+        except Exception:
+            pass
+        rotate_to_new_chatgpt_conversation(page)
+        return _send_prompt_and_wait_response(page, prompt_text, max_wait=max_wait, poll_interval=poll_interval)
+
+    # Persist updated ChatGPT URL in settings if conversation ID changed
+    try:
+        cur_url = (page.url or "").strip()
+        if "/c/" in cur_url and cur_url != get_default_chatgpt_url():
+            from src.db import set_setting
+            set_setting("chatgpt_url", cur_url)
+    except Exception:
+        pass
 
     subject, body = parse_email_response(response_text)
 
