@@ -90,6 +90,17 @@
 - Check passed: ADR 0003 accepted and recorded.
 - Status: PASSED.
 
+## Stage 1: Foundation
+
+### [2026-11-29 15:44] Step 1.1: Test Setup
+- Installed `pytest` and `httpx`; updated `requirements.txt`.
+- Created directory hierarchy: `tests/unit`, `tests/fixtures`, `tests/integration`.
+- Configured root `pytest.ini` and `tests/conftest.py` setting `REACH_DRY_RUN=1` and loading `.env`.
+- Added smoke tests in `tests/unit/test_smoke.py`.
+- Check passed: One command (`python3 -m pytest`) runs all tests successfully.
+- Status: PASSED.
+
+
 
 
 
