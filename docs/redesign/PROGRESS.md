@@ -75,6 +75,15 @@
 - Check passed: Baseline folder created and verified.
 - Status: PASSED.
 
+### [2026-11-29 11:16] Step 0.6: Close Audit Gaps
+- Investigated and documented all 3 audit gaps in `docs/redesign/baseline/audit_gaps.md`:
+  - Gap 1: "Answer with AI" UI button: Confirmed it does not exist as a button in current UI (only filter pill and AI Suggested approval buttons exist; automated generation is CLI-only). Unified function and UI button will be built in Stage 4.6 / Stage 6.
+  - Gap 2: `/api/notifications`: Confirmed route does not exist. Notifications are entirely client-side via Web Audio and HTML5 Notification API.
+  - Gap 3: `src/*.py` shims: Confirmed shims exist in `src/__init__.py`, `services/__init__.py`, and `db/__init__.py`. Re-export shim strategy validated for Stages 2-4.
+- Check passed: Detailed findings recorded in `docs/redesign/baseline/audit_gaps.md`.
+- Status: PASSED.
+
+
 
 
 
