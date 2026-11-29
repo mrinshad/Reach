@@ -1,0 +1,67 @@
+{
+  "total_posts": 7057,
+  "by_category": {
+    "DRAFT_PORTAL": 4672,
+    "EMAIL_OUTREACH": 1546,
+    "EASY_APPLY": 796,
+    "INDEED_APPLY": 43
+  },
+  "by_status": {
+    "DISCOVERED": 4606,
+    "REJECTED": 1384,
+    "SENT": 1021,
+    "REQUIRES_QUESTIONNAIRE": 24,
+    "NOT_FOUND": 19,
+    "EMAIL_GENERATED": 3
+  },
+  "by_category_and_status": [
+    {
+      "category": "DRAFT_PORTAL",
+      "status": "DISCOVERED",
+      "count": 4569
+    },
+    {
+      "category": "DRAFT_PORTAL",
+      "status": "REJECTED",
+      "count": 103
+    },
+    {
+      "category": "EASY_APPLY",
+      "status": "REJECTED",
+      "count": 796
+    },
+    {
+      "category": "EMAIL_OUTREACH",
+      "status": "SENT",
+      "count": 1021
+    },
+    {
+      "category": "EMAIL_OUTREACH",
+      "status": "REJECTED",
+      "count": 485
+    },
+    {
+      "category": "EMAIL_OUTREACH",
+      "status": "DISCOVERED",
+      "count": 37
+    },
+    {
+      "category": "EMAIL_OUTREACH",
+      "status": "EMAIL_GENERATED",
+      "count": 3
+    },
+    {
+      "category": "INDEED_APPLY",
+      "status": "REQUIRES_QUESTIONNAIRE",
+      "count": 24
+    },
+    {
+      "category": "INDEED_APPLY",
+      "status": "NOT_FOUND",
+      "count": 19
+    }
+  ],
+  "screening_questions": 906,
+  "dismissed_roles": 1296,
+  "activity_logs": 1511
+}

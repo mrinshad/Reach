@@ -51,6 +51,31 @@
 - Check passed: One dry-run send left Gmail's Sent folder completely unchanged.
 - Status: PASSED.
 
+### [2026-11-29 11:13] Step 0.5: Baseline Record
+- Exported `docs/redesign/baseline/counts.json`:
+  - Total posts: 7,056
+  - Categories: DRAFT_PORTAL (4,671), EMAIL_OUTREACH (1,546), EASY_APPLY (796), INDEED_APPLY (43)
+  - Statuses: DISCOVERED (4,605), REJECTED (1,384), SENT (1,021), REQUIRES_QUESTIONNAIRE (24), NOT_FOUND (19), EMAIL_GENERATED (3)
+  - Question bank: 906 screening questions (all answered)
+  - Dismissed roles: 1,296
+  - Activity logs: 1,511
+- Exported `docs/redesign/baseline/openapi.json`: Full 78-endpoint REST schema.
+- Captured 9 screen baseline screenshots into `docs/redesign/baseline/screenshots/`:
+  - `01_analytics.png` (Dashboard Overview)
+  - `02_crawlers.png` (Job Crawlers Hub)
+  - `03_discovered.png` (Discovered Jobs)
+  - `04_easy_apply.png` (LinkedIn Easy Apply)
+  - `05_indeed_apply.png` (Indeed Job Portal)
+  - `06_question_bank.png` (Screening Question Bank)
+  - `07_review.png` (Review & Drafts)
+  - `08_sent.png` (Sent & History)
+  - `09_dismissed_roles.png` (Dismissed Roles Registry)
+- Benchmarked journey click counts into `docs/redesign/baseline/journey_clicks.md`:
+  - Total baseline clicks across 7 journeys: 32 clicks.
+- Check passed: Baseline folder created and verified.
+- Status: PASSED.
+
+
 
 
 
