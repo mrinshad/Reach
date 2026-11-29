@@ -10,6 +10,8 @@ from src.db import update_post_email
 import os
 import sys
 import re
+import json
+import subprocess
 import time
 import random
 import threading
@@ -86,12 +88,49 @@ def is_valid_email(email: str) -> bool:
     return bool(_EMAIL_REGEX.match(email))
 
 
+_thread_local = threading.local()
+
+def get_current_task_run_id() -> Optional[str]:
+    return getattr(_thread_local, "current_run_id", None)
+
+def get_current_task_lane() -> Optional[str]:
+    return getattr(_thread_local, "current_lane", None)
+
+def get_task_lane(item: Dict[str, Any]) -> str:
+    metadata = item.get("metadata") or {}
+    source = str(metadata.get("source") or "").lower()
+    task_type = str(item.get("type") or "").lower()
+    name = str(item.get("name") or "").lower()
+
+    if "linkedin" in source or "linkedin" in name or "easy" in source or "easy_apply" in task_type:
+        return "linkedin"
+    elif "indeed" in source or "indeed" in name:
+        return "indeed"
+    elif "chatgpt" in task_type or "chatgpt" in name or "gmail" in task_type or "gmail" in name:
+        return "ai_outreach"
+    else:
+        return "general"
+
+
 class TaskManager:
-    """Thread-safe task state tracker and centralized sequential execution queue."""
+    """Thread-safe multi-lane task manager with strict domain mutexes and strain governor."""
     def __init__(self):
-        self._lock = threading.Lock()
-        self._queue_lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._queue_lock = threading.RLock()
         self.queue: List[Dict[str, Any]] = []
+        self.active_tasks: Dict[str, Dict[str, Any]] = {}
+        self.max_concurrent: int = 1
+        self.concurrency_mode: str = "sequential"
+        self._lane_locks = {
+            "linkedin": threading.Lock(),
+            "indeed": threading.Lock(),
+            "ai_outreach": threading.Lock(),
+            "general": threading.Semaphore(2),
+        }
+        self._task_cancel_events: Dict[str, threading.Event] = {}
+        self._task_pause_events: Dict[str, threading.Event] = {}
+        self._task_procs: Dict[str, Any] = {}
+        self._task_contexts: Dict[str, Any] = {}
         self._worker_thread: Optional[threading.Thread] = None
         self._cancel_requested = threading.Event()
         self._pause_event = threading.Event()
@@ -104,7 +143,7 @@ class TaskManager:
         self._current_task_type: Optional[str] = None
         self._current_task_params: Optional[Dict[str, Any]] = None
         self.state: Dict[str, Any] = {
-            "status": "idle",       # idle | running | completed | error
+            "status": "idle",
             "task_name": "",
             "short_name": "",
             "snippet": "",
@@ -118,57 +157,528 @@ class TaskManager:
             "crawl_stats": None,
         }
 
+        # Try to load saved concurrency mode from DB settings
+        try:
+            from src.db.settings import get_setting
+            saved_mode = get_setting("concurrency_mode")
+            if saved_mode in ("sequential", "balanced", "turbo"):
+                self.concurrency_mode = saved_mode
+                self.max_concurrent = 1 if saved_mode == "sequential" else (3 if saved_mode == "turbo" else 2)
+        except Exception:
+            pass
+
+        self.recoverable_tasks: List[Dict[str, Any]] = []
+
+        # Stage recoverable tasks from persistent backup for interactive confirmation (NO auto-dispatch)
+        self._load_recovery_staging()
+
+    def _get_backup_filepath(self) -> str:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        return os.path.join(root, "src", ".task_queue_backup.json")
+
+    def _get_recovery_filepath(self) -> str:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        return os.path.join(root, "src", ".task_queue_recovery.json")
+
+    def _save_queue_backup(self):
+        try:
+            backup_file = self._get_backup_filepath()
+            serializable_queue = []
+            with self._queue_lock:
+                for item in self.queue:
+                    serializable_queue.append({
+                        "id": item["id"],
+                        "type": item["type"],
+                        "name": item["name"],
+                        "short_name": item.get("short_name", ""),
+                        "snippet": item.get("snippet", ""),
+                        "args": list(item.get("args", ())),
+                        "kwargs": item.get("kwargs", {}),
+                        "metadata": item.get("metadata", {}),
+                        "enqueued_at": item.get("enqueued_at", time.time()),
+                    })
+            serializable_active = []
+            with self._lock:
+                for r_id, t_info in self.active_tasks.items():
+                    raw = t_info.get("raw_item") or {}
+                    serializable_active.append({
+                        "id": r_id,
+                        "type": raw.get("type") or t_info.get("type", "crawler"),
+                        "name": raw.get("name") or t_info.get("task_name", "Task"),
+                        "short_name": raw.get("short_name") or t_info.get("short_name", ""),
+                        "snippet": raw.get("snippet") or t_info.get("snippet", ""),
+                        "args": list(raw.get("args") or t_info.get("args") or []),
+                        "kwargs": raw.get("kwargs") or t_info.get("kwargs") or {},
+                        "metadata": raw.get("metadata") or t_info.get("metadata", {}),
+                        "enqueued_at": raw.get("enqueued_at") or t_info.get("started_at", time.time()),
+                        "interrupted": True,
+                    })
+            tmp_f = backup_file + ".tmp"
+            with open(tmp_f, "w", encoding="utf-8") as f:
+                json.dump({"queue": serializable_queue, "active": serializable_active}, f, indent=2)
+            os.replace(tmp_f, backup_file)
+        except Exception:
+            pass
+
+    def _load_recovery_staging(self):
+        """
+        Check for interrupted or preserved tasks from previous session in recovery file, backup file, or DB.
+        Stages them in self.recoverable_tasks for interactive confirmation when user opens UI.
+        DOES NOT auto-dispatch to keep startup clean, quiet, and low-memory.
+        """
+        recovery_file = self._get_recovery_filepath()
+        backup_file = self._get_backup_filepath()
+        tasks = []
+
+        # 1. Dedicated recovery file
+        if os.path.exists(recovery_file):
+            try:
+                with open(recovery_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                tasks = data.get("recovery_queue", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+            except Exception:
+                tasks = []
+
+        # 2. PostgreSQL settings backup if empty
+        if not tasks:
+            try:
+                from src.db.settings import get_setting
+                db_data_str = get_setting("task_queue_recovery")
+                if db_data_str:
+                    db_data = json.loads(db_data_str)
+                    tasks = db_data.get("recovery_queue", []) if isinstance(db_data, dict) else (db_data if isinstance(db_data, list) else [])
+            except Exception:
+                pass
+
+        # 3. Queue backup file if empty
+        if not tasks and os.path.exists(backup_file):
+            try:
+                with open(backup_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                active_raw = data.get("active", []) if isinstance(data, dict) else []
+                queued_raw = data.get("queue", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+                # Crucial: Active in-flight tasks were interrupted mid-run. Mark them and place at the head of the queue!
+                for at in active_raw:
+                    at["interrupted"] = True
+                tasks = active_raw + queued_raw
+            except Exception:
+                tasks = []
+
+        if not tasks:
+            return
+
+        # Mark any lingering dead "running" activity logs in PostgreSQL as stopped
+        try:
+            from src.db.activity_logs import cleanup_orphaned_running_logs
+            cleanup_orphaned_running_logs(older_than_minutes=0)
+        except Exception:
+            pass
+
+        with self._queue_lock:
+            self.recoverable_tasks = []
+            for t in tasks:
+                t_type = t.get("type", "crawler")
+                meta = t.get("metadata", {})
+                is_interrupted = bool(t.get("interrupted"))
+                item = {
+                    "id": t.get("id") or f"task_rec_{int(time.time() * 1000)}_{random.randint(1000, 9999)}",
+                    "type": t_type,
+                    "name": t.get("name", "Task"),
+                    "short_name": t.get("short_name", "Crawler"),
+                    "snippet": t.get("snippet", ""),
+                    "args": t.get("args", ()),
+                    "kwargs": t.get("kwargs", {}),
+                    "metadata": meta,
+                    "enqueued_at": t.get("enqueued_at", time.time()),
+                    "interrupted": is_interrupted,
+                }
+                self.recoverable_tasks.append(item)
+
+            if self.recoverable_tasks:
+                interrupted_c = sum(1 for t in self.recoverable_tasks if t.get("interrupted"))
+                extra_msg = f" (including {interrupted_c} in-flight task(s) interrupted mid-run)" if interrupted_c > 0 else ""
+                print(f"ℹ️ Preserved {len(self.recoverable_tasks)} task(s) from previous session{extra_msg}. Staged for interactive user confirmation.")
+
+    def get_recovery_status(self) -> Dict[str, Any]:
+        """Return whether recoverable tasks from previous session are waiting for user action."""
+        with self._queue_lock:
+            interrupted_c = sum(1 for t in self.recoverable_tasks if t.get("interrupted"))
+            return {
+                "has_recoverable": len(self.recoverable_tasks) > 0,
+                "count": len(self.recoverable_tasks),
+                "interrupted_count": interrupted_c,
+                "tasks": [
+                    {
+                        "id": t["id"],
+                        "name": t["name"],
+                        "short_name": t.get("short_name", ""),
+                        "snippet": t.get("snippet", ""),
+                        "type": t.get("type", "crawler"),
+                        "metadata": t.get("metadata", {}),
+                        "enqueued_at": t.get("enqueued_at", time.time()),
+                        "interrupted": bool(t.get("interrupted")),
+                    }
+                    for t in self.recoverable_tasks
+                ]
+            }
+
+    def resume_recoverable_tasks(self) -> int:
+        """Move staged recoverable tasks into the live execution queue and begin processing."""
+        with self._queue_lock:
+            if not self.recoverable_tasks:
+                return 0
+            count = len(self.recoverable_tasks)
+            for t in self.recoverable_tasks:
+                runner = self._resolve_runner_for_item(t)
+                args = t.get("args") or ()
+                if not args:
+                    meta = t.get("metadata", {})
+                    source = meta.get("source", "linkedin")
+                    query = meta.get("query")
+                    loc = meta.get("location")
+                    time_filter = meta.get("time_filter", "24h")
+                    cycles = meta.get("cycles") or 20
+                    pacing = meta.get("pacing")
+                    max_jobs = meta.get("max_jobs") or (cycles * 5)
+                    if source in ("linkedin_jobs", "easy_apply"):
+                        args = (query, loc, time_filter, cycles, pacing, max_jobs)
+                    elif source in ("indeed", "indeed_jobs"):
+                        args = (query, loc, time_filter, cycles, max_jobs)
+                    elif source == "infopark":
+                        args = ()
+                    else:
+                        args = (query, loc, time_filter, cycles)
+
+                t["runner"] = runner
+                t["args"] = args
+                self.queue.append(t)
+
+            self.recoverable_tasks = []
+            self._save_queue_backup()
+
+        # Clean recovery persistence files
+        rec_f = self._get_recovery_filepath()
+        if os.path.exists(rec_f):
+            try:
+                os.remove(rec_f)
+            except Exception:
+                pass
+        try:
+            from src.db.settings import set_setting
+            set_setting("task_queue_recovery", "")
+        except Exception:
+            pass
+
+        print(f"✓ Resumed {count} task(s) into live queue upon user confirmation.")
+        threading.Thread(target=self._dispatch_next, daemon=True).start()
+        return count
+
+    def discard_recoverable_tasks(self) -> int:
+        """Discard staged recoverable tasks and wipe persistent backup files without running anything."""
+        with self._queue_lock:
+            count = len(self.recoverable_tasks)
+            self.recoverable_tasks = []
+
+        rec_f = self._get_recovery_filepath()
+        if os.path.exists(rec_f):
+            try:
+                os.remove(rec_f)
+            except Exception:
+                pass
+
+        backup_file = self._get_backup_filepath()
+        try:
+            with open(backup_file, "w", encoding="utf-8") as f:
+                json.dump({"queue": []}, f, indent=2)
+        except Exception:
+            pass
+
+        try:
+            from src.db.settings import set_setting
+            set_setting("task_queue_recovery", "")
+        except Exception:
+            pass
+
+        print(f"✓ Discarded {count} recoverable task(s) upon user request. Zero tasks launched.")
+        return count
+
+    def _check_memory_headroom(self) -> bool:
+        """Ensure system has sufficient available RAM (>1000MB) before launching a parallel worker."""
+        try:
+            res = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=1)
+            if res.returncode == 0:
+                free = 0
+                inactive = 0
+                page_size = 4096
+                for line in res.stdout.splitlines():
+                    if "page size of" in line:
+                        parts = line.split("page size of")
+                        if len(parts) > 1:
+                            page_size = int(parts[1].strip().split()[0])
+                    elif "Pages free:" in line:
+                        free = int(line.split(":")[1].strip().rstrip("."))
+                    elif "Pages inactive:" in line:
+                        inactive = int(line.split(":")[1].strip().rstrip("."))
+                avail_mb = ((free + inactive) * page_size) / (1024 * 1024)
+                return avail_mb > 1000.0
+        except Exception:
+            pass
+        return True
+
+    def _dispatch_next(self):
+        """Evaluate queue and spawn parallel worker for available lanes within concurrency limits."""
+        with self._queue_lock:
+            if not self.queue:
+                return
+
+            with self._lock:
+                active_count = len(self.active_tasks)
+                if active_count >= self.max_concurrent:
+                    return
+
+            if active_count > 0 and not self._check_memory_headroom():
+                print("⚠️ PC Memory pressure elevated. Deferring next parallel worker launch...")
+                return
+
+            selected_index = -1
+            selected_item = None
+            selected_lane = None
+
+            for idx, item in enumerate(self.queue):
+                lane = get_task_lane(item)
+                lane_lock = self._lane_locks.get(lane)
+                if lane_lock and lane_lock.acquire(blocking=False):
+                    selected_index = idx
+                    selected_item = item
+                    selected_lane = lane
+                    break
+
+            if selected_item is None:
+                return
+
+            del self.queue[selected_index]
+            self._save_queue_backup()
+
+        worker = threading.Thread(
+            target=self._execute_lane_worker,
+            args=(selected_item, selected_lane),
+            daemon=True,
+            name=f"Worker-{selected_lane}-{selected_item['id']}"
+        )
+        worker.start()
+
+        with self._lock:
+            if len(self.active_tasks) < self.max_concurrent:
+                threading.Thread(target=self._dispatch_next, daemon=True).start()
+
+    def _execute_lane_worker(self, item: Dict[str, Any], lane: str):
+        from src.db.activity_logs import create_activity_log
+        lane_lock = self._lane_locks.get(lane)
+        run_id = item["id"]
+        _thread_local.current_run_id = run_id
+        _thread_local.current_lane = lane
+
+        cancel_evt = threading.Event()
+        pause_evt = threading.Event()
+        pause_evt.set()
+
+        with self._lock:
+            self._task_cancel_events[run_id] = cancel_evt
+            self._task_pause_events[run_id] = pause_evt
+            now = time.time()
+            task_info = {
+                "id": run_id,
+                "lane": lane,
+                "task_name": item["name"],
+                "short_name": item.get("short_name") or item["name"],
+                "snippet": item.get("snippet", ""),
+                "type": item.get("type", "task"),
+                "current_step": "Initializing...",
+                "total_items": 1,
+                "completed_items": 0,
+                "status": "running",
+                "started_at": now,
+                "finished_at": None,
+                "logs": [f"[{time.strftime('%H:%M:%S')}] Started {item['name']} (Lane: {lane.upper()})"],
+                "error": None,
+                "metadata": item.get("metadata", {}),
+                "args": list(item.get("args") or ()),
+                "kwargs": dict(item.get("kwargs") or {}),
+                "raw_item": {
+                    "id": item.get("id", run_id),
+                    "type": item.get("type", "crawler"),
+                    "name": item.get("name", "Task"),
+                    "short_name": item.get("short_name", ""),
+                    "snippet": item.get("snippet", ""),
+                    "args": list(item.get("args") or ()),
+                    "kwargs": item.get("kwargs") or {},
+                    "metadata": item.get("metadata") or {},
+                    "enqueued_at": item.get("enqueued_at", now),
+                },
+            }
+            self.active_tasks[run_id] = task_info
+            self._current_run_id = run_id
+            self._current_task = item
+            self._current_task_type = item.get("type") or "task"
+            self._current_task_params = item.get("metadata") or {}
+            self.state = dict(task_info)
+
+        # Immediately persist active task state so mid-run interruption is fully recoverable
+        self._save_queue_backup()
+
+        create_activity_log(
+            log_id=run_id,
+            task_type=item.get("type") or "task",
+            task_name=item.get("name", "Task"),
+            short_name=item.get("short_name", ""),
+            parameters=item.get("metadata") or {},
+            total_items=1,
+        )
+
+        runner = item.get("runner")
+        if not runner or not callable(runner):
+            runner = self._resolve_runner_for_item(item)
+
+        args = item.get("args", ())
+        kwargs = item.get("kwargs", {})
+
+        try:
+            if runner and callable(runner):
+                runner(*args, **kwargs)
+            else:
+                self.fail_task(f"Could not resolve executable runner for {item.get('name')}")
+        except Exception as e:
+            if not cancel_evt.is_set():
+                self.fail_task(str(e))
+        finally:
+            with self._lock:
+                self.active_tasks.pop(run_id, None)
+                self._task_cancel_events.pop(run_id, None)
+                self._task_pause_events.pop(run_id, None)
+                self._task_procs.pop(run_id, None)
+                self._task_contexts.pop(run_id, None)
+                if not self.active_tasks:
+                    self.state["status"] = "idle"
+                else:
+                    last_id = list(self.active_tasks.keys())[-1]
+                    self.state = dict(self.active_tasks[last_id])
+
+            # Persist updated queue and active state immediately upon task completion/finish
+            self._save_queue_backup()
+
+            if lane_lock:
+                try:
+                    lane_lock.release()
+                except Exception:
+                    pass
+
+            time.sleep(2.0)
+            self._dispatch_next()
+
+    def _resolve_runner_for_item(self, item: Dict[str, Any]):
+        t_type = (item.get("type") or "").strip().lower()
+        metadata = item.get("metadata") or {}
+        source = str(metadata.get("source") or "").lower()
+
+        if t_type in ("crawler", "scraper", "easy_apply_scraper"):
+            if source == "infopark":
+                return globals().get("run_infopark_scraper")
+            elif source in ("linkedin_jobs", "easy_apply"):
+                return globals().get("run_linkedin_easy_apply_scraper")
+            elif source in ("indeed", "indeed_jobs"):
+                return globals().get("run_indeed_apply_scraper")
+            else:
+                return globals().get("run_linkedin_scraper")
+        elif t_type in ("chatgpt", "chatgpt_batch"):
+            return globals().get("run_chatgpt_batch")
+        elif t_type in ("gmail", "gmail_batch"):
+            return globals().get("run_send_batch_drafts")
+        elif t_type == "easy_apply":
+            return globals().get("run_single_easy_apply")
+        elif t_type == "easy_apply_batch":
+            return globals().get("run_batch_easy_apply")
+        elif t_type == "indeed_apply":
+            return globals().get("run_single_indeed_apply")
+        elif t_type == "indeed_apply_batch":
+            return globals().get("run_batch_indeed_apply")
+        return None
+
     def set_active_proc(self, proc):
         with self._lock:
             self._active_proc = proc
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id:
+                self._task_procs[run_id] = proc
 
     def clear_active_proc(self):
         with self._lock:
             self._active_proc = None
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id:
+                self._task_procs.pop(run_id, None)
 
     def set_active_context(self, context):
         with self._lock:
             self._active_context = context
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id:
+                self._task_contexts[run_id] = context
 
     def clear_active_context(self):
         with self._lock:
             self._active_context = None
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id:
+                self._task_contexts.pop(run_id, None)
 
     def is_cancel_requested(self) -> bool:
+        run_id = getattr(_thread_local, "current_run_id", None)
+        if run_id and run_id in self._task_cancel_events:
+            return self._task_cancel_events[run_id].is_set()
         return self._cancel_requested.is_set()
 
     def is_paused(self) -> bool:
+        run_id = getattr(_thread_local, "current_run_id", None)
+        if run_id and run_id in self._task_pause_events:
+            return not self._task_pause_events[run_id].is_set()
         with self._lock:
             return self.state.get("status") == "paused" or not self._pause_event.is_set()
 
     def check_pause(self):
-        """Block loop execution safely while task is paused."""
-        while not self._pause_event.is_set():
-            if self._cancel_requested.is_set():
-                break
-            time.sleep(0.5)
+        run_id = getattr(_thread_local, "current_run_id", None)
+        pause_evt = self._task_pause_events.get(run_id) if run_id else self._pause_event
+        cancel_evt = self._task_cancel_events.get(run_id) if run_id else self._cancel_requested
+        if pause_evt:
+            while not pause_evt.is_set():
+                if cancel_evt and cancel_evt.is_set():
+                    break
+                time.sleep(0.5)
 
     def pause_active_task(self, task_id: Optional[str] = None) -> bool:
-        """Pause the currently executing automation task without terminating it."""
-        import signal
-        import subprocess
+        """Pause a specific running task or the active task without terminating it."""
         with self._lock:
-            if self.state["status"] != "running":
+            target_id = task_id or (list(self.active_tasks.keys())[-1] if self.active_tasks else self._current_run_id)
+            if not target_id:
                 return False
 
-            self._pause_event.clear()
-            self.state["status"] = "paused"
+            pause_evt = self._task_pause_events.get(target_id)
+            if pause_evt:
+                pause_evt.clear()
+
+            t_info = self.active_tasks.get(target_id) or self.state
+            t_info["status"] = "paused"
             now = time.time()
-            self.state["paused_at"] = now
-            task_name = self.state.get("task_name") or "Task"
+            t_info["paused_at"] = now
+            task_name = t_info.get("task_name") or "Task"
             entry = f"[{time.strftime('%H:%M:%S')}] ⏸️ Task paused by user: {task_name}"
-            self.state["logs"].append(entry)
+            if "logs" in t_info:
+                t_info["logs"].append(entry)
             print(entry)
 
-            # If there's an active subprocess, pause it and its children via SIGSTOP
-            if self._active_proc:
+            proc = self._task_procs.get(target_id) or self._active_proc
+            if proc:
                 try:
-                    c_res = subprocess.run(["pgrep", "-P", str(self._active_proc.pid)], capture_output=True, text=True, timeout=2)
+                    c_res = subprocess.run(["pgrep", "-P", str(proc.pid)], capture_output=True, text=True, timeout=2)
                     if c_res.returncode == 0 and c_res.stdout:
                         for cpid in c_res.stdout.strip().split():
                             if cpid.isdigit():
@@ -176,36 +686,29 @@ class TaskManager:
                                     os.kill(int(cpid), signal.SIGSTOP)
                                 except Exception:
                                     pass
-                    os.kill(self._active_proc.pid, signal.SIGSTOP)
+                    os.kill(proc.pid, signal.SIGSTOP)
                 except Exception as e:
-                    print(f"Error pausing process {self._active_proc.pid}: {e}")
+                    print(f"Error pausing process {proc.pid}: {e}")
 
-            run_id = self._current_run_id or f"task_{int(now * 1000)}"
-            self._paused_tasks[run_id] = {
-                "id": run_id,
-                "task_name": self.state.get("task_name", ""),
-                "short_name": self.state.get("short_name", ""),
-                "snippet": self.state.get("snippet", ""),
-                "current_step": self.state.get("current_step", ""),
-                "completed_items": self.state.get("completed_items", 0),
-                "total_items": self.state.get("total_items", 1),
+            self._paused_tasks[target_id] = {
+                "id": target_id,
+                "task_name": t_info.get("task_name", ""),
+                "short_name": t_info.get("short_name", ""),
+                "snippet": t_info.get("snippet", ""),
+                "current_step": t_info.get("current_step", ""),
+                "completed_items": t_info.get("completed_items", 0),
+                "total_items": t_info.get("total_items", 1),
                 "paused_at": now,
-                "started_at": self.state.get("started_at"),
-                "logs": list(self.state.get("logs", [])),
-                "proc": self._active_proc,
-                "context": self._active_context,
-                "task_item": self._current_task,
-                "task_type": self._current_task_type,
-                "task_params": self._current_task_params,
+                "started_at": t_info.get("started_at"),
+                "logs": list(t_info.get("logs", [])),
+                "proc": proc,
+                "context": self._task_contexts.get(target_id) or self._active_context,
             }
             return True
 
     def resume_task(self, task_id: Optional[str] = None) -> bool:
         """Resume a paused automation task."""
-        import signal
-        import subprocess
         with self._lock:
-            # If a specific task_id is given from _paused_tasks
             target_info = None
             if task_id and task_id in self._paused_tasks:
                 target_info = self._paused_tasks.pop(task_id)
@@ -213,8 +716,8 @@ class TaskManager:
                 k = list(self._paused_tasks.keys())[-1]
                 target_info = self._paused_tasks.pop(k)
 
-            # Resume subprocess if present
-            proc = target_info.get("proc") if target_info else self._active_proc
+            tid = target_info.get("id") if target_info else task_id
+            proc = target_info.get("proc") if target_info else (self._task_procs.get(tid) if tid else self._active_proc)
             if proc:
                 try:
                     c_res = subprocess.run(["pgrep", "-P", str(proc.pid)], capture_output=True, text=True, timeout=2)
@@ -229,22 +732,25 @@ class TaskManager:
                 except Exception as e:
                     print(f"Error resuming process {proc.pid}: {e}")
 
-            # If the current active state is paused, restore it to running
-            if self.state["status"] == "paused":
-                self.state["status"] = "running"
-                self.state["paused_at"] = None
-                task_name = self.state.get("task_name") or "Task"
+            if tid and tid in self._task_pause_events:
+                self._task_pause_events[tid].set()
+
+            if tid and tid in self.active_tasks:
+                self.active_tasks[tid]["status"] = "running"
+                self.active_tasks[tid]["paused_at"] = None
+                task_name = self.active_tasks[tid].get("task_name") or "Task"
                 entry = f"[{time.strftime('%H:%M:%S')}] ▶️ Task resumed by user: {task_name}"
-                self.state["logs"].append(entry)
+                self.active_tasks[tid]["logs"].append(entry)
                 print(entry)
 
-            # Signal any waiting python thread loop to resume
+            if self.state.get("status") == "paused":
+                self.state["status"] = "running"
+                self.state["paused_at"] = None
+
             self._pause_event.set()
             return True
 
     def cancel_paused_task(self, task_id: str) -> bool:
-        """Cancel a paused task from storage and terminate its processes."""
-        import signal
         with self._lock:
             ptask = self._paused_tasks.pop(task_id, None)
             if not ptask:
@@ -269,17 +775,12 @@ class TaskManager:
                 except Exception:
                     pass
 
-            # If current active state is this paused task, mark it stopped
-            if self._current_run_id == task_id or self.state.get("status") == "paused":
-                self.state["status"] = "error"
-                self.state["error"] = "Task cancelled while paused."
-                self.state["current_step"] = "Cancelled while paused"
-                self.state["finished_at"] = time.time()
-                self._pause_event.set()
+            if task_id in self.active_tasks:
+                self.active_tasks[task_id]["status"] = "error"
+                self.active_tasks[task_id]["error"] = "Task cancelled while paused."
             return True
 
     def get_paused_tasks_summary(self) -> List[Dict[str, Any]]:
-        """Return serialized list of all currently paused tasks."""
         with self._lock:
             summary = []
             for tid, item in self._paused_tasks.items():
@@ -296,58 +797,73 @@ class TaskManager:
                 })
             return summary
 
-    def cancel_active_task(self) -> bool:
-        """Cancel the currently executing automation task and stop underlying processes/browser."""
-        import signal
+    def cancel_active_task(self, task_id: Optional[str] = None) -> bool:
+        """Cancel a specific running task or active tasks."""
+        from src.db.activity_logs import finish_activity_log
         with self._lock:
-            if self.state["status"] not in ("running", "paused"):
-                return False
-            self._cancel_requested.set()
-            self._pause_event.set()  # Unblock thread if paused
-            task_name = self.state.get("task_name") or "Task"
-            entry = f"[{time.strftime('%H:%M:%S')}] 🛑 Stopping ongoing task: {task_name}..."
-            self.state["logs"].append(entry)
-            print(entry)
+            target_ids = [task_id] if task_id else list(self.active_tasks.keys())
+            if not target_ids:
+                if self.state.get("status") in ("running", "paused") and self._current_run_id:
+                    target_ids = [self._current_run_id]
 
-            # Terminate active scraper subprocess if running
-            if self._active_proc:
-                try:
+            if not target_ids:
+                return False
+
+            for tid in target_ids:
+                evt = self._task_cancel_events.get(tid)
+                if evt:
+                    evt.set()
+                pevt = self._task_pause_events.get(tid)
+                if pevt:
+                    pevt.set()
+
+                proc = self._task_procs.get(tid) or self._active_proc
+                if proc:
                     try:
-                        os.kill(self._active_proc.pid, signal.SIGCONT)
+                        try:
+                            os.kill(proc.pid, signal.SIGCONT)
+                        except Exception:
+                            pass
+                        proc.terminate()
+                        time.sleep(0.2)
+                        if proc.poll() is None:
+                            proc.kill()
                     except Exception:
                         pass
-                    self._active_proc.terminate()
-                    time.sleep(0.3)
-                    if self._active_proc.poll() is None:
-                        self._active_proc.kill()
-                except Exception:
-                    pass
 
-            # Close active Playwright context if running
-            if self._active_context:
-                try:
-                    self._active_context.close()
-                except Exception:
-                    pass
+                ctx = self._task_contexts.get(tid) or self._active_context
+                if ctx:
+                    try:
+                        ctx.close()
+                    except Exception:
+                        pass
 
-            self.state["status"] = "error"
-            self.state["error"] = "Task stopped by user."
-            self.state["current_step"] = "Stopped by user"
-            self.state["finished_at"] = time.time()
-            self.state["logs"].append(f"[{time.strftime('%H:%M:%S')}] 🛑 {task_name} was stopped by user.")
-            if self._current_run_id:
-                started = self.state.get("started_at")
+                t_info = self.active_tasks.get(tid) or self.state
+                task_name = t_info.get("task_name") or "Task"
+                t_info["status"] = "error"
+                t_info["error"] = "Task stopped by user."
+                t_info["current_step"] = "Stopped by user"
+                t_info["finished_at"] = time.time()
+                msg = f"[{time.strftime('%H:%M:%S')}] 🛑 {task_name} was stopped by user."
+                if "logs" in t_info:
+                    t_info["logs"].append(msg)
+                print(msg)
+
+                started = t_info.get("started_at")
                 duration = max(0.0, time.time() - started) if started else 0.0
                 finish_activity_log(
-                    log_id=self._current_run_id,
+                    log_id=tid,
                     status="stopped",
                     result_summary="Stopped by user",
-                    crawl_stats=self.state.get("crawl_stats"),
-                    logs=list(self.state["logs"]),
+                    crawl_stats=t_info.get("crawl_stats"),
+                    logs=list(t_info.get("logs", [])),
                     duration_seconds=duration,
-                    completed_items=self.state.get("completed_items", 0),
-                    total_items=self.state.get("total_items", 1),
+                    completed_items=t_info.get("completed_items", 0),
+                    total_items=t_info.get("total_items", 1),
                 )
+
+            self._cancel_requested.set()
+            self._pause_event.set()
             return True
 
     def enqueue_task(
@@ -362,11 +878,6 @@ class TaskManager:
         snippet: str = "",
         task_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Thread-safe addition to FIFO queue.
-        If worker is idle, starts background sequential processor immediately.
-        If another task is active, enqueues item and returns its queue position.
-        """
         tid = task_id or f"task_{int(time.time() * 1000)}_{random.randint(1000, 9999)}"
         item = {
             "id": tid,
@@ -382,176 +893,126 @@ class TaskManager:
         }
 
         with self._queue_lock:
-            with self._lock:
-                is_currently_running = self.state["status"] == "running"
-                is_currently_paused = self.state["status"] == "paused"
+            self.queue.append(item)
+            pos = len(self.queue)
+            disp_desc = f"{item['short_name']} ({snippet})" if snippet else item["short_name"]
+            self._save_queue_backup()
 
-            if is_currently_running:
-                self.queue.append(item)
-                pos = len(self.queue)
-                disp_desc = f"{item['short_name']} ({snippet})" if snippet else item["short_name"]
-                self.log(f"Enqueued task #{pos}: {disp_desc}")
-                return {
-                    "queued": True,
-                    "task_id": tid,
-                    "position": pos,
-                    "queue_length": len(self.queue),
-                    "task_name": task_name,
-                    "short_name": item["short_name"],
-                    "snippet": item["snippet"],
-                }
-            elif is_currently_paused:
-                # Active task is paused: park it if needed and launch new task parallelly
-                with self._lock:
-                    run_id = self._current_run_id or f"paused_{int(time.time() * 1000)}"
-                    if run_id not in self._paused_tasks:
-                        self._paused_tasks[run_id] = {
-                            "id": run_id,
-                            "task_name": self.state.get("task_name", ""),
-                            "short_name": self.state.get("short_name", ""),
-                            "snippet": self.state.get("snippet", ""),
-                            "current_step": self.state.get("current_step", ""),
-                            "completed_items": self.state.get("completed_items", 0),
-                            "total_items": self.state.get("total_items", 1),
-                            "paused_at": self.state.get("paused_at", time.time()),
-                            "started_at": self.state.get("started_at"),
-                            "logs": list(self.state.get("logs", [])),
-                            "proc": self._active_proc,
-                            "context": self._active_context,
-                            "task_item": self._current_task,
-                            "task_type": self._current_task_type,
-                            "task_params": self._current_task_params,
-                        }
-                    self._active_proc = None
-                    self._active_context = None
-                    self._pause_event.set()
-                    self._cancel_requested.clear()
-                    self.state["status"] = "idle"
+        self.log(f"Enqueued task #{pos}: {disp_desc}")
+        self._dispatch_next()
 
-                self.queue.append(item)
-                parallel_worker = threading.Thread(target=self._worker_loop, daemon=True)
-                parallel_worker.start()
-                return {
-                    "queued": False,
-                    "task_id": tid,
-                    "position": 0,
-                    "queue_length": len(self.queue),
-                    "task_name": task_name,
-                    "short_name": item["short_name"],
-                    "snippet": item["snippet"],
-                    "parallel": True,
-                }
-            else:
-                self.queue.append(item)
-                if self._worker_thread is None or not self._worker_thread.is_alive():
-                    self._worker_thread = threading.Thread(target=self._worker_loop, daemon=True)
-                    self._worker_thread.start()
-                return {
-                    "queued": False,
-                    "task_id": tid,
-                    "position": 0,
-                    "queue_length": len(self.queue),
-                    "task_name": task_name,
-                    "short_name": item["short_name"],
-                    "snippet": item["snippet"],
-                }
+        with self._lock:
+            is_running_now = tid in self.active_tasks
 
-    def _worker_loop(self):
-        """Sequential queue execution worker loop."""
-        while True:
-            current_item = None
-            with self._queue_lock:
-                if not self.queue:
-                    break
-                current_item = self.queue.pop(0)
-
-            if not current_item:
-                break
-
-            self._cancel_requested.clear()
-            self._current_task = current_item
-            self._current_run_id = current_item.get("id")
-            self._current_task_type = current_item.get("type") or "task"
-            self._current_task_params = current_item.get("metadata") or {}
-            runner = current_item["runner"]
-            args = current_item.get("args", ())
-            kwargs = current_item.get("kwargs", {})
-
-            # Persist initial activity run in DB
-            create_activity_log(
-                log_id=self._current_run_id,
-                task_type=self._current_task_type,
-                task_name=current_item.get("name", "Task"),
-                short_name=current_item.get("short_name", ""),
-                parameters=self._current_task_params,
-                total_items=1,
-            )
-
-            try:
-                runner(*args, **kwargs)
-            except Exception as e:
-                if not self.is_cancel_requested():
-                    self.fail_task(str(e))
-            finally:
-                self._current_task = None
-                self._active_proc = None
-                self._active_context = None
-
-            # Pause briefly if more tasks are queued to allow the frontend poller to register completion
-            with self._queue_lock:
-                has_more = len(self.queue) > 0
-
-            if has_more:
-                time.sleep(2.5)
+        return {
+            "queued": not is_running_now,
+            "task_id": tid,
+            "position": 0 if is_running_now else pos,
+            "queue_length": len(self.queue),
+            "task_name": task_name,
+            "short_name": item["short_name"],
+            "snippet": item["snippet"],
+            "parallel": is_running_now,
+        }
 
     def cancel_queued_task(self, task_id: str) -> bool:
-        """Cancel and remove a pending task from the queue."""
         with self._queue_lock:
             for idx, item in enumerate(self.queue):
                 if item["id"] == task_id:
                     del self.queue[idx]
+                    self._save_queue_backup()
                     self.log(f"Cancelled queued task: {item.get('short_name') or item['name']}")
                     return True
         return False
 
     def clear_queue(self) -> int:
-        """Clear all pending tasks from the queue."""
         with self._queue_lock:
             count = len(self.queue)
             self.queue.clear()
+            self._save_queue_backup()
             if count > 0:
                 self.log(f"Cleared {count} queued task(s)")
             return count
 
     def get_queue_summary(self, running_remaining: float = 0.0) -> List[Dict[str, Any]]:
-        """Return a lightweight, JSON-serializable list of queued tasks with snippet descriptors and ETAs."""
+        from .timing_service import estimate_queued_task, format_duration_short
         summary = []
         cumulative_offset = max(0.0, float(running_remaining))
+        parallel_divisor = max(1, self.max_concurrent)
         with self._queue_lock:
             for item in self.queue:
                 est = estimate_queued_task(item)
                 item_duration = est.get("estimated_duration_seconds", 60.0)
-                summary.append(
-                    {
-                        "id": item["id"],
-                        "name": item["name"],
-                        "short_name": item.get("short_name") or item["name"],
-                        "snippet": item.get("snippet") or "",
-                        "type": item["type"],
-                        "metadata": item.get("metadata", {}),
-                        "enqueued_at": item.get("enqueued_at"),
-                        "estimated_duration_seconds": item_duration,
-                        "eta_display": est.get("eta_display", ""),
-                        "starts_in_seconds": round(cumulative_offset, 1),
-                        "starts_in_display": f"Starts in {format_duration_short(cumulative_offset)}" if cumulative_offset > 5 else "Starts shortly",
-                    }
-                )
-                cumulative_offset += item_duration
+                effective_duration = item_duration / parallel_divisor
+                summary.append({
+                    "id": item["id"],
+                    "name": item["name"],
+                    "short_name": item.get("short_name") or item["name"],
+                    "snippet": item.get("snippet") or "",
+                    "type": item["type"],
+                    "lane": get_task_lane(item),
+                    "metadata": item.get("metadata", {}),
+                    "enqueued_at": item.get("enqueued_at"),
+                    "estimated_duration_seconds": item_duration,
+                    "eta_display": est.get("eta_display", ""),
+                    "starts_in_seconds": round(cumulative_offset, 1),
+                    "starts_in_display": f"Starts in {format_duration_short(cumulative_offset)}" if cumulative_offset > 5 else "Starts shortly",
+                })
+                cumulative_offset += effective_duration
         return summary
 
-    def start_task(self, task_name: str, total_items: int = 1, short_name: str = "", snippet: str = ""):
+    def get_active_tasks_summary(self) -> List[Dict[str, Any]]:
         with self._lock:
-            self.state = {
+            summary = []
+            for tid, item in self.active_tasks.items():
+                summary.append({
+                    "id": item["id"],
+                    "lane": item.get("lane", "general"),
+                    "task_name": item["task_name"],
+                    "short_name": item.get("short_name", item["task_name"]),
+                    "snippet": item.get("snippet", ""),
+                    "type": item.get("type", "task"),
+                    "current_step": item.get("current_step", ""),
+                    "completed_items": item.get("completed_items", 0),
+                    "total_items": item.get("total_items", 1),
+                    "status": item.get("status", "running"),
+                    "started_at": item.get("started_at"),
+                    "logs": list(item.get("logs", [])),
+                })
+            return summary
+
+    def set_concurrency_mode(self, mode: str) -> Dict[str, Any]:
+        mode = mode.lower().strip()
+        if mode == "sequential":
+            self.max_concurrent = 1
+            self.concurrency_mode = "sequential"
+        elif mode == "turbo":
+            self.max_concurrent = 3
+            self.concurrency_mode = "turbo"
+        else:
+            self.max_concurrent = 2
+            self.concurrency_mode = "balanced"
+
+        try:
+            from src.db.settings import set_setting
+            set_setting("concurrency_mode", self.concurrency_mode)
+        except Exception:
+            pass
+
+        self.log(f"⚡ Concurrency set to {self.concurrency_mode.upper()} (max {self.max_concurrent} parallel tasks)")
+        self._dispatch_next()
+        return {
+            "concurrency_mode": self.concurrency_mode,
+            "max_concurrent": self.max_concurrent,
+            "active_count": len(self.active_tasks),
+        }
+
+    def start_task(self, task_name: str, total_items: int = 1, short_name: str = "", snippet: str = ""):
+        from src.db.activity_logs import create_activity_log, update_activity_log_progress
+        with self._lock:
+            run_id = getattr(_thread_local, "current_run_id", None) or self._current_run_id
+            now = time.time()
+            task_dict = {
                 "status": "running",
                 "task_name": task_name,
                 "short_name": short_name or task_name,
@@ -561,124 +1022,187 @@ class TaskManager:
                 "completed_items": 0,
                 "logs": [f"[{time.strftime('%H:%M:%S')}] Started {task_name}"],
                 "error": None,
-                "started_at": time.time(),
+                "started_at": now,
                 "finished_at": None,
                 "crawl_stats": None,
             }
-            if not self._current_run_id:
-                self._current_run_id = f"task_{int(time.time() * 1000)}_{random.randint(1000, 9999)}"
+            if run_id and run_id in self.active_tasks:
+                self.active_tasks[run_id].update(task_dict)
+            self.state = dict(task_dict)
+
+            if not run_id:
+                run_id = f"task_{int(now * 1000)}_{random.randint(1000, 9999)}"
+                self._current_run_id = run_id
                 self._current_task_type = "task"
                 self._current_task_params = {}
                 create_activity_log(
-                    log_id=self._current_run_id,
-                    task_type=self._current_task_type,
+                    log_id=run_id,
+                    task_type="task",
                     task_name=task_name,
                     short_name=short_name or task_name,
-                    parameters=self._current_task_params,
+                    parameters={},
                     total_items=total_items,
                 )
             else:
                 update_activity_log_progress(
-                    self._current_run_id,
+                    run_id,
                     completed_items=0,
                     logs=self.state["logs"],
                 )
 
     def log(self, message: str):
         with self._lock:
-            entry = f"[{time.strftime('%H:%M:%S')}] {message}"
+            msg_str = str(message).strip()
+            if re.match(r"^\[\d{2}:\d{2}:\d{2}\]", msg_str):
+                entry = msg_str
+            else:
+                entry = f"[{time.strftime('%H:%M:%S')}] {msg_str}"
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id and run_id in self.active_tasks:
+                t_logs = self.active_tasks[run_id].setdefault("logs", [])
+                t_logs.append(entry)
+                if len(t_logs) > 150:
+                    self.active_tasks[run_id]["logs"] = t_logs[-150:]
             self.state["logs"].append(entry)
-            # Keep last 150 log lines
             if len(self.state["logs"]) > 150:
                 self.state["logs"] = self.state["logs"][-150:]
             print(entry)
 
     def set_current_step(self, step: str):
         with self._lock:
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id and run_id in self.active_tasks:
+                self.active_tasks[run_id]["current_step"] = step
             self.state["current_step"] = step
 
     def set_total_posts(self, total: int):
         with self._lock:
-            self.state["total_items"] = max(1, total)
+            n = max(1, total)
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id and run_id in self.active_tasks:
+                self.active_tasks[run_id]["total_items"] = n
+            self.state["total_items"] = n
 
     def set_total_items(self, total: int):
         with self._lock:
-            self.state["total_items"] = max(1, total)
+            n = max(1, total)
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id and run_id in self.active_tasks:
+                self.active_tasks[run_id]["total_items"] = n
+            self.state["total_items"] = n
 
     def update_progress(self, completed: int, current_step: str = ""):
         with self._lock:
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id and run_id in self.active_tasks:
+                self.active_tasks[run_id]["completed_items"] = completed
+                if current_step:
+                    self.active_tasks[run_id]["current_step"] = current_step
             self.state["completed_items"] = completed
             if current_step:
                 self.state["current_step"] = current_step
 
     def update_step(self, step: str, completed_items: Optional[int] = None):
-        """Update active step description and optionally completed items count."""
         with self._lock:
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id and run_id in self.active_tasks:
+                self.active_tasks[run_id]["current_step"] = step
+                if completed_items is not None:
+                    self.active_tasks[run_id]["completed_items"] = completed_items
             self.state["current_step"] = step
             if completed_items is not None:
                 self.state["completed_items"] = completed_items
 
     def finish_task(self, success_message: str = "Task completed successfully.", crawl_stats: Optional[Dict[str, Any]] = None):
+        from src.db.activity_logs import finish_activity_log
         with self._lock:
+            run_id = getattr(_thread_local, "current_run_id", None) or self._current_run_id
+            t_info = self.active_tasks.get(run_id) if run_id else self.state
+            if t_info:
+                t_info["status"] = "completed"
+                t_info["current_step"] = success_message
+                t_info["finished_at"] = time.time()
+                if crawl_stats:
+                    t_info["crawl_stats"] = crawl_stats
+                msg = f"[{time.strftime('%H:%M:%S')}] ✓ {success_message}"
+                if "logs" in t_info:
+                    t_info["logs"].append(msg)
             self.state["status"] = "completed"
             self.state["current_step"] = success_message
             self.state["finished_at"] = time.time()
             if crawl_stats:
                 self.state["crawl_stats"] = crawl_stats
             self.state["logs"].append(f"[{time.strftime('%H:%M:%S')}] ✓ {success_message}")
-            if self._current_run_id:
-                started = self.state.get("started_at")
+
+            if run_id:
+                started = t_info.get("started_at") if t_info else None
                 duration = max(0.0, time.time() - started) if started else 0.0
                 finish_activity_log(
-                    log_id=self._current_run_id,
+                    log_id=run_id,
                     status="completed",
                     result_summary=success_message,
                     crawl_stats=crawl_stats or self.state.get("crawl_stats"),
-                    logs=list(self.state["logs"]),
+                    logs=list(t_info.get("logs", [])) if t_info else list(self.state["logs"]),
                     duration_seconds=duration,
-                    completed_items=self.state.get("completed_items", 0),
-                    total_items=self.state.get("total_items", 1),
+                    completed_items=t_info.get("completed_items", 0) if t_info else self.state.get("completed_items", 0),
+                    total_items=t_info.get("total_items", 1) if t_info else self.state.get("total_items", 1),
                 )
 
     def fail_task(self, error_message: str):
+        from src.db.activity_logs import finish_activity_log
         with self._lock:
+            run_id = getattr(_thread_local, "current_run_id", None) or self._current_run_id
+            t_info = self.active_tasks.get(run_id) if run_id else self.state
+            if t_info:
+                t_info["status"] = "error"
+                t_info["error"] = error_message
+                t_info["current_step"] = f"Failed: {error_message}"
+                t_info["finished_at"] = time.time()
+                msg = f"[{time.strftime('%H:%M:%S')}] ✗ Error: {error_message}"
+                if "logs" in t_info:
+                    t_info["logs"].append(msg)
             self.state["status"] = "error"
             self.state["error"] = error_message
             self.state["current_step"] = f"Failed: {error_message}"
             self.state["finished_at"] = time.time()
             self.state["logs"].append(f"[{time.strftime('%H:%M:%S')}] ✗ Error: {error_message}")
-            if self._current_run_id:
-                started = self.state.get("started_at")
+
+            if run_id:
+                started = t_info.get("started_at") if t_info else None
                 duration = max(0.0, time.time() - started) if started else 0.0
                 finish_activity_log(
-                    log_id=self._current_run_id,
+                    log_id=run_id,
                     status="error",
                     result_summary=f"Failed: {error_message}",
                     crawl_stats=self.state.get("crawl_stats"),
-                    logs=list(self.state["logs"]),
+                    logs=list(t_info.get("logs", [])) if t_info else list(self.state["logs"]),
                     duration_seconds=duration,
-                    completed_items=self.state.get("completed_items", 0),
-                    total_items=self.state.get("total_items", 1),
+                    completed_items=t_info.get("completed_items", 0) if t_info else self.state.get("completed_items", 0),
+                    total_items=t_info.get("total_items", 1) if t_info else self.state.get("total_items", 1),
                 )
 
     def clear_task(self):
         with self._lock:
-            self.state["status"] = "idle"
-            self.state["error"] = None
-            self.state["task_name"] = ""
-            self.state["short_name"] = ""
-            self.state["snippet"] = ""
-            self.state["current_step"] = ""
-            self.state["crawl_stats"] = None
+            run_id = getattr(_thread_local, "current_run_id", None)
+            if run_id:
+                self.active_tasks.pop(run_id, None)
+            if not self.active_tasks:
+                self.state["status"] = "idle"
+                self.state["error"] = None
+                self.state["task_name"] = ""
+                self.state["short_name"] = ""
+                self.state["snippet"] = ""
+                self.state["current_step"] = ""
+                self.state["crawl_stats"] = None
 
     def get_state(self) -> Dict[str, Any]:
+        from .timing_service import compute_task_timing_estimate
         with self._lock:
             st = dict(self.state)
             st["log_id"] = self._current_run_id
             curr_type = self._current_task_type or "task"
             curr_params = self._current_task_params or {}
 
-        # Real-time dynamic duration and ETA estimation
         if st.get("status") == "running":
             timing = compute_task_timing_estimate(
                 task_type=curr_type,
@@ -711,13 +1235,16 @@ class TaskManager:
             st["eta_short"] = ""
             st["eta_confidence"] = "idle"
 
+        st["active_tasks"] = self.get_active_tasks_summary()
+        st["active_count"] = len(st["active_tasks"])
+        st["concurrency_mode"] = self.concurrency_mode
+        st["max_concurrent"] = self.max_concurrent
         st["is_paused"] = (st.get("status") == "paused")
         st["paused_tasks"] = self.get_paused_tasks_summary()
         st["has_paused_tasks"] = len(st["paused_tasks"]) > 0
         st["queue"] = self.get_queue_summary(running_remaining=st.get("estimated_remaining_seconds", 0.0))
         st["queue_length"] = len(st["queue"])
         return st
-
 
 # Singleton task manager instance
 task_manager = TaskManager()

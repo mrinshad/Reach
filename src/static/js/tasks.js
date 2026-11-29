@@ -5,7 +5,11 @@
 
 function startTaskPolling() {
   if (state.pollingTimer) clearInterval(state.pollingTimer);
-  state.pollingTimer = setInterval(pollTaskStatus, 1500);
+  const syncSec = (state.config && typeof state.config.status_sync_interval === 'number')
+    ? Math.max(1, state.config.status_sync_interval)
+    : 1.5;
+  const pollIntervalMs = Math.round(syncSec * 1000);
+  state.pollingTimer = setInterval(pollTaskStatus, pollIntervalMs);
   pollTaskStatus();
 }
 
@@ -81,6 +85,39 @@ async function pollTaskStatus() {
         pulseRing.classList.add('paused');
       } else {
         pulseRing.classList.remove('paused');
+      }
+    }
+
+    // Sync Concurrency Mode selector
+    const concSel = document.getElementById('selectConcurrencyMode');
+    if (concSel && task.concurrency_mode && document.activeElement !== concSel) {
+      concSel.value = task.concurrency_mode;
+    }
+
+    // Render Secondary Active Parallel Tasks (if multiple running)
+    const multiList = document.getElementById('multiActiveTasksList');
+    if (multiList) {
+      if (task.active_tasks && task.active_tasks.length > 1) {
+        multiList.classList.remove('hidden');
+        const secondary = task.active_tasks.slice(1);
+        multiList.innerHTML = secondary.map(t => `
+          <div class="multi-active-task-card" id="activeTask_${escapeHtml(t.id)}">
+            <div class="multi-active-task-info">
+              <span class="multi-active-lane-badge">${escapeHtml(t.lane || 'lane')}</span>
+              <strong style="color: var(--text-main); font-size: 0.8rem;">${escapeHtml(t.short_name || t.task_name)}</strong>
+              <span style="color: var(--text-dim); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(t.current_step || '')}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
+              <span class="task-counter-pill" style="font-size: 0.65rem; padding: 0.1rem 0.35rem;">${t.completed_items || 0} / ${t.total_items || 1}</span>
+              <button class="btn-cancel-active-task" style="padding: 0.15rem 0.4rem; font-size: 0.68rem;" onclick="cancelSpecificActiveTask('${escapeHtml(t.id)}')" title="Stop this task">
+                <span>Stop</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        multiList.classList.add('hidden');
+        multiList.innerHTML = '';
       }
     }
 
@@ -551,7 +588,9 @@ function renderTaskLogs(logs) {
   const logList = logs || [];
   const isAtBottom = drawerEl ? (drawerEl.scrollHeight - drawerEl.scrollTop - drawerEl.clientHeight <= 60) : true;
 
-  logsEl.innerHTML = logList.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+  // Truncate rendered DOM elements to the latest 200 lines to prevent DOM bloat & memory spikes
+  const displayLogs = logList.length > 200 ? logList.slice(-200) : logList;
+  logsEl.innerHTML = displayLogs.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
 
   if (drawerEl && (isAtBottom || !state.logsUserScrolledUp)) {
     drawerEl.scrollTop = drawerEl.scrollHeight;
@@ -606,6 +645,172 @@ async function retryLastFailedTask() {
   }
 }
 
+async function changeConcurrencyMode(mode) {
+  try {
+    const res = await fetch('/api/tasks/concurrency', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: mode }),
+    });
+    if (res.ok) {
+      if (typeof showToast === 'function') {
+        showToast(`⚡ Execution mode set to ${mode.toUpperCase()}`, 'success');
+      }
+      pollTaskStatus();
+    }
+  } catch (e) {
+    console.error('Failed to change concurrency mode:', e);
+  }
+}
+
+async function cancelSpecificActiveTask(taskId) {
+  try {
+    const res = await fetch(`/api/tasks/active/cancel/${encodeURIComponent(taskId)}`, {
+      method: 'POST',
+    });
+    if (res.ok) {
+      if (typeof showToast === 'function') {
+        showToast('✓ Stopping parallel task...', 'info');
+      }
+      pollTaskStatus();
+    }
+  } catch (e) {
+    console.error('Failed to cancel active task:', e);
+  }
+}
+
+async function checkQueueRecovery() {
+  try {
+    const res = await fetch('/api/tasks/recovery-status');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.has_recoverable || data.count === 0) return;
+
+    const modal = document.getElementById('modalQueueRecovery');
+    const countText = document.getElementById('recoveryTaskCountText');
+    const listEl = document.getElementById('recoveryTasksList');
+    if (!modal || !listEl) return;
+
+    if (countText) {
+      const extra = data.interrupted_count > 0 ? ` (including ${data.interrupted_count} interrupted mid-run)` : '';
+      countText.textContent = `${data.count} task${data.count === 1 ? '' : 's'}${extra}`;
+    }
+
+    listEl.innerHTML = (data.tasks || []).map((t) => {
+      const src = (t.metadata && t.metadata.source ? t.metadata.source.toLowerCase() : '');
+      const lane = src.includes('indeed') ? 'indeed'
+        : (t.type && (t.type.includes('chatgpt') || t.type.includes('gmail'))) ? 'ai'
+        : 'linkedin';
+      const badgeText = lane === 'indeed' ? 'Indeed' : (lane === 'ai' ? 'AI Outreach' : 'LinkedIn');
+      const snippet = t.snippet || (t.metadata && t.metadata.location) || (t.metadata && t.metadata.query) || '';
+      const interruptedBadge = t.interrupted
+        ? '<span class="recovery-badge" style="background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); font-weight: 600;">⚡ Interrupted (Will Rerun)</span>'
+        : '';
+      return `
+        <div class="recovery-task-item">
+          <div class="recovery-task-info">
+            <div class="recovery-task-title">${escapeHtml(t.name || 'Task')}</div>
+            <div class="recovery-task-meta">
+              ${interruptedBadge}
+              <span class="recovery-badge ${lane}">${badgeText}</span>
+              <span>${escapeHtml(snippet)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    modal.classList.remove('hidden');
+  } catch (err) {
+    console.error('Failed to check queue recovery status:', err);
+  }
+}
+
+async function resumeRecoverableTasks() {
+  const btn = document.getElementById('btnResumeRecovery');
+  const label = document.getElementById('btnResumeRecoveryLabel');
+  const discardBtn = document.getElementById('btnDiscardRecovery');
+
+  if (btn) {
+    if (btn.dataset.clicked === 'true') return;
+    btn.dataset.clicked = 'true';
+    btn.disabled = true;
+    btn.style.pointerEvents = 'none';
+    btn.style.opacity = '0.5';
+    btn.style.cursor = 'not-allowed';
+  }
+  if (discardBtn) {
+    discardBtn.disabled = true;
+    discardBtn.style.pointerEvents = 'none';
+  }
+  if (label) label.textContent = 'Resuming...';
+
+  try {
+    const res = await fetch('/api/tasks/recovery/resume', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('modalQueueRecovery')?.classList.add('hidden');
+      if (typeof showToast === 'function') {
+        showToast(`✓ Resumed ${data.resumed_count || 'all'} task(s) into live queue`, 'success');
+      }
+      startTaskPolling();
+    } else {
+      if (typeof showToast === 'function') {
+        showToast(data.detail || 'Failed to resume tasks', 'error');
+      }
+      // Re-enable in case of actual failure
+      if (btn) {
+        btn.dataset.clicked = 'false';
+        btn.disabled = false;
+        btn.style.pointerEvents = 'auto';
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+      }
+      if (discardBtn) {
+        discardBtn.disabled = false;
+        discardBtn.style.pointerEvents = 'auto';
+      }
+      if (label) label.textContent = 'Yes, Continue Tasks';
+    }
+  } catch (err) {
+    if (typeof showToast === 'function') {
+      showToast('Error resuming tasks: ' + err.message, 'error');
+    }
+    if (btn) {
+      btn.dataset.clicked = 'false';
+      btn.disabled = false;
+      btn.style.pointerEvents = 'auto';
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+    }
+    if (discardBtn) {
+      discardBtn.disabled = false;
+      discardBtn.style.pointerEvents = 'auto';
+    }
+    if (label) label.textContent = 'Yes, Continue Tasks';
+  }
+}
+
+async function discardRecoverableTasks() {
+  const btn = document.getElementById('btnResumeRecovery');
+  const discardBtn = document.getElementById('btnDiscardRecovery');
+  if (discardBtn) {
+    discardBtn.disabled = true;
+    discardBtn.style.pointerEvents = 'none';
+  }
+  if (btn) {
+    btn.disabled = true;
+    btn.style.pointerEvents = 'none';
+  }
+  try {
+    await fetch('/api/tasks/recovery/discard', { method: 'POST' });
+  } catch (_) {}
+  document.getElementById('modalQueueRecovery')?.classList.add('hidden');
+  if (typeof showToast === 'function') {
+    showToast('Preserved tasks discarded. Queue is clean.', 'info');
+  }
+}
+
 // Global Bindings
 window.startTaskPolling = startTaskPolling;
 window.stopTaskPolling = stopTaskPolling;
@@ -614,6 +819,8 @@ window.togglePauseActiveTask = togglePauseActiveTask;
 window.resumeTask = resumeTask;
 window.cancelPausedTask = cancelPausedTask;
 window.cancelActiveTask = cancelActiveTask;
+window.cancelSpecificActiveTask = cancelSpecificActiveTask;
+window.changeConcurrencyMode = changeConcurrencyMode;
 window.retryLastFailedTask = retryLastFailedTask;
 window.cancelQueuedTask = cancelQueuedTask;
 window.clearTaskQueue = clearTaskQueue;
@@ -622,3 +829,6 @@ window.closeCrawlSummaryModal = closeCrawlSummaryModal;
 window.renderTaskLogs = renderTaskLogs;
 window.toggleTaskLogs = toggleTaskLogs;
 window.toggleTaskDrawer = toggleTaskLogs;
+window.checkQueueRecovery = checkQueueRecovery;
+window.resumeRecoverableTasks = resumeRecoverableTasks;
+window.discardRecoverableTasks = discardRecoverableTasks;

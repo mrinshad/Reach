@@ -4,7 +4,7 @@
  */
 
 let easyApplyPosts = [];
-let easyApplyStatusFilter = 'ALL';
+let easyApplyStatusFilter = 'DISCOVERED';
 let easyTableSearchQuery = '';
 const selectedEasyJobIds = new Set();
 let activeEasyModalPost = null;
@@ -91,7 +91,7 @@ function updateEasyClearFiltersButton() {
   const btn = document.getElementById('btnClearEasyFilters');
   if (!btn) return;
   const isFiltered = (
-    easyApplyStatusFilter !== 'ALL' ||
+    easyApplyStatusFilter !== 'DISCOVERED' ||
     Boolean(easyTableSearchQuery) ||
     Boolean(state.fromEasyDate) ||
     Boolean(state.toEasyDate)
@@ -100,7 +100,7 @@ function updateEasyClearFiltersButton() {
 }
 
 function clearEasyApplyFilters() {
-  easyApplyStatusFilter = 'ALL';
+  easyApplyStatusFilter = 'DISCOVERED';
   easyTableSearchQuery = '';
   state.fromEasyDate = '';
   state.toEasyDate = '';
@@ -114,7 +114,7 @@ function clearEasyApplyFilters() {
     REJECTED: document.getElementById('pillEasyDismissed'),
   };
   Object.entries(pills).forEach(([key, el]) => {
-    if (el) el.classList.toggle('active', key === 'ALL');
+    if (el) el.classList.toggle('active', key === 'DISCOVERED');
   });
 
   const searchInput = document.getElementById('easyFilterKeyword');
@@ -542,26 +542,6 @@ function dismissSingleEasyJob(postId, event) {
   }
 }
 
-      if (typeof showSnackbar === 'function') {
-        showSnackbar({
-          title: 'Job Dismissed',
-          message: `Dismissed "${title}"`,
-          type: 'warn',
-          duration: 12000,
-          action: undoAction,
-        });
-      } else {
-        showToast('✓ Job dismissed from queue', 'success');
-      }
-    } else {
-      const err = await res.json();
-      showAlert('Dismiss Failed', err.detail || 'Could not dismiss job');
-    }
-  } catch (err) {
-    showAlert('Error', err.message);
-  }
-}
-
 async function triggerSingleEasyApply(postId) {
   // Pre-check if Daily Limit or Safeguard pause is currently active
   try {
@@ -980,11 +960,12 @@ function batchCopyEasyLinks() {
 function batchDismissEasyJobs() {
   const size = selectedEasyJobIds.size;
   if (size === 0) return;
+  const ids = Array.from(selectedEasyJobIds);
   state.pendingCancelPostId = null;
-  state.pendingCancelPostIds = Array.from(selectedEasyJobIds);
+  state.pendingCancelPostIds = ids;
   state.pendingCancelSource = 'easy_apply';
   if (typeof openCancelReasonModal === 'function') {
-    openCancelReasonModal(null, `${size} selected jobs`, 'Dismissed from Easy Apply', false, 'easy_apply');
+    openCancelReasonModal(null, `${size} selected jobs`, 'Dismissed from Easy Apply', false, 'easy_apply', ids);
   }
 }
 

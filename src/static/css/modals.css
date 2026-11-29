@@ -681,3 +681,71 @@
     border-radius: 3px;
     font-family: var(--font-mono);
   }
+
+  /* ==========================================================================
+     INTERACTIVE QUEUE RECOVERY MODAL
+     ========================================================================== */
+  .recovery-task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.75rem;
+    background: var(--bg-card, #1e293b);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+    border-radius: var(--radius-sm, 6px);
+    gap: 0.75rem;
+    font-size: 0.82rem;
+  }
+  .recovery-task-item:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    background: rgba(30, 41, 59, 0.8);
+  }
+  .recovery-task-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .recovery-task-title {
+    font-weight: 600;
+    color: var(--text-main, #f8fafc);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recovery-task-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted, #94a3b8);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .recovery-badge {
+    display: inline-block;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .recovery-badge.linkedin {
+    background: rgba(10, 102, 194, 0.2);
+    color: #60a5fa;
+    border: 1px solid rgba(10, 102, 194, 0.4);
+  }
+  .recovery-badge.indeed {
+    background: rgba(37, 99, 235, 0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(37, 99, 235, 0.4);
+  }
+  .recovery-badge.ai {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+  }
+  .recovery-badge.general {
+    background: rgba(148, 163, 184, 0.2);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }

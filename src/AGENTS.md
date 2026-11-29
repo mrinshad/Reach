@@ -19,6 +19,7 @@ This directory contains the FastAPI server, background Playwright automation, da
 
 ## Agent Directives for Backend
 
-1. **Sequential Task Execution**: Automation operations must be enqueued via `task_manager.enqueue_task(...)`. Never launch concurrent Playwright browser sessions on the persistent Firefox profile.
+1. **Multi-Lane Task Execution & Domain Mutexes**: Automation operations must be enqueued via `task_manager.enqueue_task(...)`. Tasks are dispatched across domain lanes (`linkedin`, `indeed`, `ai_outreach`, `general`) honoring strict platform mutexes. Never launch concurrent browser sessions on the *same* persistent Firefox profile; parallel lanes allocate isolated profile clones or dedicated lane directories (`~/.playwright_firefox_profile_{lane}`).
+2. **PC Strain & Memory Headroom Governor**: Task concurrency is governed globally (`sequential` [1x], `balanced` [2x], `turbo` [3x]). The dispatcher automatically defers spawning additional parallel workers when host free RAM falls below 600MB.
 2. **Clean Modular Imports**: All subsystems and CLI scripts in `scripts/` import directly from designated packages (`src.services.*`, `src.db.*`, `src.api.*`). No legacy shims are used.
 3. **Database-First Data Operations**: Multi-parameter search, pagination, and sorting must be executed in PostgreSQL queries (`src/db/posts.py`), never filtered in-memory in Python.

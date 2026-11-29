@@ -21,7 +21,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "pacing_min_seconds": 6,
     "pacing_max_seconds": 12,
     "easy_apply_cycles": 8,
-    "crawler_cycles": 8
+    "crawler_cycles": 8,
+    "status_sync_interval": 3
 }
 
 
@@ -67,6 +68,11 @@ def load_config() -> Dict[str, Any]:
                 merged["crawler_cycles"] = int(db_settings["crawler_cycles"])
             except (ValueError, TypeError):
                 pass
+        if "status_sync_interval" in db_settings and db_settings["status_sync_interval"]:
+            try:
+                merged["status_sync_interval"] = max(1, int(db_settings["status_sync_interval"]))
+            except (ValueError, TypeError):
+                pass
     except Exception:
         pass
 
@@ -97,6 +103,8 @@ def save_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
             set_setting("easy_apply_cycles", str(new_config["easy_apply_cycles"]))
         if "crawler_cycles" in new_config and new_config["crawler_cycles"] is not None:
             set_setting("crawler_cycles", str(new_config["crawler_cycles"]))
+        if "status_sync_interval" in new_config and new_config["status_sync_interval"] is not None:
+            set_setting("status_sync_interval", str(max(1, int(new_config["status_sync_interval"]))))
     except Exception as e:
         print(f"Warning: Could not save settings to database: {e}")
 

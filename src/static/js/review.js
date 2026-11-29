@@ -1148,9 +1148,20 @@ function cancelBatchSelectedDrafts() {
   }, 50);
 }
 
-function openCancelReasonModal(postId, candidateName, defaultReason = '', isSpamMode = false, source = null) {
-  state.pendingCancelPostId = postId;
-  state.pendingCancelPostIds = [];
+function openCancelReasonModal(postId, candidateName, defaultReason = '', isSpamMode = false, source = null, postIds = null) {
+  if (postId) {
+    state.pendingCancelPostId = postId;
+    state.pendingCancelPostIds = [];
+  } else if (postIds && Array.isArray(postIds)) {
+    state.pendingCancelPostId = null;
+    state.pendingCancelPostIds = postIds;
+  } else if (state.pendingCancelPostIds && state.pendingCancelPostIds.length > 0) {
+    state.pendingCancelPostId = null;
+  } else {
+    state.pendingCancelPostId = null;
+    state.pendingCancelPostIds = [];
+  }
+
   if (source) {
     state.pendingCancelSource = source;
   } else if (!state.pendingCancelSource) {
@@ -1172,24 +1183,29 @@ function openCancelReasonModal(postId, candidateName, defaultReason = '', isSpam
     candidateName = p?.author_headline || p?.author_name || '';
   }
 
+  const batchCount = state.pendingCancelPostIds ? state.pendingCancelPostIds.length : 0;
   const titleEl = document.getElementById('cancelModalTitle');
   if (titleEl) {
-    titleEl.textContent = 'Dismiss Post';
+    titleEl.textContent = batchCount > 1 ? `Dismiss ${batchCount} Items` : 'Dismiss Post';
   }
 
   const descEl = document.getElementById('cancelModalDesc');
   if (descEl) {
-    descEl.innerHTML = 'Select a reason below or type a custom comment. This will be saved to your <strong>Others</strong> history.';
+    descEl.innerHTML = batchCount > 1
+      ? `Select a reason below or type a custom comment. All <strong>${batchCount} selected items</strong> will be saved to your <strong>Others</strong> history.`
+      : 'Select a reason below or type a custom comment. This will be saved to your <strong>Others</strong> history.';
   }
 
   // Update button labels
   const btnPostOnly = document.getElementById('btnDismissPostOnly');
   if (btnPostOnly) {
-    btnPostOnly.textContent = 'Dismiss Only';
+    btnPostOnly.textContent = batchCount > 1 ? `Dismiss ${batchCount} Items Only` : 'Dismiss Only';
   }
   const btnBlacklist = document.getElementById('btnDismissAndBlacklist');
   if (btnBlacklist) {
-    btnBlacklist.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg><span>🚫 Dismiss & Add to Dismissed Roles</span>`;
+    btnBlacklist.innerHTML = batchCount > 1
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg><span>🚫 Dismiss & Add Roles (${batchCount})</span>`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg><span>🚫 Dismiss & Add to Dismissed Roles</span>`;
   }
 
   const nameEl = document.getElementById('cancelModalCandidate');

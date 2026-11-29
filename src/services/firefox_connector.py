@@ -28,6 +28,27 @@ def get_default_firefox_profile_dir() -> str:
     return DEFAULT_PROFILE_DIR
 
 
+def get_lane_profile_dir(lane: Optional[str] = None) -> str:
+    """Return dedicated persistent profile directory based on execution lane."""
+    if not lane or lane == "linkedin":
+        return get_default_firefox_profile_dir()
+    lane_dir = os.path.expanduser(f"~/.playwright_firefox_profile_{lane}")
+    os.makedirs(lane_dir, exist_ok=True)
+    # Seed credentials/cookies from primary profile if lane profile is empty
+    src_cookies = os.path.join(get_default_firefox_profile_dir(), "cookies.sqlite")
+    dst_cookies = os.path.join(lane_dir, "cookies.sqlite")
+    if os.path.exists(src_cookies) and not os.path.exists(dst_cookies):
+        try:
+            for fname in ["cookies.sqlite", "key4.db", "logins.db", "cert9.db"]:
+                s = os.path.join(get_default_firefox_profile_dir(), fname)
+                d = os.path.join(lane_dir, fname)
+                if os.path.exists(s) and not os.path.exists(d):
+                    shutil.copy2(s, d)
+        except Exception:
+            pass
+    return lane_dir
+
+
 def is_profile_in_use(profile_dir: str) -> bool:
     """Check if any active process is currently running with this profile directory."""
     current_pid = os.getpid()
@@ -267,12 +288,19 @@ def launch_firefox_context(
     default_dir = get_default_firefox_profile_dir()
 
     if profile_dir is None:
-        if is_profile_in_use(default_dir):
-            print(f"  ⚡ Primary Firefox profile is currently active/paused. Allocating isolated parallel profile...")
-            profile_dir = create_cloned_profile_dir(default_dir)
+        try:
+            from src.services.automation_tasks import get_current_task_lane
+            thread_lane = get_current_task_lane()
+        except Exception:
+            thread_lane = None
+
+        target_dir = get_lane_profile_dir(thread_lane)
+        if is_profile_in_use(target_dir):
+            print(f"  ⚡ Profile {target_dir} is active/paused. Allocating isolated parallel profile...")
+            profile_dir = create_cloned_profile_dir(target_dir)
             is_temp_profile = True
         else:
-            profile_dir = default_dir
+            profile_dir = target_dir
             cleanup_stale_profile_locks(profile_dir)
     else:
         os.makedirs(profile_dir, exist_ok=True)

@@ -19,14 +19,15 @@ FIREFOX_PROFILE_DIR = os.path.expanduser("~/.playwright_firefox_profile")
 def check_firefox_session_cookies() -> Dict[str, bool]:
     """
     Safely inspect persistent Firefox cookies to verify active login sessions
-    for LinkedIn, ChatGPT, and Gmail.
+    for LinkedIn and Indeed. ChatGPT and Gmail sessions are verified on-demand
+    during task execution to avoid false-positive cookie inspection.
     """
     cookie_file = os.path.join(FIREFOX_PROFILE_DIR, "cookies.sqlite")
     results = {
         "linkedin": False,
         "indeed": False,
-        "chatgpt": False,
-        "gmail": False,
+        "chatgpt": True,
+        "gmail": True,
     }
 
     if not os.path.exists(cookie_file):
@@ -60,27 +61,6 @@ def check_firefox_session_cookies() -> Dict[str, bool]:
         if ind_row:
             results["indeed"] = True
 
-        # 2. Check ChatGPT: session token
-        cur.execute("""
-            SELECT expiry FROM moz_cookies 
-            WHERE (host LIKE '%chatgpt.com%' OR host LIKE '%openai.com%')
-              AND name LIKE '__Secure-next-auth.session-token%'
-        """)
-        cg_row = cur.fetchone()
-        if cg_row:
-            expiry = cg_row[0]
-            if expiry == 0 or expiry > now or (expiry > 1e11 and (expiry / 1000) > now):
-                results["chatgpt"] = True
-
-        # 3. Check Gmail: Google session cookies
-        cur.execute("""
-            SELECT expiry FROM moz_cookies 
-            WHERE host LIKE '%google.com%' AND name IN ('SSID', 'SAPISID', 'SID')
-        """)
-        gm_row = cur.fetchone()
-        if gm_row:
-            results["gmail"] = True
-
         con.close()
     except Exception as e:
         print(f"Health check cookie warning: {e}")
@@ -106,15 +86,11 @@ def check_database_health() -> bool:
 
 
 def get_system_health() -> Dict[str, Any]:
-    """Return consolidated health indicators for all external dependencies."""
+    """Return consolidated health indicators for external dependencies."""
     sessions = check_firefox_session_cookies()
     db_ok = check_database_health()
 
     issues = []
-    if not sessions["chatgpt"]:
-        issues.append("ChatGPT is not logged in. Please log in once in Firefox.")
-    if not sessions["gmail"]:
-        issues.append("Gmail is not logged in. Please log in once in Firefox.")
     if not db_ok:
         issues.append("PostgreSQL database connection failed.")
 
@@ -132,12 +108,12 @@ def get_system_health() -> Dict[str, Any]:
             "label": "Ready" if sessions["indeed"] else "Guest / Optional",
         },
         "chatgpt": {
-            "connected": sessions["chatgpt"],
-            "label": "Logged In" if sessions["chatgpt"] else "Not Logged In",
+            "connected": True,
+            "label": "Ready (On-Demand)",
         },
         "gmail": {
-            "connected": sessions["gmail"],
-            "label": "Logged In" if sessions["gmail"] else "Not Logged In",
+            "connected": True,
+            "label": "Ready (On-Demand)",
         },
         "database": {
             "connected": db_ok,

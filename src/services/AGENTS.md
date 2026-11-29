@@ -22,7 +22,7 @@ This directory contains the background task queue manager, Playwright browser au
 
 ## Agent Directives for Services
 
-1. **FIFO Queue Preservation**: Never run browser automation jobs directly outside of `task_manager.add_task(...)`. Concurrent Playwright sessions colliding on the same Firefox profile directory will corrupt locks and fail.
+1. **Multi-Lane Queue & Domain Mutexes**: Never run browser automation jobs directly outside of `task_manager.enqueue_task(...)`. The queue dispatcher routes tasks to independent platform lanes (`linkedin`, `indeed`, `ai_outreach`, `general`) with strict mutexes per domain to prevent concurrent collisions and account blocks. Dedicated profile directories (`get_lane_profile_dir()`) and isolated cloned contexts prevent SQLite lock contention.
 2. **Safe Human Pacing**: For LinkedIn Easy Apply, enforce realistic inter-application pauses (45s–75s) to avoid bot-flagging. If LinkedIn's pacing warning is detected, activate the safety cooldown immediately.
 3. **Humanization Delays**: Maintain randomized pacing delays (2.0s–4.5s) between actions in `chatgpt_service.py` and `gmail_service.py`. Do not eliminate delays.
 4. **90s Inactivity Watchdog**: Respect the watchdog loop in `automation_tasks.py`. If a task hangs due to an unexpected UI block or CAPTCHA, it must release locks gracefully.

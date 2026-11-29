@@ -52,20 +52,6 @@ async function fetchHealth() {
           btn.onclick = () => launchServiceLogin('linkedin');
           actionsEl.appendChild(btn);
         }
-        if (state.health.chatgpt && !state.health.chatgpt.connected) {
-          const btn = document.createElement('button');
-          btn.className = 'alert-action-btn';
-          btn.textContent = 'Log into ChatGPT';
-          btn.onclick = () => launchServiceLogin('chatgpt');
-          actionsEl.appendChild(btn);
-        }
-        if (state.health.gmail && !state.health.gmail.connected) {
-          const btn = document.createElement('button');
-          btn.className = 'alert-action-btn';
-          btn.textContent = 'Log into Gmail';
-          btn.onclick = () => launchServiceLogin('gmail');
-          actionsEl.appendChild(btn);
-        }
       }
       if (banner) banner.classList.remove('hidden');
     } else {
@@ -419,9 +405,17 @@ async function syncRealtimeData() {
   }
 }
 
+function getStatusSyncIntervalMs() {
+  const sec = (state.config && typeof state.config.status_sync_interval === 'number')
+    ? Math.max(1, state.config.status_sync_interval)
+    : 3;
+  return sec * 1000;
+}
+
 function startRealtimeSync() {
   if (state.liveSyncTimer) clearInterval(state.liveSyncTimer);
-  state.liveSyncTimer = setInterval(syncRealtimeData, 3000);
+  const intervalMs = getStatusSyncIntervalMs();
+  state.liveSyncTimer = setInterval(syncRealtimeData, intervalMs);
 }
 
 function stopRealtimeSync() {
@@ -430,6 +424,25 @@ function stopRealtimeSync() {
     state.liveSyncTimer = null;
   }
 }
+
+// Automatically throttle background polling when browser tab is hidden/minimized
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // When tab is in background, throttle to 30s to drastically reduce memory & CPU consumption
+    if (state.liveSyncTimer) {
+      clearInterval(state.liveSyncTimer);
+      state.liveSyncTimer = setInterval(syncRealtimeData, 30000);
+    }
+  } else {
+    // When tab is refocused, immediately do one sync and resume configured interval
+    syncRealtimeData();
+    startRealtimeSync();
+    if (state.pollingTimer && typeof pollTaskStatus === 'function') {
+      pollTaskStatus();
+      if (typeof startTaskPolling === 'function') startTaskPolling();
+    }
+  }
+});
 
 function filterSentApplications() {
   switchTab('tabSent');

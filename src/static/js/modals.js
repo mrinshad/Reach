@@ -270,6 +270,11 @@ function openSettingsModal() {
   const gptQuestionUrlInput = document.getElementById('settingChatGptQuestionUrl');
   if (gptQuestionUrlInput) gptQuestionUrlInput.value = state.config.chatgpt_question_url || '';
 
+  const statusIntervalSelect = document.getElementById('settingStatusInterval');
+  if (statusIntervalSelect) {
+    statusIntervalSelect.value = String(state.config.status_sync_interval || 3);
+  }
+
   updateHeadlessUI(state.config ? state.config.headless_mode : false);
   document.getElementById('settingsModal')?.classList.remove('hidden');
 }
@@ -363,6 +368,7 @@ async function saveSettings() {
     search_location: (document.getElementById('settingSearchLocation')?.value || '').trim(),
     chatgpt_url: (document.getElementById('settingChatGptUrl')?.value || '').trim(),
     chatgpt_question_url: (document.getElementById('settingChatGptQuestionUrl')?.value || '').trim(),
+    status_sync_interval: parseInt(document.getElementById('settingStatusInterval')?.value || '3', 10),
     headless_mode: !!(document.getElementById('settingHeadlessToggle') && document.getElementById('settingHeadlessToggle').checked),
   };
 
@@ -375,6 +381,8 @@ async function saveSettings() {
     if (res.ok) {
       closeSettingsModal();
       if (typeof fetchSettings === 'function') await fetchSettings();
+      if (typeof startRealtimeSync === 'function') startRealtimeSync();
+      if (typeof startTaskPolling === 'function' && state.pollingTimer) startTaskPolling();
       showToast('✓ Settings updated successfully', 'success');
     } else {
       showAlert('Save Error', 'Could not save settings.');

@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof pollTaskStatus === 'function') pollTaskStatus();
   if (typeof startRealtimeSync === 'function') startRealtimeSync();
   if (typeof fetchActivityLogCounts === 'function') fetchActivityLogCounts();
+  if (typeof checkQueueRecovery === 'function') checkQueueRecovery();
 
   window.addEventListener('hashchange', () => {
     const newHash = (window.location.hash || '').toLowerCase();

@@ -229,13 +229,13 @@
   <!-- Filter & Actions Bar (Spacious 1-Row Toolbar) -->
   <div class="easy-filter-bar">
     <div class="status-pill-group">
-      <button class="filter-pill active" id="pillEasyAll" onclick="filterEasyApplyStatus('ALL')">
+      <button class="filter-pill" id="pillEasyAll" onclick="filterEasyApplyStatus('ALL')">
         <span>All Jobs</span>
         <span class="pill-badge-count" id="countPillAll">0</span>
       </button>
-      <button class="filter-pill" id="pillEasyDiscovered" onclick="filterEasyApplyStatus('DISCOVERED')">
+      <button class="filter-pill active" id="pillEasyDiscovered" onclick="filterEasyApplyStatus('DISCOVERED')" title="Easy Apply jobs ready in queue for submission">
         <span class="pill-dot cyan"></span>
-        <span>Ready to Apply</span>
+        <span>Easy Apply (Ready)</span>
         <span class="pill-badge-count" id="countPillReady">0</span>
       </button>
       <button class="filter-pill" id="pillEasyQuestionnaire" onclick="filterEasyApplyStatus('REQUIRES_QUESTIONNAIRE')">

@@ -885,7 +885,7 @@ function batchDismissIndeedJobs() {
   state.pendingCancelPostIds = ids;
   state.pendingCancelSource = 'indeed_apply';
   if (typeof openCancelReasonModal === 'function') {
-    openCancelReasonModal(null, `${ids.length} selected Indeed jobs`, 'Dismissed from Indeed', false, 'indeed_apply');
+    openCancelReasonModal(null, `${ids.length} selected Indeed jobs`, 'Dismissed from Indeed', false, 'indeed_apply', ids);
   }
 }
 

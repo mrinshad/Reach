@@ -76,10 +76,15 @@ class SettingsPayload(BaseModel):
     headless: Optional[bool] = None
     easy_apply_cycles: Optional[int] = None
     crawler_cycles: Optional[int] = None
+    status_sync_interval: Optional[int] = None
 
 
 class HeadlessTogglePayload(BaseModel):
     headless: bool
+
+
+class ConcurrencyModePayload(BaseModel):
+    mode: str
 
 
 class ScrapePayload(BaseModel):

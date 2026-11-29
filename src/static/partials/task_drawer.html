@@ -21,6 +21,13 @@
             </div>
           </div>
           <div class="task-card-right">
+            <div class="concurrency-toggle-wrap" title="Execution Mode: Sequential uses least RAM, Balanced allows parallel execution across different sites">
+              <select id="selectConcurrencyMode" class="select-concurrency" onchange="changeConcurrencyMode(this.value)">
+                <option value="sequential">Sequential (1x)</option>
+                <option value="balanced">Balanced (2x)</option>
+                <option value="turbo">Turbo (3x)</option>
+              </select>
+            </div>
             <span class="task-eta-pill hidden" id="taskEtaPill" title="Estimated time remaining">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span id="taskEtaText">--</span>
@@ -49,10 +56,14 @@
           <div class="progress-bar-fill" id="taskProgressFill" style="width: 0%;"></div>
         </div>
 
+        <!-- Additional parallel tasks when active_count > 1 -->
+        <div class="multi-active-tasks-list hidden" id="multiActiveTasksList"></div>
+
         <div class="task-logs-drawer hidden" id="taskLogsDrawer">
           <div class="task-logs-toolbar">
-            <div class="task-logs-toolbar-left">
+            <div class="task-logs-toolbar-left" style="display: flex; align-items: center; gap: 0.5rem;">
               <span class="logs-toolbar-title">Terminal Stream</span>
+              <div id="taskLogsTabs" style="display: flex; gap: 0.25rem;"></div>
             </div>
             <div class="task-logs-toolbar-right">
               <button class="logs-history-btn" onclick="openActivityLogsView()" title="Open Activity & Run Logs History">

@@ -337,3 +337,32 @@ Network stalls or dynamic infinite scroll locks can cause scrapers to hang indef
 4. **In-Place Retries (`POST /api/activity-logs/{id}/retry`)**:
    - Retrying a stopped or failed activity task re-enqueues the exact operation and updates the existing `activity_logs` entry in-place upon completion, eliminating redundant log rows.
 
+---
+
+## 19. Multi-Lane Parallel Processing & Hardware Protection Engine
+
+**Discovered:** Multi-Domain Concurrency with Memory Safeguards & Profile Isolation
+
+### Workflow
+1. **Concurrency Modes & Pacing Control**:
+   - The user selects the concurrency mode in the live Task Drawer:
+     - `sequential` (1 concurrent worker, **Default & Recommended**): Minimum memory footprint, protects low-RAM systems from OOM kernel panics or reboots.
+     - `balanced` (2 concurrent workers): Enables cross-platform parallelism (e.g. LinkedIn + Indeed, or LinkedIn + AI drafting).
+     - `turbo` (3 concurrent workers): Maximizes throughput across distinct domain lanes when sufficient RAM is available.
+2. **Domain-Specific Lane Mutexes**:
+   - Every queued task is automatically classified into a distinct domain lane: `linkedin`, `indeed`, `ai_outreach`, or `general`.
+   - Dedicated mutex locks (`_lane_locks`) guarantee that **only one task per domain** can execute at any time, preventing account flags, rate limits, or session collisions.
+3. **Hardware RAM Protection Guard (`_check_memory_headroom`)**:
+   - Before dispatching a parallel worker beyond the first task, the engine queries native macOS `vm_stat` to inspect free memory pages.
+   - If available RAM is below the 600MB safety threshold, parallel dispatch is automatically throttled and deferred until memory recovers.
+4. **Browser Profile Isolation (`get_lane_profile_dir`)**:
+   - Concurrent tasks use dedicated profile folders (`~/.playwright_firefox_profile_{lane}`) to avoid SQLite `.parentlock` lock contention.
+   - Cloned profile directories are automatically cleaned up when browser contexts close.
+5. **Thread-Local Logging & Granular Task Control**:
+   - `_thread_local.current_run_id` and `_thread_local.current_lane` route logs and progress updates to each task's dedicated activity entry and UI log tab.
+   - Users can pause or cancel individual active tasks (`POST /api/tasks/active/cancel/{id}`) without terminating other parallel workers.
+6. **Persistent Queue State & Crash Recovery**:
+   - The FIFO queue is atomically synchronized to `src/.task_queue_backup.json`.
+   - If the server or machine restarts unexpectedly, the TaskManager automatically revives and resumes all queued items on startup.
+
+

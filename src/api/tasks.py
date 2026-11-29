@@ -48,6 +48,7 @@ from .models import (
     BatchScrapePayload,
     ReexecuteBatchPayload,
     DeleteBatchActivityLogsPayload,
+    ConcurrencyModePayload,
     SaveQuestionAnswersPayload,
     DeleteQuestionsPayload,
     CreateQuestionPayload,
@@ -981,6 +982,27 @@ def api_get_task_status():
     return task_manager.get_state()
 
 
+@router.get("/tasks/recovery-status")
+def api_get_task_recovery_status():
+    """Query whether preserved tasks from a previous session are staged for recovery."""
+    return task_manager.get_recovery_status()
+
+
+@router.post("/tasks/recovery/resume")
+def api_resume_recovery_tasks():
+    """Resume preserved tasks from previous session into the live queue."""
+    count = task_manager.resume_recoverable_tasks()
+    return {"success": True, "resumed_count": count, "message": f"Resumed {count} task(s) into active queue."}
+
+
+@router.post("/tasks/recovery/discard")
+def api_discard_recovery_tasks():
+    """Discard preserved tasks from previous session without running anything."""
+    count = task_manager.discard_recoverable_tasks()
+    return {"success": True, "discarded_count": count, "message": f"Discarded {count} preserved task(s). Zero tasks launched."}
+
+
+
 @router.post("/tasks/clear")
 def api_clear_task():
     """Reset task state to idle."""
@@ -1016,12 +1038,38 @@ def api_cancel_paused_task(task_id: str):
 
 
 @router.post("/tasks/cancel")
-def api_cancel_active_task():
-    """Cancel the currently executing automation task."""
-    stopped = task_manager.cancel_active_task()
+def api_cancel_active_task(task_id: Optional[str] = None):
+    """Cancel the currently executing automation task (or specific task if task_id provided)."""
+    stopped = task_manager.cancel_active_task(task_id=task_id)
     if not stopped:
         return {"success": False, "message": "No automation task is currently running."}
     return {"success": True, "message": "Ongoing task has been stopped."}
+
+
+@router.post("/tasks/active/cancel/{task_id}")
+def api_cancel_specific_active_task(task_id: str):
+    """Cancel a specific currently executing automation task by ID."""
+    stopped = task_manager.cancel_active_task(task_id=task_id)
+    if not stopped:
+        return {"success": False, "message": f"Active task {task_id} not found or already stopped."}
+    return {"success": True, "message": f"Task {task_id} has been stopped."}
+
+
+@router.post("/tasks/active/pause/{task_id}")
+def api_pause_specific_active_task(task_id: str):
+    """Pause a specific currently executing automation task by ID."""
+    paused = task_manager.pause_active_task(task_id=task_id)
+    if not paused:
+        return {"success": False, "message": f"Active task {task_id} not found or already paused."}
+    return {"success": True, "message": f"Task {task_id} has been paused."}
+
+
+@router.post("/tasks/concurrency")
+@router.post("/settings/concurrency")
+def api_set_concurrency_mode(payload: ConcurrencyModePayload):
+    """Set global task concurrency mode: 'sequential' (1), 'balanced' (2), or 'turbo' (3)."""
+    res = task_manager.set_concurrency_mode(payload.mode)
+    return {"success": True, "message": f"Concurrency mode updated to {res['concurrency_mode']}.", **res}
 
 
 @router.post("/tasks/queue/cancel/{task_id}")

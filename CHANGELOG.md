@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Full In-Flight Task Crash Recovery & Complete Queue Cleanup** (`src/services/automation_tasks.py`, `src/static/js/tasks.js`):
+  - Preserved active running tasks: `_execute_lane_worker` now stores full `raw_item`, arguments, and metadata in `active_tasks` and immediately serializes to `.task_queue_backup.json` upon dispatch. If the process is interrupted, killed, or power is lost mid-run, the interrupted task is preserved rather than skipped.
+  - Interrupted task priority recovery: `_load_recovery_staging()` reads interrupted active tasks, flags them with `interrupted = True`, and prepends them at index 0 of the recovery queue so they are retried from the beginning upon resumption.
+  - Real-time queue & backup file cleanup: `_save_queue_backup()` is now called inside the worker's `finally:` block when a task finishes. Both in-memory `active_tasks` and disk backup `.task_queue_backup.json` are immediately updated to remove the completed task, preventing ghost tasks or repeat execution.
+  - Interactive UI indicator: `#modalQueueRecovery` dialog now highlights interrupted tasks with a dedicated `⚡ Interrupted (Will Rerun)` badge alongside lane indicators.
+
+### Fixed
+- **Batch Dismissal Modal Selection Preservation** (`src/static/js/review.js`, `src/static/js/easy_apply.js`, `src/static/js/indeed_apply.js`):
+  - Fixed an issue where `openCancelReasonModal()` reset `state.pendingCancelPostIds = []` when `postId` was `null`, dropping selected post IDs before the user clicked "Dismiss Only" or "Dismiss & Add to Dismissed Roles".
+  - Multi-item batch dismissals in Easy Apply and Indeed Apply now preserve and pass their selected ID array cleanly, displaying the exact batch count in the modal title and action buttons.
+- **Deadlock Fix on Task Queue Resume** (`src/services/automation_tasks.py`):
+  - Switched `_lock` and `_queue_lock` from `threading.Lock()` to `threading.RLock()` to prevent re-entrant deadlock when `resume_recoverable_tasks()` called `_save_queue_backup()`.
+  - Immediate unclickable state for `#btnResumeRecovery` (`src/static/js/tasks.js`): Once clicked, the button is instantly disabled with `pointer-events: none` and `dataset.clicked = 'true'`, preventing spam or double execution.
+
+### Changed
+- **Default "Easy Apply (Ready)" Tab Selection in LinkedIn Job Portal Workspace** (`src/static/partials/tab_easy_apply.html`, `src/static/js/easy_apply.js`):
+  - Changed default status filter from `ALL` to `DISCOVERED` (`Easy Apply (Ready)`).
+  - The workspace now loads directly into active, ready-to-apply Easy Apply jobs, preventing already dismissed or completed applications from cluttering the initial view.
+  - Reset filters button updates to return to the `DISCOVERED` baseline view.
+- **Eliminated False-Positive ChatGPT & Gmail Cookie Health Checks** (`src/services/health_service.py`, `src/static/js/api.js`):
+  - Removed proactive sqlite cookie scanning for ChatGPT and Gmail. Status is marked `Ready (On-Demand)` without background cookie copying or live polling.
+  - Removed persistent system alert banner warnings for ChatGPT and Gmail login. The system will alert user if and only if an actual task execution hits a logged-out page.
+  - Eliminated unnecessary file I/O and `/tmp` sqlite database duplication on every health check poll.
+
+### Added
 - **Dual-Option Dismissal System Across All Workflows** (`src/api/models.py`, `src/api/posts.py`, `src/static/partials/modals.html`, `src/static/js/review.js`, `src/static/js/discovered.js`, `src/static/js/easy_apply.js`, `src/static/js/indeed_apply.js`):
   - Implemented dual-option dismissal across all 4 workflows (Discovered Jobs, Review & Drafts, LinkedIn Easy Apply, Indeed Apply) for both individual rows and bulk selections.
   - Users can choose either **Dismiss Only** (dismisses the post/application without adding the title to the blacklist) or **Dismiss & Add to Dismissed Roles** (dismisses the item and permanently adds the headline to `dismissed_roles` so all future crawlers skip it).
