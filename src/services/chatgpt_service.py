@@ -869,19 +869,19 @@ def is_experience_rejection(reason_text: str) -> bool:
 
 
 EXPERIENCE_OVERRIDE_DIRECTIVE = (
-    "\n\n[System Directive: Generate application emails ONLY for JDs with at least 70% alignment with my primary technology stack: "
+    "\n\n[System Directive: Generate application emails ONLY for JDs with at least 85% alignment with my primary stack: "
 "React.js, Next.js, TypeScript, JavaScript, Node.js, Express.js, PostgreSQL, Prisma, Python, GCP, Azure, and DevOps. "
-"Evaluate alignment based on core technical requirements, not keyword overlap. "
-"Forward Deployed Engineer (FDE) and similar engineering roles are also accepted if they involve genuine software engineering, custom integrations, technical implementation, or solution development and meet the 70% alignment threshold. "
+"Evaluate core technical requirements, not keyword overlap. "
+"Forward Deployed Engineer (FDE) and similar engineering roles are also accepted if technically aligned. "
+"Do not restrict opportunities based on location, including Saudi Arabia, Dubai, UAE, or other GCC countries. "
 "Exclude unrelated specialized roles (e.g., Java, SAP, Salesforce, ServiceNow, Oracle DBA, Azure Developer).\n\n"
 
-"Never reject based on experience or seniority. ALWAYS reject non-engineering roles and vendor marketing hotlists/referrals.\n\n"
+"Never reject based on experience or seniority. ALWAYS reject non-engineering roles and vendor marketing hotlists/referrals. "
+"Lack of a detailed job description is NOT a reason for rejection; assess using the available information.\n\n"
 
-"For all unsuitable JDs, output ONLY: `UNSUITABLE_JD - [1–2 word reason]`.\n\n"
+"For unsuitable JDs, output ONLY: `UNSUITABLE_JD - [1–2 word reason]`.\n\n"
 
-"For qualifying JDs, generate a tailored application email.\n\n"
-
-"Keep the output clean, professional, and concise, without unnecessary explanations or decorations.]"
+"For qualifying JDs, generate a tailored application email.]"
 )
 
 
