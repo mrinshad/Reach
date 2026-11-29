@@ -100,6 +100,13 @@
 - Check passed: One command (`python3 -m pytest`) runs all tests successfully.
 - Status: PASSED.
 
+### [2026-11-29 15:45] Step 1.2: Sample Data Export
+- Extracted a stratified sample of exactly 300 posts from `reach_dev` across all 4 categories (`DRAFT_PORTAL`, `EMAIL_OUTREACH`, `EASY_APPLY`, `INDEED_APPLY`), multiple statuses (`DISCOVERED`, `SENT`, `REJECTED`, `REQUIRES_QUESTIONNAIRE`, `NOT_FOUND`, `EMAIL_GENERATED`), and spam classifications.
+- Saved to `tests/fixtures/posts.json` (664KB) for reproducible offline test fixtures.
+- Check passed: 300 posts loaded and verified.
+- Status: PASSED.
+
+
 
 
 
