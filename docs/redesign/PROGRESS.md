@@ -83,6 +83,14 @@
 - Check passed: Detailed findings recorded in `docs/redesign/baseline/audit_gaps.md`.
 - Status: PASSED.
 
+### [2026-11-29 11:17] Step 0.7: ADR 0003 Simplified Pipeline Architecture
+- Authored `docs/adr/0003-simplified-pipeline-architecture.md` detailing the transition from multi-lane concurrency to a unified single-worker queue backed by PostgreSQL `tasks` table, unified browser profile directory, and runner registry.
+- Marked `docs/adr/0002-multi-lane-parallel-processing.md` as Superseded by ADR 0003.
+- Updated `docs/adr/README.md` index.
+- Check passed: ADR 0003 accepted and recorded.
+- Status: PASSED.
+
+
 
 
 

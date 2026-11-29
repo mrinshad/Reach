@@ -1,7 +1,7 @@
 # ADR 0002: Multi-Lane Parallel Processing with Hardware Safeguards & Domain Mutexes
 
 ## Status
-Accepted
+Superseded by [ADR 0003](0003-simplified-pipeline-architecture.md)
 
 ## Context
 Reach automates recruitment tasks across multiple services: LinkedIn Easy Apply, LinkedIn hiring post crawling, Indeed job applications, and ChatGPT AI outreach email generation. Previously, all tasks were executed through a single sequential FIFO queue. As the volume of discovered jobs grew, sequential execution created bottlenecks (e.g. an AI drafting batch waiting for a 30-minute LinkedIn crawl to complete).
