@@ -27,4 +27,16 @@
 - Check passed: Row counts match live exactly; `current_database()` returns `reach_dev`.
 - Status: PASSED.
 
+### [2026-11-29 11:03] Step 0.3: Dev Browser Profile
+- Copied persistent Firefox profile to `~/.playwright_firefox_profile_dev`.
+- Removed stale `.parentlock` and `lock` files in the dev copy; confirmed original profiles remain untouched.
+- Headed launch verification confirmed:
+  - LinkedIn: Logged in (`artifacts/scratch/login_check_linkedin.png` - shows feed & profile).
+  - Gmail: Logged in (`artifacts/scratch/login_check_gmail.png` - shows full inbox for `rinshadmorayur09@gmail.com`).
+  - ChatGPT: Logged in (`artifacts/scratch/login_check_chatgpt.png` - shows workspace with pinned Custom GPTs).
+- Check passed: All 3 services load authenticated views without login prompts.
+- Status: PASSED.
+
+
+
 
