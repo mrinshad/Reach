@@ -55,8 +55,11 @@ firefox_profile/
 .DS_Store
 Thumbs.db
 
-# Runtime task backups
+# Runtime task backups and queue persistence
+.task_queue_*.json
 src/.task_queue_*.json
+*.task_queue_*.json
+SYSTEM_AUDIT.md
 
 # graphify cache
 graphify-out/cache/

@@ -11,6 +11,11 @@
 
 ---
 
+> 📚 **New to Reach? Start Here!** Check out the [Complete User Guide & Interactive Tutorial (docs/TUTORIAL.md)](docs/TUTORIAL.md) for 7 step-by-step user journeys, architecture diagrams, and beginner-to-power-user tips.  
+> 📖 **Full Features Catalog**: For an exhaustive, itemized technical reference of all automation capabilities, see the [Features Reference Guide (docs/FEATURES.md)](docs/FEATURES.md).
+
+---
+
 ## ✨ Core Highlights & Features
 
 ### 1. 🌐 Extensible Crawler Registry & Unified Source Selector

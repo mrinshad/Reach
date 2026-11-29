@@ -20,29 +20,52 @@ This document outlines Reach's product mission, target audience, core capabiliti
 
 ## 3. Core Feature Pillars
 
-### A. Extensible Job Discovery Crawlers
-- **Unified Crawler Registry**: Pluggable architecture allowing seamless addition of new crawlers (LinkedIn Posts, LinkedIn Easy Apply, Infopark Kochi, etc.).
-- **Location-Targeted Scrapes**: Support for arbitrary city/region targeting (e.g., Bengaluru, Kochi, Pune, Dubai, London, New York).
-- **Inactivity Watchdog**: 90-second safety watchdog terminating stuck sessions safely while preserving discovered records.
+> For an exhaustive, itemized reference of all features and automation capabilities, see the [Features Reference Guide](file:///Users/apple/Byten/linkedInScrapper/docs/FEATURES.md).
 
-### B. Sequential FIFO Task Queue
-- **Concurrency Protection**: Eliminates browser conflicts and 409 errors by serializing all automation tasks (scrapes, batch AI generations, Easy Apply cycles).
-- **Real-Time Task Drawer**: Live terminal log streaming, position badges (`#1`, `#2`), and task cancellation controls.
+### A. Multi-Lane Parallel Queue & Crash-Resilient Recovery
+- **Domain Mutexes**: Segregated execution lanes (`linkedin`, `indeed`, `ai_outreach`, `general`) preventing simultaneous sessions on the same platform to protect accounts and avoid `.parentlock` browser conflicts.
+- **PC Strain Governor**: Low-RAM protection with execution modes (`sequential` 1x, `balanced` 2x, `turbo` 3x) and native macOS memory headroom guard (`vm_stat`).
+- **Quiet Boot & Crash Recovery**: Zero auto-dispatch on server restart. Interrupted and enqueued tasks are staged in memory; an interactive browser dialog prompts the user to either resume or discard.
+- **In-Flight Task State Preservation**: Running tasks interrupted mid-run are preserved with all arguments and metadata intact and retried at the head of the queue.
+- **Real-Time Queue Cleanup**: Completed tasks are wiped immediately from both memory and `.task_queue_backup.json` upon completion.
 
-### C. Generative AI Screening & Personalization
-- **Web ChatGPT Custom GPT Integration**: Crafts personalized cold email pitches highlighting candidate tech stack, relevant experience, and problem-solving skills.
-- **Automated Suitability Screening**: Identifies non-matching requirements (e.g. strict demographic or gender filters) and flags posts with clear explanations.
+### B. LinkedIn Job Portal & Easy Apply Automation
+- **Default "Easy Apply (Ready)" Workspace**: Defaults directly to active, unapplied jobs (`DISCOVERED` status), filtering out already dismissed or applied jobs.
+- **Automated Form Extraction**: Multi-step application filler detecting text inputs, dropdowns, radio groups, and multi-select checkboxes.
+- **Safe Human Pacing**: Configurable delays (Safe 45-75s, Extra Slow 75-120s, Moderate 30-45s) and automatic rate-limit cooldown watchdogs.
+- **Rerun Screened Engine**: 1-click batch application rerun for questionnaire jobs once answers are saved in the Question Bank.
+- **Bulk Search Importer**: Sequential multi-role crawler enqueuing from CSV or text keywords.
 
-### D. Human Oversight & Review Workspace
-- **Review Tab**: Natural-scroll candidate view for inspecting job descriptions side-by-side with generated email drafts.
-- **On-Demand Generation**: `[ ✨ Generate Mail from JD ]` override allowing instant re-generation of outreach pitches.
-- **Gmail Automation**: Automatic resume PDF attachment with 1-click headed review or background silent dispatch.
+### C. Screening Question & Answer Bank
+- **Dedicated Question Bank Workspace**: Centralized repository for all employer questions collected across applications with status and category filters.
+- **Instant Inline Editing**: Edit and save answers inline with instant database synchronization.
+- **ChatGPT Automated Answering**: Generates candidate-tailored answers using a DB-First protocol to protect curated answers.
 
-### E. LinkedIn Easy Apply Automation & Question Bank
-- **Dedicated Easy Apply Workspace**: Automated multi-step application handling with 5-KPI ribbon (Ready, Screening, Applied, Failed, Not Found).
-- **Screening Questionnaire Parser**: Detects and extracts custom modal questions (radios, dropdowns, text inputs, checkboxes).
-- **Centralized Question & Answer Bank**: Persistent repository of candidate answers for recurring application questions.
-- **Safe Pacing & Rate Limit Safeguard**: Automatic cooldown triggers when LinkedIn rate-limit warnings appear.
+### D. Indeed Job Portal & Outreach Workspace
+- **Autonomous Indeed Discovery Crawler**: Scrapes job postings with in-stream recruiter email harvesting.
+- **1-Click AI Outreach**: Converts discovered Indeed postings directly into candidate pitches in the Review workspace.
+- **CAPTCHA & Bot Detection Probes**: Gracefully flags Cloudflare or CAPTCHA checkpoints without account risk.
+
+### E. Dismissal System & Tech Role Protection
+- **Dual-Option Dismissal**: "Dismiss Only" vs. "Dismiss & Add to Dismissed Roles" available across all 4 workflows (Discovered, Review, Easy Apply, Indeed Apply).
+- **Dedicated Dismissed Roles Registry**: Dedicated PostgreSQL `dismissed_roles` table with search, source filters, and restoration.
+- **3-Layer Role Protection**: Regex safeguards preventing core engineering titles from accidental blacklisting.
+
+### F. Generative AI Outreach & Review Workspace
+- **Web ChatGPT Custom GPT Integration**: Crafts personalized cold email pitches highlighting candidate tech stack and relevant projects via synthetic clipboard paste.
+- **Review Workspace with Docked Drawer**: Natural-scroll candidate view with sticky right-side email editor and `[ ✨ Generate Mail from JD ]` override.
+- **Automated Gmail Dispatch**: Pre-attaches resume PDF with 1-click headed review or background silent sending.
+
+### G. Extensible Job Discovery Crawlers
+- **Unified Crawler Registry**: Pluggable architecture supporting LinkedIn Hiring Posts, LinkedIn Easy Apply, Indeed Jobs, and Infopark Kochi.
+- **Location-Targeted Scrapes**: Full support for geographic keyword targeting (Bengaluru, Kochi, Dubai, Riyadh, etc.).
+- **90-Second Inactivity Watchdog**: Safely terminates stalled sessions while preserving discovered records in PostgreSQL.
+
+### H. System Configuration, Session Health & Ergonomics
+- **On-Demand Session Health**: Zero false-positive login alerts for ChatGPT and Gmail. Status is maintained on-demand.
+- **Status Polling Adjustment**: Configurable update frequency (1s, 3s default, 5s, 10s, 30s) with 30s background tab throttling.
+- **Headless Mode Toggle**: 1-click switch between visible window and silent background automation.
+- **Responsive Layout**: 100vh locked shell, collapsible 68px/270px sidebar, and mobile drawer navigation.
 
 ---
 

@@ -4,6 +4,8 @@ This workspace is governed by strict agent skillsets, design craft standards, co
 
 ## 1. Project Context & Authoritative Documents
 - **Brand & Services**: docs/PRODUCT.md
+- **User Tutorial & Walkthrough**: docs/TUTORIAL.md
+- **Feature Catalog & Reference**: docs/FEATURES.md
 - **Visual Design & Tokens**: docs/DESIGN.md
 - **Agent Orchestration**: docs/ORCHESTRATION.md
 - **Active State & Roadmap**: PROJECT_STATE.md

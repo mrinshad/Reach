@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Interactive User Tutorial & Walkthrough Guide** (`docs/TUTORIAL.md`, `README.md`, `docs/AGENTS.md`):
+  - Created beginner-to-power-user tutorial covering architecture mental models, 5-minute initial setup, dashboard navigation tour, 7 end-to-end user journeys (Autonomous Scrapers, LinkedIn Easy Apply, Question Bank Automation, Indeed Portal, AI Cold Email Dispatch, Dual-Option Dismissal, and Queue Tuning), and safety pro tips.
+- **Authoritative Feature Catalog & Reference Guide** (`docs/FEATURES.md`, `docs/PRODUCT.md`, `docs/AGENTS.md`, `README.md`):
+  - Created dedicated `docs/FEATURES.md` detailing every system capability across Task Queue & Crash Resilience, LinkedIn Easy Apply, Screening Question Bank, Indeed Job Portal, Dismissal Safeguards, AI Outreach & Review, Discovery Crawlers, and System Ergonomics.
+  - Updated `docs/PRODUCT.md` Section 3 ("Core Feature Pillars") to synchronize with recent architectural milestones.
 - **Full In-Flight Task Crash Recovery & Complete Queue Cleanup** (`src/services/automation_tasks.py`, `src/static/js/tasks.js`):
   - Preserved active running tasks: `_execute_lane_worker` now stores full `raw_item`, arguments, and metadata in `active_tasks` and immediately serializes to `.task_queue_backup.json` upon dispatch. If the process is interrupted, killed, or power is lost mid-run, the interrupted task is preserved rather than skipped.
   - Interrupted task priority recovery: `_load_recovery_staging()` reads interrupted active tasks, flags them with `interrupted = True`, and prepends them at index 0 of the recovery queue so they are retried from the beginning upon resumption.
