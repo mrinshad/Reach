@@ -8,8 +8,9 @@ This living document tracks the active operational state, architectural mileston
 
 - **Repository**: Reach (`Byten/linkedInScrapper`)
 - **System Purpose**: Autonomous multi-platform job crawler, generative AI outreach writer, LinkedIn Easy Apply manager, and automated Gmail dispatcher.
-- **Active Branch**: `indeed-apply`
+- **Active Branch**: `redesign` (Rebuild: Stage 0 complete, Stage 1 in progress)
 - **Primary Runtime**: Python 3.10+ / FastAPI / Playwright / PostgreSQL / Vanilla ES Modules / CSS Variables
+- **Active Database**: `reach_dev` (Dry-run mode: `REACH_DRY_RUN=1`)
 
 ---
 
@@ -39,6 +40,7 @@ This living document tracks the active operational state, architectural mileston
 | **M20** | Dual-Option Dismissal System (Dismiss Only vs. Blacklist Role) | Complete | Dual-choice dismissal options across individual rows and bulk selections across Discovered, Review, Easy Apply, and Indeed Apply workspaces |
 | **M21** | Multi-Lane Parallel Processing & Hardware Strain Governor | Complete | Domain mutexes (`linkedin`, `indeed`, `ai_outreach`, `general`), PC strain governor with modes (`sequential`, `balanced`, `turbo`), native macOS memory guard, persistent queue auto-revival, isolated profile pools, and multi-active task drawer controls |
 | **M22** | Interactive Queue Recovery & Real-Time Sync Settings | Complete | Preserved 99 tasks from interrupted sessions in quiet staging buffer, zero auto-dispatch on boot, in-flight task crash recovery, prompt active task completion cleanup, interactive `#modalQueueRecovery` dialog (Resume vs. Discard), RLock non-blocking resume fix, immediate unclickable resume button safeguard, default Easy Apply (Ready) tab selection, batch dismissal selection fix, on-demand ChatGPT/Gmail session handling (zero false warnings), Settings status polling interval (1s-30s), Page Visibility background throttling, and 200-line DOM terminal capping |
+| **M23** | System Rebuild — Stage 0: Site Prep & Baselines | Complete | Database branch `reach_dev`, dev Firefox profile, `REACH_DRY_RUN=1` guards, 9-screen baseline snapshots, OpenAPI schema, audit gaps closed, ADR 0003 accepted |
 
 ---
 

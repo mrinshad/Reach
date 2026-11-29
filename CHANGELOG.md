@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Rebuild — Stage 0: Site Prep Complete
+- **0.1 Branch and Tag**: Created baseline tag `pre-redesign` at commit `5d974d7` and created `redesign` development branch.
+- **0.2 Dev Database (`reach_dev`)**: Created and verified PostgreSQL database `reach_dev` with identical row counts matching live (`posts`: 7,056, `screening_questions`: 906, `dismissed_roles`: 1,296, `activity_logs`: 1,511, `settings`: 16); updated `.env`.
+- **0.3 Dev Browser Profile**: Cloned authenticated Firefox profile to `~/.playwright_firefox_profile_dev` and verified active logins for LinkedIn, Gmail, and ChatGPT.
+- **0.4 Dry-Run Switch (`REACH_DRY_RUN=1`)**: Added safety interceptors in `gmail_service.py` (stops before Send), `easy_apply_service.py` (stops before Submit), and `indeed_apply_service.py` (stops before Submit); verified via `scripts/test_dry_run_send.py` that Sent messages remain completely unchanged.
+- **0.5 Baseline Record**: Captured full baseline state in `docs/redesign/baseline/` including `counts.json`, 78-endpoint `openapi.json`, 9 screen screenshots (`01_analytics.png` through `09_dismissed_roles.png`), and `journey_clicks.md` (32 total clicks across 7 journeys).
+- **0.6 Close Audit Gaps**: Investigated and documented answers to all 3 audit gaps in `docs/redesign/baseline/audit_gaps.md` (AI answering button reality, notification architecture, and `src/*.py` shims).
+- **0.7 ADR 0003**: Authored `docs/adr/0003-simplified-pipeline-architecture.md` (superseding ADR 0002) transitioning Reach to a single-worker PostgreSQL task queue, unified app-data browser profile, and runner registry.
+
 ### Added
 - **Interactive User Tutorial & Walkthrough Guide** (`docs/TUTORIAL.md`, `README.md`, `docs/AGENTS.md`):
   - Created beginner-to-power-user tutorial covering architecture mental models, 5-minute initial setup, dashboard navigation tour, 7 end-to-end user journeys (Autonomous Scrapers, LinkedIn Easy Apply, Question Bank Automation, Indeed Portal, AI Cold Email Dispatch, Dual-Option Dismissal, and Queue Tuning), and safety pro tips.
