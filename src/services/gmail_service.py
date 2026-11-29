@@ -188,6 +188,19 @@ def send_email_directly(page: Page, timeout: int = 20000) -> bool:
         print("  Warning: No active compose dialog found, searching globally...")
         dialog = page
 
+    # REACH_DRY_RUN safety switch: Stop before Send, log, discard compose, and return True
+    if os.getenv("REACH_DRY_RUN", "0").lower() in ("1", "true", "yes"):
+        subject_text = ""
+        try:
+            sub = dialog.locator('input[name="subjectbox"]').first
+            if sub.count() > 0:
+                subject_text = sub.input_value()
+        except Exception:
+            pass
+        print(f"  [DRY RUN] Would send email with subject '{subject_text}'. Stopping before Send.")
+        discard_open_compose_dialogs(page)
+        return True
+
     # Primary send button strictly inside the compose dialog
     send_btn = dialog.locator(
         'div[role="button"].T-I-atl, '

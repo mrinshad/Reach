@@ -1831,6 +1831,12 @@ def execute_easy_apply(
                         dismiss_easy_apply_modal(page)
                         return "REQUIRES_QUESTIONNAIRE", f"Questions: {q_summary}"
 
+                    # REACH_DRY_RUN safety switch: Stop before Submit, log, dismiss modal, and return APPLIED
+                    if os.getenv("REACH_DRY_RUN", "0").lower() in ("1", "true", "yes"):
+                        logger(f"  [DRY RUN] Would submit Easy Apply application for '{job_title}'. Stopping before Submit.")
+                        dismiss_easy_apply_modal(page)
+                        return "APPLIED", "Dry run submission"
+
                     logger("  Submitting application...")
                     safe_click_button(page, submit_btn, timeout_ms=5000, desc="Submit application")
                     page.wait_for_timeout(2500)

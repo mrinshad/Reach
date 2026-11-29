@@ -37,6 +37,21 @@
 - Check passed: All 3 services load authenticated views without login prompts.
 - Status: PASSED.
 
+### [2026-11-29 11:10] Step 0.4: Dry-Run Switch (REACH_DRY_RUN=1)
+- Added `REACH_DRY_RUN=1` switch across all submission points:
+  - `src/services/gmail_service.py`: Intercepts `send_email_directly`, logs `[DRY RUN] Would send email...`, discards draft dialog without sending.
+  - `src/services/easy_apply_service.py`: Intercepts Easy Apply submit, logs `[DRY RUN] Would submit Easy Apply application...`, dismisses modal without submitting.
+  - `src/services/indeed_apply_service.py`: Intercepts Indeed submit, logs `[DRY RUN] Would submit Indeed application...`, stops before final submit.
+  - Added `REACH_DRY_RUN=1` to `.env`.
+- Executed `scripts/test_dry_run_send.py` test run:
+  - Sent folder count before: `1–50 of 1,347`
+  - Compose & dry-run send intercepted cleanly: `[DRY RUN] Would send email with subject 'Reach Dry Run Verification Test'. Stopping before Send.`
+  - Sent folder count after: `1–50 of 1,347` (unchanged)
+  - Zero emails sent.
+- Check passed: One dry-run send left Gmail's Sent folder completely unchanged.
+- Status: PASSED.
+
+
 
 
 

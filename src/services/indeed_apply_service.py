@@ -848,6 +848,11 @@ def execute_indeed_apply(
                     target_page.wait_for_timeout(1000)
 
                 btn_txt = submit_btn.inner_text().strip()
+                # REACH_DRY_RUN safety switch: Stop before Submit, log, and return APPLIED
+                if os.getenv("REACH_DRY_RUN", "0").lower() in ("1", "true", "yes"):
+                    logger(f"  [DRY RUN] Would submit Indeed application for '{job_title}' @ '{company_name}'. Stopping before Submit.")
+                    return {"status": "APPLIED", "detail": "Dry run submission"}
+
                 logger(f"  Clicking '{btn_txt}' to submit application (enabled={submit_btn.is_enabled()})...")
                 submit_btn.scroll_into_view_if_needed()
                 submit_btn.click(force=True)
