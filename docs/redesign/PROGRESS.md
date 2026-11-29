@@ -106,6 +106,18 @@
 - Check passed: 300 posts loaded and verified.
 - Status: PASSED.
 
+### [2026-11-29 15:48] Step 1.3: Golden Tests for Pure Logic
+- Implemented golden tests in `tests/unit/test_golden_logic.py` and fixtures in `tests/fixtures/golden_logic.json`.
+- Evaluated pure logic functions: experience extractor, phone number extractor, job-seeker classifier, tech role protection guard, circumstantial reason checker, URL canonicalizer, `parse_email_response`, `clean_chatgpt_answer`, `match_option_to_answer`, and `is_valid_email_draft`.
+- Analyzed disagreements between the 6 email regexes/cleaners and 4 URL cleaners across the 300 sample posts:
+  - Email regexes: 0 differences on extracted valid recruiter emails.
+  - URL cleaners: 129 differences observed between naive `split('?')[0].rstrip('/')` and `canonicalize_job_url()`:
+    - 43 Indeed URLs: naive splitting strips `?jk=<id>`, destroying the job link. `canonicalize_job_url()` preserves `?jk=...` and strips tracking parameters.
+    - 86 LinkedIn job URLs: naive splitting strips trailing slash; `canonicalize_job_url()` formats canonical `/jobs/view/<id>/`.
+- Golden tests pass 100%. Recommending `canonicalize_job_url()` and unified email extraction for `reach.core.text`.
+- Status: PASSED (Reporting differences to user per Step 1.3 STOP rule).
+
+
 
 
 

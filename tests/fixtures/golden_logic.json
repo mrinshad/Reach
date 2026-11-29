@@ -1,0 +1,5241 @@
+{
+  "posts": [
+    {
+      "id": "d1b0b8660e8035bc1371eb33b9968bbb",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 8-10 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=af76c98d0fc61487",
+      "platform": "indeed",
+      "platform_job_id": "af76c98d0fc61487",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "40076a75f425d0ae983ce5d967b05e2d",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 7.0,
+        "raw_text": "experience: 4 - 7 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=bc35728a95a578ca",
+      "platform": "indeed",
+      "platform_job_id": "bc35728a95a578ca",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "b2c53c1d2d827dd3ead5a07449672a6b",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=bb54f00ef6bfc1d7",
+      "platform": "indeed",
+      "platform_job_id": "bb54f00ef6bfc1d7",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "a5710eb657ee7efa2529f6998d334de4",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=484ae0f453794ec4",
+      "platform": "indeed",
+      "platform_job_id": "484ae0f453794ec4",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "b6c6612db43be0023a98fdfa04384ac9",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "freshers",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=9fad0d69193a3469",
+      "platform": "indeed",
+      "platform_job_id": "9fad0d69193a3469",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "56aa1595d1a1bb3ae0a3aae96f29d3b4",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 8–10 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=0c18974e0b77dcc2",
+      "platform": "indeed",
+      "platform_job_id": "0c18974e0b77dcc2",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "e1301eee0cf53f285abd81624ab3a96e",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=f0e6ead58432bc66",
+      "platform": "indeed",
+      "platform_job_id": "f0e6ead58432bc66",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "d182e47b7e6812df86c192d152cb3fd1",
+      "phones": [
+        "9940999250"
+      ],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 3–6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=562e2a977f139356",
+      "platform": "indeed",
+      "platform_job_id": "562e2a977f139356",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "2a06fa542d5b34af847a39fb6a14a816",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 7.0,
+        "raw_text": "5–7 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=56ce83f792834fc0",
+      "platform": "indeed",
+      "platform_job_id": "56ce83f792834fc0",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "9b343778b4c546871a1150ca5c7a898c",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": null,
+        "raw_text": "at least 3 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=1d827126430fc0bf",
+      "platform": "indeed",
+      "platform_job_id": "1d827126430fc0bf",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "4688929bec2e84d32c2ee047e08f94a4",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=2103f136886023b9",
+      "platform": "indeed",
+      "platform_job_id": "2103f136886023b9",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "1ccb8f74dfead2318870c9d4ced7c292",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": 10.0,
+        "raw_text": "8–10 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=c948aa61932ba717",
+      "platform": "indeed",
+      "platform_job_id": "c948aa61932ba717",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "104d0352ad1080566e2b6b05a006d861",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=81070a5339865f36",
+      "platform": "indeed",
+      "platform_job_id": "81070a5339865f36",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "c604b5c971944eb6140dafb6671bfcd2",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "3–5 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=456789abcdef0123",
+      "platform": "indeed",
+      "platform_job_id": "456789abcdef0123",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "8b7d17f000766c976def11cb86cc1ef0",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "minimum 5 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=541ab2e215d9706f",
+      "platform": "indeed",
+      "platform_job_id": "541ab2e215d9706f",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "3601115440b5c0700537dadef916d69c",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=8dbeb179a2ec9d33",
+      "platform": "indeed",
+      "platform_job_id": "8dbeb179a2ec9d33",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "efa14f5b0ae3ede60cdb58bcf811e497",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 3–6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=f6c239cb427e1b07",
+      "platform": "indeed",
+      "platform_job_id": "f6c239cb427e1b07",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "c38ecc18073f99e709c7a0f3a1408eef",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=890abcdef0123456",
+      "platform": "indeed",
+      "platform_job_id": "890abcdef0123456",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "187d8585ef5d1fdbc6db7d36cc740f1c",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=f93a1759e2ccb8be",
+      "platform": "indeed",
+      "platform_job_id": "f93a1759e2ccb8be",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "56312d33f0aaecfd095bf87399bcf633",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=faaeee7a0053f1d4",
+      "platform": "indeed",
+      "platform_job_id": "faaeee7a0053f1d4",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "1402fa7b7b1d3c44b48965a03832c9cf",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": 5.0,
+        "raw_text": "experience\n\n2–5 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=c36b7cfcc363cb44",
+      "platform": "indeed",
+      "platform_job_id": "c36b7cfcc363cb44",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "467b94cc70114c311980d1b5eb80c728",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=2c075748136aaab1",
+      "platform": "indeed",
+      "platform_job_id": "2c075748136aaab1",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fa2ed1f1be02d81be1cab08148b203d3",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "experience: 7+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=806b4361c81758d4",
+      "platform": "indeed",
+      "platform_job_id": "806b4361c81758d4",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "1200c98f2e28e25984c1c493a0bc9d09",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=110d2ca164080095",
+      "platform": "indeed",
+      "platform_job_id": "110d2ca164080095",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "a10271e4db3675728ee5a8aaf9de6eef",
+      "phones": [
+        "8138084344"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=b5ca16fde4bd3e9b",
+      "platform": "indeed",
+      "platform_job_id": "b5ca16fde4bd3e9b",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "5efcf756ca58f952a1da4dccb8c630d2",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=97a46acde1e8a9b8",
+      "platform": "indeed",
+      "platform_job_id": "97a46acde1e8a9b8",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "cce65cac5086dcd2a41b302c72cc6890",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 4.0,
+        "raw_text": "3-4 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=0ed1970539601aae",
+      "platform": "indeed",
+      "platform_job_id": "0ed1970539601aae",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "7db2aff44f750bbbb306b7dc0a410619",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=cdcfb5fb27a39796",
+      "platform": "indeed",
+      "platform_job_id": "cdcfb5fb27a39796",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "fcccdaa01db9cd6c2f9fd9f9d81fcb5a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=b74e16165615f7a5",
+      "platform": "indeed",
+      "platform_job_id": "b74e16165615f7a5",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "5f3b18bbbb52c386b36fb24f5a03b828",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=123456789abcdef0",
+      "platform": "indeed",
+      "platform_job_id": "123456789abcdef0",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "d3041ce7de9d63d78ab6bf86953ded52",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "fresher",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=4fbfb269e75420b0",
+      "platform": "indeed",
+      "platform_job_id": "4fbfb269e75420b0",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "efeab0031f4f7e0f7fdf81bf941743c4",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years of experience",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=197f174f56c8d45c",
+      "platform": "indeed",
+      "platform_job_id": "197f174f56c8d45c",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "9a3a4d9ceca97d71fe41b9ffbaa53825",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": 4.0,
+        "raw_text": "experience: 1 – 4 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=731877fab6f78828",
+      "platform": "indeed",
+      "platform_job_id": "731877fab6f78828",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb054c03bd10236ffb42792878284d84",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "minimum 5 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=af5c6f93a994d866",
+      "platform": "indeed",
+      "platform_job_id": "af5c6f93a994d866",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "8c7e209d6e7fbe726be9bb4b69d6e5ff",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=77256bba49196dde",
+      "platform": "indeed",
+      "platform_job_id": "77256bba49196dde",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "c307e35ad32d3572872a60da98942410",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "4+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=f4b12378ae590cd1",
+      "platform": "indeed",
+      "platform_job_id": "f4b12378ae590cd1",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "26d67a61b97c3b21fe8d27b73e9f9a4d",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": null,
+        "raw_text": "experience: 3+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=563db3dc54d23944",
+      "platform": "indeed",
+      "platform_job_id": "563db3dc54d23944",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "6ec70cc879bad0bf8ad3ef4fa6b0ac59",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "experience\n\n4 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=fa0725de3720e86f",
+      "platform": "indeed",
+      "platform_job_id": "fa0725de3720e86f",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "1fd65cc148648017e8cb6d398f903178",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": 5.0,
+        "raw_text": "experience: 2–5 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=12c48af7ca54913d",
+      "platform": "indeed",
+      "platform_job_id": "12c48af7ca54913d",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "df15d91cfdb25b5f17a4986336e47d89",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=488fab3699d3d953",
+      "platform": "indeed",
+      "platform_job_id": "488fab3699d3d953",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "61a6341543c74b4d88c074931c1792ac",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "3-5 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=062663442dc83856",
+      "platform": "indeed",
+      "platform_job_id": "062663442dc83856",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "172db56c6f6fd823ca7245b2273dcdb9",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=d7aa2ac1f66e66c5",
+      "platform": "indeed",
+      "platform_job_id": "d7aa2ac1f66e66c5",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "43f3366859e21723051b759d5286f8f7",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": null,
+        "raw_text": "minimum 3 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.indeed.com/viewjob?jk=1531b1ea94d05002",
+      "platform": "indeed",
+      "platform_job_id": "1531b1ea94d05002",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "ff61ed516cd09ad949746366e3f56217",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "at least 5 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4476018559/",
+      "platform": "linkedin",
+      "platform_job_id": "4476018559",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff42eb2e3955e24a4202f7dc3e59ec8b",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 3–6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4479931404/",
+      "platform": "linkedin",
+      "platform_job_id": "4479931404",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fef73780fc18d961ee4b6772b9eaf4dd",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4473099466/",
+      "platform": "linkedin",
+      "platform_job_id": "4473099466",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe84daf908dd073c1b730cf9beb5b061",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4478234834/",
+      "platform": "linkedin",
+      "platform_job_id": "4478234834",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe325a660fefd51644e2cadc31afc702",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471589398/",
+      "platform": "linkedin",
+      "platform_job_id": "4471589398",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdda1e418510c7d8305e1082f8d64f2f",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4469694445/",
+      "platform": "linkedin",
+      "platform_job_id": "4469694445",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd06994d225cfd1daa5236d1ca5466da",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": null,
+        "raw_text": "3+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4483862818/",
+      "platform": "linkedin",
+      "platform_job_id": "4483862818",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "fcfcc98749a1884707b72ae92024335f",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "7+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4468505823/",
+      "platform": "linkedin",
+      "platform_job_id": "4468505823",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fcd08bde43e0958c522506eb099ac314",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": null,
+        "raw_text": "2+ year",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4484434315/",
+      "platform": "linkedin",
+      "platform_job_id": "4484434315",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "fbd73f06d75e08ca957a65ac18d82c6a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4482285409/",
+      "platform": "linkedin",
+      "platform_job_id": "4482285409",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb662c282c596ef34b2fb162abc01774",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "experience: 3-5 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4484453182/",
+      "platform": "linkedin",
+      "platform_job_id": "4484453182",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "facd0f9c7baf920d3b89cacd82fb1544",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "3–5 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471418874/",
+      "platform": "linkedin",
+      "platform_job_id": "4471418874",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f9e2375ce8f1328fd14bae05aa21ae40",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4472633805/",
+      "platform": "linkedin",
+      "platform_job_id": "4472633805",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f9a276ea7c734d0e7e48c31186d4efa9",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471401199/",
+      "platform": "linkedin",
+      "platform_job_id": "4471401199",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f92d8bb72caff6b404e59b56eff5bb59",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4478407760/",
+      "platform": "linkedin",
+      "platform_job_id": "4478407760",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f91df401aca654d53f559c178ec8cd5c",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 2.0,
+        "raw_text": "0–2 years",
+        "is_fresher": false,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4458855134/",
+      "platform": "linkedin",
+      "platform_job_id": "4458855134",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f90482105ab19e018e7d0612186cbfda",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4466447278/",
+      "platform": "linkedin",
+      "platform_job_id": "4466447278",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f72ecc3462d28272183465d6424fe588",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 7.0,
+        "raw_text": "experience: 4–7 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4476449166/",
+      "platform": "linkedin",
+      "platform_job_id": "4476449166",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f6e6ab6eddf4cf7f8a1be2db061bf38c",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "intern",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471387945/",
+      "platform": "linkedin",
+      "platform_job_id": "4471387945",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f6adbd61599da3b43f790c4fea1d1fda",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471319235/",
+      "platform": "linkedin",
+      "platform_job_id": "4471319235",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f69bb03c902dd38f7b39cf3853e51977",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471186247/",
+      "platform": "linkedin",
+      "platform_job_id": "4471186247",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f4253f05fb381b78c927acadfdea45c7",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471451993/",
+      "platform": "linkedin",
+      "platform_job_id": "4471451993",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f3efbfc24dc373e95ce064a7954713fb",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4472538346/",
+      "platform": "linkedin",
+      "platform_job_id": "4472538346",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f3e029af2e9d5dea3ba152494fc94ece",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4484431247/",
+      "platform": "linkedin",
+      "platform_job_id": "4484431247",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "f39dd1d76ccc808da7698df81eb2a835",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4469487582/",
+      "platform": "linkedin",
+      "platform_job_id": "4469487582",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f373472edf60357e87f28d734c30c26f",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": null,
+        "raw_text": "2+ years of experience",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4470310448/",
+      "platform": "linkedin",
+      "platform_job_id": "4470310448",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f36611edf61d4a7764099a097c4e5718",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4475381369/",
+      "platform": "linkedin",
+      "platform_job_id": "4475381369",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f34b49191d9c39abf1eff0ac6588004d",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4470620110/",
+      "platform": "linkedin",
+      "platform_job_id": "4470620110",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f2379deb203b9ae3f7bc6aedf4d9a67c",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4472863430/",
+      "platform": "linkedin",
+      "platform_job_id": "4472863430",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f223e6c8fb39a41d86c9a235cd06553d",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4480928845/",
+      "platform": "linkedin",
+      "platform_job_id": "4480928845",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f12b493a9072c919ae43160367f186c6",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 6-10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4480934684/",
+      "platform": "linkedin",
+      "platform_job_id": "4480934684",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f0c457fb5d7bb07d88486aeda810035a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4481667498/",
+      "platform": "linkedin",
+      "platform_job_id": "4481667498",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f0971af7227c0b177ee2e69be13bcf36",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4484243403/",
+      "platform": "linkedin",
+      "platform_job_id": "4484243403",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "f07429a3167fd1ee6d8673c960809f76",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4474176881/",
+      "platform": "linkedin",
+      "platform_job_id": "4474176881",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f05736d4a03f2191686fddadc15849ad",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4484460048/",
+      "platform": "linkedin",
+      "platform_job_id": "4484460048",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "f0555a31fc5b1cdf0a2b02f0a6bd8ac7",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4470832544/",
+      "platform": "linkedin",
+      "platform_job_id": "4470832544",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ef40a739b1477491820825f7f0702440",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4479696257/",
+      "platform": "linkedin",
+      "platform_job_id": "4479696257",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ef2067096a26feeb44e202e746d0bfa5",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4472516305/",
+      "platform": "linkedin",
+      "platform_job_id": "4472516305",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ef1f9317efd81389402a82e6a0e7b8c7",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471457633/",
+      "platform": "linkedin",
+      "platform_job_id": "4471457633",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ee8994abe65c43f7a53a65cdbeb0c70f",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4469448995/",
+      "platform": "linkedin",
+      "platform_job_id": "4469448995",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ee5eed1fd814cedf0384b044a7a40960",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": null,
+        "raw_text": "3+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4480940281/",
+      "platform": "linkedin",
+      "platform_job_id": "4480940281",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "edd67334d9e6ee4bf824704c886147b3",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "intern",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4473472971/",
+      "platform": "linkedin",
+      "platform_job_id": "4473472971",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ece8f9b1da497d639326a66a52561971",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4476406713/",
+      "platform": "linkedin",
+      "platform_job_id": "4476406713",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ece79d6b1b9e155e9f2c19b898bfeeae",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "3-5 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471518098/",
+      "platform": "linkedin",
+      "platform_job_id": "4471518098",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ec9f86ae142d49b1034475069cdd7f66",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4475095541/",
+      "platform": "linkedin",
+      "platform_job_id": "4475095541",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ec58eccf6a7b31008cbd09ae8e6cac1f",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4469665787/",
+      "platform": "linkedin",
+      "platform_job_id": "4469665787",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ec47741c487ac81a99dd059ffccc91d6",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4475504142/",
+      "platform": "linkedin",
+      "platform_job_id": "4475504142",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ec11586d6297fc8fe34148a34f61828f",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4476096492/",
+      "platform": "linkedin",
+      "platform_job_id": "4476096492",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "eb6929a2823995c52b84d9f8c45f2a55",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "freshers",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4475384140/",
+      "platform": "linkedin",
+      "platform_job_id": "4475384140",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "eb484dfc2c1f71ac11888f061d710eec",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4469385878/",
+      "platform": "linkedin",
+      "platform_job_id": "4469385878",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "eb30814adf833f297ac74295fca8f0c5",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": 15.0,
+        "raw_text": "experience: 10–15 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471465023/",
+      "platform": "linkedin",
+      "platform_job_id": "4471465023",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491172217",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491172217/",
+      "platform": "linkedin",
+      "platform_job_id": "4491172217",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491167175",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491167175/",
+      "platform": "linkedin",
+      "platform_job_id": "4491167175",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491160041",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": null,
+        "raw_text": "minimum 1 year of experience",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491160041/",
+      "platform": "linkedin",
+      "platform_job_id": "4491160041",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491159339",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491159339/",
+      "platform": "linkedin",
+      "platform_job_id": "4491159339",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491156440",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": null,
+        "raw_text": "minimum 1 year of experience",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491156440/",
+      "platform": "linkedin",
+      "platform_job_id": "4491156440",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491155434",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 4 - 6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491155434/",
+      "platform": "linkedin",
+      "platform_job_id": "4491155434",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491155424",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491155424/",
+      "platform": "linkedin",
+      "platform_job_id": "4491155424",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491153615",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491153615/",
+      "platform": "linkedin",
+      "platform_job_id": "4491153615",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491152660",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 4 - 6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491152660/",
+      "platform": "linkedin",
+      "platform_job_id": "4491152660",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491152042",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 4 - 6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491152042/",
+      "platform": "linkedin",
+      "platform_job_id": "4491152042",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491150108",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491150108/",
+      "platform": "linkedin",
+      "platform_job_id": "4491150108",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491149283",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491149283/",
+      "platform": "linkedin",
+      "platform_job_id": "4491149283",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491148406",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491148406/",
+      "platform": "linkedin",
+      "platform_job_id": "4491148406",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491147279",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491147279/",
+      "platform": "linkedin",
+      "platform_job_id": "4491147279",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491146892",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491146892/",
+      "platform": "linkedin",
+      "platform_job_id": "4491146892",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491144140",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491144140/",
+      "platform": "linkedin",
+      "platform_job_id": "4491144140",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491142384",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491142384/",
+      "platform": "linkedin",
+      "platform_job_id": "4491142384",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491137799",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 4 - 6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491137799/",
+      "platform": "linkedin",
+      "platform_job_id": "4491137799",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491137526",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": null,
+        "raw_text": "minimum 1 year of experience",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491137526/",
+      "platform": "linkedin",
+      "platform_job_id": "4491137526",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491137441",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491137441/",
+      "platform": "linkedin",
+      "platform_job_id": "4491137441",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491137345",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491137345/",
+      "platform": "linkedin",
+      "platform_job_id": "4491137345",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491134735",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491134735/",
+      "platform": "linkedin",
+      "platform_job_id": "4491134735",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491133466",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491133466/",
+      "platform": "linkedin",
+      "platform_job_id": "4491133466",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "easy_apply_4491132909",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4491132909/",
+      "platform": "linkedin",
+      "platform_job_id": "4491132909",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "test-53d1314c",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "manual://reach-test-barboarchs2",
+      "platform": "manual",
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ffa016d1f35b70be65dab9a3befd9679",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff91dfad87f418e5d4574f9976691747",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff6b8756a0a7e127cd113c3c29b18763",
+      "phones": [
+        "+91 86888 31114"
+      ],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff20ded9193cda2742c79454654116c1",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": 10.0,
+        "raw_text": "7–10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff10939729623e248e95fcaf3e15e269",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe2309d81b46f6a6e1465caaec055f50",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe083a7ad18a394b01551c72b488a3ae",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": 3.0,
+        "raw_text": "1–3 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://infopark.in/company-jobs/details/312/25516",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdb53eacece6d326b3962dd1d5447f0c",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fda649db23881607c714fe44f4bbd1cf",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": null,
+        "raw_text": "experience: 10+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd94044f6b1ef7e309e13ecc03d7b2e0",
+      "phones": [],
+      "experience": {
+        "min_years": 9.0,
+        "max_years": null,
+        "raw_text": "experience: 9+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fce35b751875e0923aad4205a959c9a5",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 6.0,
+        "raw_text": "3 to 6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://infopark.in/company-jobs/details/312/25606",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fc23ca8fa1374816df81bad2d8167086",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": 14.0,
+        "raw_text": "experience: 10–14 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fbd55c7cdbb90a87178f1e071540641b",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": null,
+        "raw_text": "10+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/gBtPmAPA",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb7f7b63b6e430c2216b2c090598545d",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 15.0,
+        "raw_text": "experience : 4 - 15 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb707d37c616470bff2e56fe20a1f502",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "experience7+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb6c78814da0a24445452b2bb52936e1",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": null,
+        "raw_text": "experience: 10+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb6b9cf80e8d8b40e171a74df786aad6",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb60e51425a488ff73654abdd5a19b98",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "4+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "manual://523a46cde618",
+      "platform": "manual",
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb2deec37f4af1018dd1206301b1a9fa",
+      "phones": [],
+      "experience": {
+        "min_years": 20.0,
+        "max_years": null,
+        "raw_text": "20+ years of experience",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb071ea35c0ebfad4ce023b08302a75f",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb05f16678fc4fa5708af7e01b21da7e",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fafbe55bf3d331820a251a5f40993280",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "experience: 7+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fae9d47c6059d91446aaba9156cdd28b",
+      "phones": [],
+      "experience": {
+        "min_years": 9.0,
+        "max_years": 14.0,
+        "raw_text": "experience\n9 – 14 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fad3c023a09ecc43aad51662e9eefb05",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "4+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fac57f5100ec1dd91fef8a6d0aaf1b20",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "intern",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fa904c5dfd2f1eb6e2a91fd96ca61a34",
+      "phones": [
+        "8148531555"
+      ],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "3–5 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "manual://de5b34ddc8dd",
+      "platform": "manual",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fa550962fc537bf7580830772fc1c164",
+      "phones": [
+        "0329187103"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fa39d45818538ac6f9c585efd1a91efe",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 8.0,
+        "raw_text": "6-8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": true,
+      "canonical_url": "manual://48e88e614206",
+      "platform": "manual",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f987646203a93448db7cc9111f3eddfc",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": 12.0,
+        "raw_text": "experience: 7 – 12 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f94775b39090c92d69689ff9ffe576a8",
+      "phones": [
+        "8859619935"
+      ],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "experience: 4 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f8cf8d1204ddc6766c96bb68c02a3235",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": 8.0,
+        "raw_text": "experience: 7–8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f832a5ca12baf7ddd8976e466a0094fc",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f7a167d37c7d2c35b02f42541b005bc5",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": null,
+        "raw_text": "minimum 2 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f79c613ec60865b226bf9413002f246e",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f7638d32b9b55e933508f4e956ffed9c",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": null,
+        "raw_text": "10+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f6fac5c307b6af72ac84388b402f3dbb",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f6952d7147e98d9d21c7fc7413232c67",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": null,
+        "raw_text": "experience: 6+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f6127af6d7275f5a19154c64511e6539",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": 4.0,
+        "raw_text": "experience: 2–4 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f5f3a439af73481ef39264f27dc4471d",
+      "phones": [],
+      "experience": {
+        "min_years": 12.0,
+        "max_years": null,
+        "raw_text": "exp:12+\n",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe22bd0b130b449f3eb498c3063c27c1",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "experience: 5–8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdfa067ff806ea665e0784bc3813ad35",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "experience: 8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fc1b50b17df6fb81375cf51b39a956de",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 7.0,
+        "raw_text": "experience: 5–7 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb7676c211cc029bf3d634823390b66d",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 7.0,
+        "raw_text": "experience: 3-7 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fb081720579e43f119069ed56d361c43",
+      "phones": [
+        "9121964455"
+      ],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": 12.0,
+        "raw_text": "experience: 8–12",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "faefb1cc4d5947e4453ab40e3e45a758",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "5–8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fabfe54913cca4313541ca7ed3250a21",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "experience: 4+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f9fc869e1327f80dd4294e13c7c8800c",
+      "phones": [
+        "+91 80878 06246",
+        "+91 77200 49666"
+      ],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f9c40ae7933ad43622e79c087c6daa3e",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 6–10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f992c4a81aeb78a5395480e8aba4acde",
+      "phones": [
+        "7310972982"
+      ],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 4.0,
+        "raw_text": "experience: 3–4 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "f98a9d4345f0bd4646f6f8e1bff95975",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 10.0,
+        "raw_text": "6–10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f95d0384f1e0a147ba0df61cc0fd84d9",
+      "phones": [],
+      "experience": {
+        "min_years": 4.5,
+        "max_years": null,
+        "raw_text": "4.5+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "f953d6727bdb8e722c1656294818f9ce",
+      "phones": [
+        "+971 56 600 6436"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "minimum 5 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f93bd7f509bec71ecee72973009921a2",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 5–10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f8a94e04aa43c16a4f38506094728fbf",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f83bb396d381a6cfb5d9b54cb8c68e2b",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f671d513825c1f028c05142b582c6622",
+      "phones": [
+        "9263240051"
+      ],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f64e4ba5a0a721b2dfb572b0e30eae51",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": 12.0,
+        "raw_text": "experience: 10–12 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f5eb88f05f31350e6090784ad5b52be8",
+      "phones": [],
+      "experience": {
+        "min_years": 10.0,
+        "max_years": null,
+        "raw_text": "experience: 10+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f4a006ac6209e4645bfa861b9b2a7555",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 5-10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f3fb7da5847f8ff73cb1ec69874b7e23",
+      "phones": [
+        "9901803945"
+      ],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 10.0,
+        "raw_text": "experience:  6-10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f3e2df3395b9f049d069eee12adbc394",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "experience: 8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f16b2f8bfc9a3e658dae36a82c5c4720",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 7.0,
+        "raw_text": "experience: 4–7 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f15a197d9bd72d68cbbbc1e0b21c4d01",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f14e4e07a4965ed64a6acff71465278c",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f10aa459a1034263071e1ed9eff61f41",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f0abc78a886b25dca6cb1081128e1e9c",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "at least 5 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "f0370c2e21b9475880c545aff1d8684e",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "intern",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ef5eac231e472c7bb83ed995e308b2e1",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 7–10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ef3ba71381252843aeac1c56600f2e89",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "efbac58bfef049a7f69d9f95065e8c0c",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": 15.0,
+        "raw_text": "experience: 8–15 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ef5ac94ce1545d0937991255a059a906",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 7.0,
+        "raw_text": "4–7 years of experience",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "de903e80f7701df485e41f2d339e943b",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": 5.0,
+        "raw_text": "experience: 2 - 5 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "d3e5793196e65fd38983bee735f38de8",
+      "phones": [
+        "7904015908"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "5–8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "c7ad3f82a2f8f46b60fd98a4be940da1",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "c780a2eb7c867870cc61d5c34db57803",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "experience: 8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "bab9970aca73052c6f9b59abef6fab4a",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "b75b548e0e1cc7f03d1967cf01451ea0",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "b2028295fcb3c1cc40e55cc50d2fed52",
+      "phones": [
+        "9731217436"
+      ],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 5.0,
+        "raw_text": "experience: 3–5 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "b0a8848ac87198d37020bc84ef603169",
+      "phones": [
+        "9731217436"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ab50661f094f434862a988858e48942b",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "a81db9ae8278303efeddf9f0d8877035",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "a21e9ca0d86c4d555b6ec1404bb39f89",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "a0bce5ba8c30a8da91303039990f78af",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "9bf572fa8ce7fce5147f5aa5ee12317e",
+      "phones": [],
+      "experience": {
+        "min_years": 3.0,
+        "max_years": 7.0,
+        "raw_text": "3–7 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "9a0dbf0d45d219fa17d469e5d4e38cae",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 10.0,
+        "raw_text": "6-10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "975be6d2a3158ef0fbfc306a013177d8",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "950af4f8a1b86adddc6e1f042c81cec6",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "912b34dd5aee12d65e06f85ed3a29528",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "8a08a681dd74827c8e52a6ab5829b83e",
+      "phones": [
+        "+91 63850 76142"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "86848662abf75d8e44dd6ae97535e1cd",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "7f8c7d5ee971f88ae19ec7c0c3c96c9b",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "7e68305240c9e59e99c404099f865c6e",
+      "phones": [
+        "+91 80878 06246",
+        "+91 77200 49666"
+      ],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "6249433aceabd886519fd30c7c8b8171",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": null,
+        "raw_text": "experience: 6+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "59c06ab4b2c6ae77743f374f7da5d6de",
+      "phones": [
+        "+91 8012641295"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "5–8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "52aab528cf47b1aad271973b3b7a3932",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "experience: 7+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "4d52fee46b721cd26745b3de50dd20b3",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": null,
+        "raw_text": "experience: 6+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "47e2d5534c5e47bb29ae262b8755a8b7",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "5–8 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "386a2a5a7f47ad59b167b21e01f40c66",
+      "phones": [
+        "+61 419 588 115"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "378cdfd80c155960fb9bba1dba03ca9c",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ffe629251fc95d04b0d28956a4405ce1",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ffe5871c49fca1cb60aa63cdcc3a5cc4",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ffd9fd96c86e37d7f51a1aef255885b7",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5 yrs",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ffcda9017afda75b7d430f71a29f4634",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ffa05f00bf271004d0cccea78c61eaea",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff9d18618325d32939e9dbcebffac311",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/feed/update/urn:li:activity:7529327696397402112/",
+      "platform": "linkedin_post",
+      "platform_job_id": "7529327696397402112",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff90ceebb5d9e7e04b6ecd8dcc855239",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/feed/update/urn:li:activity:7532611875537338368/",
+      "platform": "linkedin_post",
+      "platform_job_id": "7532611875537338368",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff900ccf210086d11d341a10fcd8a48f",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 8.0,
+        "raw_text": "experience: 4–8 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff8c87a81d45226e1f0b804c9ac613e5",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/feed/update/urn:li:activity:7509596170646663168/",
+      "platform": "linkedin_post",
+      "platform_job_id": "7509596170646663168",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff783a7da84d84b600f9b68a57ded452",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff5f0462a7824ce5080d7482b367f87a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511732817064583168/",
+      "platform": "linkedin_post",
+      "platform_job_id": "7511732817064583168",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff59955468c6e5191fb5acdad1db9497",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": null,
+        "raw_text": "minimum 2 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff1ed28fbc6e42684f19f832bf0028b7",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff1d2468713d52920886a1276380cab6",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511686501404123138/",
+      "platform": "linkedin_post",
+      "platform_job_id": "7511686501404123138",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff1a58cf764480c871e4fac5053cf27e",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "ff0f4f5cadea857931162f914f333a87",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fefa9437501b8568066898feecbc4959",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "5–8 yrs",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fef52480a88eaae94e87fcac031574c2",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "feef488b7c9ec662a11f7ffc263a6fb1",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fee396c18b6b7dc786ecbe28ed5d600a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fed42387d182c91782f9248a94fd894e",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "fresher",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/gWDgYu-c",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fed091804aa54682791a5039a51cbc7f",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fea7ea291ae6512dbd5165b00831b751",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fea668a4bf8715c5c9285f03aacc36f6",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": 6.0,
+        "raw_text": "experience: 4–6 years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe969ef82b7295399bd0b9346101d826",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe8a71b18350725777021b82133d9b1e",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe8256d16f29bfb62ca658d3f1927271",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe817bbd90fe971dbcf2764b6d4cd629",
+      "phones": [
+        "9980021291\n1",
+        "9980021291"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years of experience",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "fe683227748ea75ffc0786c42ee00b10",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/g_HAHH3E",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe5bbc232d9d95e4dda14e6582f9611f",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe40cd2f43440a5710a4d0f6a40eae73",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe392ff12870a7743a17b4a47dd9980c",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 8.0,
+        "raw_text": "5-8 yrs",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe327d3a64efad46b77a8986a837b032",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe2ac4f7c330f4cc10ad1982f30244ca",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fe20ff16697e6ff4dd7123af434c56dd",
+      "phones": [
+        "8483952212"
+      ],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "freshers",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdf6bf948e037fe484c962e27f9cdf51",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdf2dbc41d6c673a82708c1dd2b1f511",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdef8b8936cfcaf7b804a53f10ddb380",
+      "phones": [],
+      "experience": {
+        "min_years": 4.0,
+        "max_years": null,
+        "raw_text": "experience:\n4+ years",
+        "is_fresher": false,
+        "seniority_level": "Mid"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdd0f69bf4479756295c9abde8287e66",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdbe1038f7de3715c746f2931f47a0a5",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fdb3428d2d55f399b00d5ea386dfeee6",
+      "phones": [
+        "8287916867"
+      ],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": 12.0,
+        "raw_text": "experience: 8–12 years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd995e981e2f093f7b080f2a1e7e10d2",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd8ff628925b1c2abb5effab6e579161",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/g-XU8Zad",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd8a1c9bbddaee31d4406fa5778e2407",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd87022aa5d1da29c336d246a861867c",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd72a904bffa699fb33391e516a6cc93",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 12.0,
+        "raw_text": "6-12 yrs",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd6143f42265835431b38d6dbc759c91",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "internship",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd60eecbaae909e9bf54f276091a8225",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd5d23b144c7c99f39276a8c2f11492f",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "fd5d0473420800f678bb4033864dc63a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00116a2b8a9b0e1c918a1c4f7fd8840c",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4401558872/",
+      "platform": "linkedin",
+      "platform_job_id": "4401558872",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "001b7bdc14ae477d410fc8153bf93412",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "002029123fdd3246ee1b8b4394d74c5a",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0029789a70f7423830409b0ae865f488",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "002bcce59bb7426ebc1631d5b5c9c22c",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/gHdgmWPs",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "002d103064df7bd93b86a12c45841c00",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": null,
+        "raw_text": "Title: Lead/Architect",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00471138bcc2e6e7a0a21200f1538887",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0048bd2ff8aceec0020fdcaf90cef25c",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/gZneK7ZF",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "004a021d6f36e3e62bce467f729bb9c4",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": 3.0,
+        "raw_text": "Title: Junior",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4488171259/",
+      "platform": "linkedin",
+      "platform_job_id": "4488171259",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "0052e7b3eabbe9bbc40ccff4a3cf8546",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "005301af9a7e4f6988c16f07dae7bff5",
+      "phones": [
+        "9150333223"
+      ],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "experience: 5+ years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0068de29a4321ccbb9628e020b38e9cb",
+      "phones": [],
+      "experience": {
+        "min_years": 6.0,
+        "max_years": 8.0,
+        "raw_text": "experience: 6–8",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0076c63bb3ca406349d22db86554d7ae",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0090c7cce5a192a799173584f1dd2fb1",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/feed/update/urn:li:activity:7511663862895505409/",
+      "platform": "linkedin_post",
+      "platform_job_id": "7511663862895505409",
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0094834515b99feb08869daccaeef79f",
+      "phones": [
+        "+91 8217735799"
+      ],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "experience: 8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "009ac108d84cb0e76df64c66fb2fe598",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00a9436b49d174cee312e9cdc439d9b6",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00b9780b28a82e8bd82e73ece6c5d5a4",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "experience: 8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00baa8c69cccd734dbeb6a3e59788bcc",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "Title: Senior",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00bc58151b1ccffa433fa0e3ec971f00",
+      "phones": [],
+      "experience": {
+        "min_years": 7.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 7-10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/g-mvzKkw",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00c4a5f7e10f0a2999b5a6c40e591cdb",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": 10.0,
+        "raw_text": "experience: 5–10 years",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": true
+    },
+    {
+      "id": "00c8aa312c559e5bac595741832a044b",
+      "phones": [],
+      "experience": {
+        "min_years": 5.0,
+        "max_years": null,
+        "raw_text": "5+ years of experience",
+        "is_fresher": false,
+        "seniority_level": "Senior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00cb73d21305601262c1473bd59a13f8",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00cd90bd473014f2c318a23bb9b5cc51",
+      "phones": [],
+      "experience": {
+        "min_years": 8.0,
+        "max_years": null,
+        "raw_text": "experience: 8+ years",
+        "is_fresher": false,
+        "seniority_level": "Lead"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00d0bd30db26622f5314014bb299fd28",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4473707854/",
+      "platform": "linkedin",
+      "platform_job_id": "4473707854",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00d27d0ec6d414fc9af6fb2a69f517fa",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00d9de74438d681e288c49dfb407cf08",
+      "phones": [],
+      "experience": {
+        "min_years": 0.0,
+        "max_years": 1.0,
+        "raw_text": "fresher",
+        "is_fresher": true,
+        "seniority_level": "Fresher"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00fc12882e6d74e836ead80b9a6dc09e",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://lnkd.in/p/giWYMMCz",
+      "platform": "generic",
+      "platform_job_id": null,
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "00fd9d66785b1f1b4ca626ff21621388",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4471400708/",
+      "platform": "linkedin",
+      "platform_job_id": "4471400708",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "010de40dcd8ef1803fccaae9a9762a56",
+      "phones": [],
+      "experience": {
+        "min_years": null,
+        "max_years": null,
+        "raw_text": null,
+        "is_fresher": false,
+        "seniority_level": "Unspecified"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "0117242f972cd1dec5754abf07bffdca",
+      "phones": [],
+      "experience": {
+        "min_years": 2.0,
+        "max_years": 5.0,
+        "raw_text": "2–5 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": null,
+      "platform": null,
+      "platform_job_id": null,
+      "is_protected_tech_role": false,
+      "is_circumstantial_reason": false
+    },
+    {
+      "id": "011febfbebdd594425adf71b1eb9b2eb",
+      "phones": [],
+      "experience": {
+        "min_years": 1.0,
+        "max_years": 2.0,
+        "raw_text": "1-2 years",
+        "is_fresher": false,
+        "seniority_level": "Junior"
+      },
+      "is_job_seeker": false,
+      "canonical_url": "https://www.linkedin.com/jobs/view/4475695138/",
+      "platform": "linkedin",
+      "platform_job_id": "4475695138",
+      "is_protected_tech_role": true,
+      "is_circumstantial_reason": false
+    }
+  ],
+  "standalone": {
+    "parse_email_response": [
+      {
+        "input": "Subject: Senior Full Stack Role Inquiry\n\nDear Hiring Team,\n\nI am writing to express my strong interest in the Full Stack Engineer role...",
+        "expected": [
+          "Senior Full Stack Role Inquiry",
+          "Dear Hiring Team,\n\nI am writing to express my strong interest in the Full Stack Engineer role..."
+        ]
+      },
+      {
+        "input": "Here is the email:\n\nSubject: Application for Cloud Engineer\n\nHello Team,\n\nI noticed your opening...",
+        "expected": [
+          "Application for Cloud Engineer",
+          "Hello Team,\n\nI noticed your opening..."
+        ]
+      }
+    ],
+    "clean_chatgpt_answer": [
+      {
+        "input": "Yes, I have 5 years of experience.",
+        "expected": "Yes, I have 5 years of experience."
+      },
+      {
+        "input": "\"Yes\"",
+        "expected": "Yes"
+      },
+      {
+        "input": "Answer: 4 years",
+        "expected": "4 years"
+      }
+    ],
+    "match_option_to_answer": [
+      {
+        "answer": "Yes",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "expected": "Yes"
+      },
+      {
+        "answer": "5",
+        "options": [
+          "1-2 years",
+          "3-5 years",
+          "5+ years"
+        ],
+        "expected": "3-5 years"
+      },
+      {
+        "answer": "Hybrid",
+        "options": [
+          "On-site",
+          "Remote",
+          "Hybrid"
+        ],
+        "expected": "Hybrid"
+      }
+    ],
+    "is_valid_email_draft": [
+      {
+        "subject": "Application",
+        "body": "Hello, I would like to apply.",
+        "expected": [
+          false,
+          "Email body too short (<80 characters)"
+        ]
+      },
+      {
+        "subject": "",
+        "body": "No subject",
+        "expected": [
+          false,
+          "Empty subject"
+        ]
+      },
+      {
+        "subject": "I am sorry",
+        "body": "I cannot generate this email because...",
+        "expected": [
+          false,
+          "Email body too short (<80 characters)"
+        ]
+      }
+    ]
+  }
+}

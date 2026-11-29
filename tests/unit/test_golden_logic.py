@@ -1,0 +1,72 @@
+import json
+from pathlib import Path
+import pytest
+
+from src.db.posts import canonicalize_job_url
+from scripts.linkedin_posts_search import is_job_seeker_post
+from src.services.experience_extractor import extract_experience, extract_phone_numbers
+from src.db.dismissed_roles import is_protected_tech_role, is_circumstantial_reason
+from src.services.chatgpt_service import parse_email_response, is_valid_email_draft, clean_chatgpt_answer
+from src.services.question_bank_service import match_option_to_answer
+
+FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
+
+@pytest.fixture(scope="module")
+def fixture_data():
+    with open(FIXTURES_DIR / "posts.json", "r", encoding="utf-8") as f:
+        posts = json.load(f)
+    with open(FIXTURES_DIR / "golden_logic.json", "r", encoding="utf-8") as f:
+        golden = json.load(f)
+    return posts, golden
+
+def test_golden_pure_logic_on_sampled_posts(fixture_data):
+    posts, golden = fixture_data
+    golden_map = {g["id"]: g for g in golden["posts"]}
+    
+    for p in posts:
+        pid = p["id"]
+        assert pid in golden_map
+        expected = golden_map[pid]
+        
+        text = p.get("full_text") or ""
+        headline = p.get("author_headline") or ""
+        url = p.get("post_url") or ""
+        reason = p.get("rejection_reason") or ""
+        
+        # Experience and phones
+        assert extract_phone_numbers(text) == expected["phones"]
+        assert extract_experience(text) == expected["experience"]
+        
+        # Filtering & classification
+        assert is_job_seeker_post(text) == expected["is_job_seeker"]
+        assert is_protected_tech_role(headline) == expected["is_protected_tech_role"]
+        circumstantial = is_circumstantial_reason(reason) if reason else False
+        assert circumstantial == expected["is_circumstantial_reason"]
+        
+        # URL Canonicalization
+        canon_url, plat, job_id = canonicalize_job_url(url)
+        assert canon_url == expected["canonical_url"]
+        assert plat == expected["platform"]
+        assert job_id == expected["platform_job_id"]
+
+def test_golden_standalone_logic(fixture_data):
+    _, golden = fixture_data
+    standalone = golden["standalone"]
+    
+    # parse_email_response
+    for case in standalone["parse_email_response"]:
+        sub, body = parse_email_response(case["input"])
+        assert [sub, body] == case["expected"]
+        
+    # clean_chatgpt_answer
+    for case in standalone["clean_chatgpt_answer"]:
+        assert clean_chatgpt_answer(case["input"]) == case["expected"]
+        
+    # match_option_to_answer
+    for case in standalone["match_option_to_answer"]:
+        assert match_option_to_answer(case["answer"], case["options"]) == case["expected"]
+        
+    # is_valid_email_draft
+    for case in standalone["is_valid_email_draft"]:
+        valid, err = is_valid_email_draft(case["subject"], case["body"])
+        assert [valid, err] == case["expected"]
