@@ -40,18 +40,7 @@ from src.db import (
 ARTIFACT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "artifacts")
 LINKEDIN_BASE = "https://www.linkedin.com"
 
-# Patterns indicating a job seeker rather than a recruiter/hiring manager
-JOB_SEEKER_PATTERNS = [
-    r"#opentowork",
-    r"open\s+to\s+work",
-    r"actively\s+looking\s+for\s+(a\s+)?(job|role|opportunity|opportunities)",
-    r"looking\s+for\s+(a\s+)?new\s+(role|job|opportunity|position)",
-    r"seeking\s+(a\s+)?(new\s+)?(job|role|opportunity|position)",
-    r"immediate\s+joiner",
-    r"hire\s+me",
-    r"please\s+(refer|share|support)\s+my\s+resume",
-    r"looking\s+for\s+referral",
-]
+from reach.screening.job_seeker import JOB_SEEKER_PATTERNS, is_job_seeker_post
 
 # Patterns indicating comment-bait / comment to get link
 COMMENT_BAIT_PATTERNS = [
@@ -140,12 +129,6 @@ def get_max_cutoff_hours(time_filter: str, now: Optional[datetime] = None) -> Tu
         date_param = "past-24h"
 
     return max_hours, date_param
-
-
-def is_job_seeker_post(text: str) -> bool:
-    """Detect if the post author is seeking a job."""
-    lower_text = text.lower()
-    return any(re.search(p, lower_text) for p in JOB_SEEKER_PATTERNS)
 
 
 def is_comment_bait_post(text: str) -> bool:

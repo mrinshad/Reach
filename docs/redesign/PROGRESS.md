@@ -263,6 +263,17 @@
 - All 37 tests in `pytest` pass. `python3 run.py --check` passes with 0 stage mismatches.
 - Status: PASSED.
 
+### [2026-11-30 11:15] Step 4.1: screening/ Subsystem
+- Created `reach/screening/experience.py` extracting unstructured experience years, fresher flag, and seniority.
+- Created `reach/screening/job_seeker.py` implementing `is_job_seeker_post` and candidate search patterns.
+- Created `reach/screening/spam.py` implementing `check_comment_bait`, `check_email_spam`, `mark_post_spam`, and `backfill_comment_bait_spam`.
+- Created `reach/screening/dismissed.py` implementing `is_protected_tech_role`, `is_circumstantial_reason`, and database operations for dismissed roles.
+- Converted `src/services/experience_extractor.py` and `src/db/dismissed_roles.py` into backward-compatible shims.
+- Updated `scripts/linkedin_posts_search.py` and `src/db/posts.py` to import from canonical `reach.screening`.
+- Added `test_reach_screening_parity_on_golden_posts` to `tests/unit/test_golden_logic.py`.
+- Check passed: Golden tests pass unchanged with 100% parity; full test suite (38 tests) passes; `run.py --check` passes.
+- Status: PASSED.
+
 
 
 

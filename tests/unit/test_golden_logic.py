@@ -77,3 +77,29 @@ def test_golden_standalone_logic(fixture_data):
     for case in standalone["is_valid_email_draft"]:
         valid, err = is_valid_email_draft(case["subject"], case["body"])
         assert [valid, err] == case["expected"]
+
+
+def test_reach_screening_parity_on_golden_posts(fixture_data):
+    """Verify that reach.screening directly imported matches golden outputs."""
+    from reach.screening import (
+        extract_experience as reach_extract_exp,
+        is_job_seeker_post as reach_is_job_seeker,
+        is_protected_tech_role as reach_is_protected,
+        is_circumstantial_reason as reach_is_circumstantial,
+    )
+    posts, golden = fixture_data
+    golden_map = {g["id"]: g for g in golden["posts"]}
+
+    for p in posts:
+        pid = p["id"]
+        expected = golden_map[pid]
+        text = p.get("full_text") or ""
+        headline = p.get("author_headline") or ""
+        reason = p.get("rejection_reason") or ""
+
+        assert reach_extract_exp(text) == expected["experience"]
+        assert reach_is_job_seeker(text) == expected["is_job_seeker"]
+        assert reach_is_protected(headline) == expected["is_protected_tech_role"]
+        circumstantial = reach_is_circumstantial(reason) if reason else False
+        assert circumstantial == expected["is_circumstantial_reason"]
+
