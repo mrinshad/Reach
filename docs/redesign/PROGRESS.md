@@ -173,6 +173,16 @@
 - Check passed: Fresh database and `reach_dev` schemas match; all 21 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:26] Step 2.4: Core Config Engine
+- Built `reach/core/config.py` establishing the PostgreSQL `settings` table as the single source of truth.
+- Implemented `seed_settings_if_needed()` reading `config.json` once on first run, setting `settings.seeded = true`, and ignoring subsequent disk edits.
+- Merged `headless` and `headless_mode` into a single `headless` key while retaining backward-compatible mappings.
+- Replaced `src/config.py` and `src/db/settings.py` with one-line shims delegating to `reach.core.config`.
+- Added unit tests in `tests/unit/test_core_config.py`.
+- Check passed: Disk edits to `config.json` are ignored, settings modal save contract verified, all 24 tests pass.
+- Status: PASSED.
+
+
 
 
 
