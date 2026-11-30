@@ -48,6 +48,13 @@ def test_golden_pure_logic_on_sampled_posts(fixture_data):
         assert canon_url == expected["canonical_url"]
         assert plat == expected["platform"]
         assert job_id == expected["platform_job_id"]
+        
+        # Idempotence: running twice gives identical output
+        if canon_url:
+            canon_again, plat_again, job_id_again = canonicalize_job_url(canon_url)
+            assert canon_again == canon_url
+            assert plat_again == plat
+            assert job_id_again == job_id
 
 def test_golden_standalone_logic(fixture_data):
     _, golden = fixture_data

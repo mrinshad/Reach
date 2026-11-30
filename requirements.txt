@@ -3,5 +3,3 @@ psycopg2-binary
 fastapi
 uvicorn
 python-multipart
-pytest
-httpx
