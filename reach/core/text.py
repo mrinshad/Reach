@@ -268,3 +268,30 @@ def clean_and_truncate_reason(text: str, max_chars: int = 100, max_words: int = 
         return truncated.rstrip(".,;:-—") + "..."
 
     return t
+
+
+def is_experience_rejection(reason_text: Optional[str]) -> bool:
+    """Check if an unsuitable classification or rejection reason is based on experience requirements."""
+    if not reason_text:
+        return False
+    t = reason_text.lower()
+    if any(
+        k in t
+        for k in [
+            "experience",
+            "yoe",
+            "exp mismatch",
+            "experience mismatch",
+            "excessive experience",
+            "years of exp",
+            "years exp",
+            "seniority",
+        ]
+    ):
+        return True
+    if re.search(r"\b\d+\s*[-–—+]?\s*(?:\d+\s*)?(?:years?|yrs?)\b", t):
+        return True
+    if re.search(r"\b(?:too senior|too junior|seniority mismatch|years required)\b", t):
+        return True
+    return False
+

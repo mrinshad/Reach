@@ -274,6 +274,15 @@
 - Check passed: Golden tests pass unchanged with 100% parity; full test suite (38 tests) passes; `run.py --check` passes.
 - Status: PASSED.
 
+### [2026-11-30 13:35] Step 4.2: track/ Subsystem
+- Created `reach/track/analytics.py` providing `get_stats()`, `get_analytics_summary()`, `get_distinct_locations()`, and `get_rejection_reasons_with_counts()`.
+- Created `reach/track/activity.py` providing persistent background automation run logging, timing benchmarks, log retries, and pagination over the updatable `activity_logs` view.
+- Created `reach/track/health.py` providing database connectivity checks and session cookie inspection using persistent browser profiles from `reach.core.browser`.
+- Moved `is_experience_rejection` to `reach/core/text.py`.
+- Replaced `src/db/analytics.py`, `src/db/activity_logs.py`, and `src/services/health_service.py` with backward-compatible shims.
+- Check passed: `/api/analytics` and `/api/stats` verified to return 100% identical JSON outputs compared to pre-move baseline. All 38 tests pass; `run.py --check` passes.
+- Status: PASSED.
+
 
 
 
