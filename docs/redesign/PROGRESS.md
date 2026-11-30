@@ -254,6 +254,15 @@
 - Check passed: No stuck/ghost tasks, recovery detection intact, API contracts and all 37 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 09:05] Step 3.7: Remove Old Queue
+- Deleted legacy `class TaskManager` (~1,150 lines) from `src/services/automation_tasks.py`. Replaced with `TaskManager = TaskQueue` directly backed by `reach/core/queue.py`.
+- Deleted `src/.task_queue_backup.json` from filesystem and purged JSON backup recovery logic.
+- Deleted `concurrency_mode` and the balanced/turbo toggle from DB settings, the API (`/api/tasks/concurrency`), and the task drawer UI (`src/static/partials/task_drawer.html` and `src/static/js/tasks.js`).
+- Updated `tests/fixtures/api_contract_snapshot.json` to replace `concurrency_mode` with `mode`.
+- Check passed: `grep -rn "vm_stat\|\.task_queue_\|concurrency_mode" src/ reach/ tests/` returns 0 matches.
+- All 37 tests in `pytest` pass. `python3 run.py --check` passes with 0 stage mismatches.
+- Status: PASSED.
+
 
 
 

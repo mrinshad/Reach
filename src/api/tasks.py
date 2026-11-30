@@ -1066,10 +1066,10 @@ def api_pause_specific_active_task(task_id: str):
 
 @router.post("/tasks/concurrency")
 @router.post("/settings/concurrency")
-def api_set_concurrency_mode(payload: ConcurrencyModePayload):
-    """Set global task concurrency mode: 'sequential' (1), 'balanced' (2), or 'turbo' (3)."""
-    res = task_manager.set_concurrency_mode(payload.mode)
-    return {"success": True, "message": f"Concurrency mode updated to {res['concurrency_mode']}.", **res}
+def api_set_concurrency(payload: ConcurrencyModePayload):
+    """Set global task mode: sequential."""
+    res = task_manager.set_mode(payload.mode)
+    return {"success": True, "message": "Queue execution mode is sequential.", **res}
 
 
 @router.post("/tasks/queue/cancel/{task_id}")

@@ -88,11 +88,6 @@ async function pollTaskStatus() {
       }
     }
 
-    // Sync Concurrency Mode selector
-    const concSel = document.getElementById('selectConcurrencyMode');
-    if (concSel && task.concurrency_mode && document.activeElement !== concSel) {
-      concSel.value = task.concurrency_mode;
-    }
 
     // Render Secondary Active Parallel Tasks (if multiple running)
     const multiList = document.getElementById('multiActiveTasksList');

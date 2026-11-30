@@ -417,8 +417,39 @@ class TaskQueue:
             if not self._current_task_id:
                 self._active_logs.clear()
 
-    def set_concurrency_mode(self, mode: str) -> Dict[str, Any]:
-        """In sequential mode, concurrency mode is fixed sequential (no-op)."""
+    @property
+    def _current_run_id(self) -> Optional[str]:
+        return self._current_task_id
+
+    def set_total_posts(self, count: int):
+        with self._lock:
+            tid = self._current_task_id
+        if tid:
+            with get_connection(self.db_url) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("UPDATE tasks SET total_items = %s WHERE id = %s;", (count, tid))
+                conn.commit()
+
+    def update_progress(self, completed: int, total: Optional[int] = None):
+        with self._lock:
+            tid = self._current_task_id
+        if tid:
+            with get_connection(self.db_url) as conn:
+                with conn.cursor() as cur:
+                    if total is not None:
+                        cur.execute("UPDATE tasks SET completed_items = %s, total_items = %s WHERE id = %s;", (completed, total, tid))
+                    else:
+                        cur.execute("UPDATE tasks SET completed_items = %s WHERE id = %s;", (completed, tid))
+                conn.commit()
+
+    def set_current_step(self, step: str):
+        self.log(step)
+
+    def update_step(self, step: str):
+        self.log(step)
+
+    def set_mode(self, mode: str) -> Dict[str, Any]:
+        """In sequential mode, execution mode is fixed sequential (no-op)."""
         return {"mode": "sequential", "active_lanes": 1}
 
     def get_queue_summary(self, running_remaining: float = 0.0) -> List[Dict[str, Any]]:
@@ -597,7 +628,6 @@ class TaskQueue:
             "active_count": 1 if current_task_info else 0,
             "active_tasks": [current_task_info] if current_task_info else [],
             "completed_items": current_task_info["completed_items"] if current_task_info else 0,
-            "concurrency_mode": "balanced",
             "crawl_stats": None,
             "current_step": "",
             "elapsed_seconds": 0.0,
@@ -613,6 +643,7 @@ class TaskQueue:
             "log_id": current_id,
             "logs": logs,
             "max_concurrent": 1,
+            "mode": "sequential",
             "paused_tasks": [current_task_info] if status == "paused" and current_task_info else [],
             "queue": queued_tasks,
             "queue_length": len(queued_tasks),

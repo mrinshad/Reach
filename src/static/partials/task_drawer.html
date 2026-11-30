@@ -21,13 +21,6 @@
             </div>
           </div>
           <div class="task-card-right">
-            <div class="concurrency-toggle-wrap" title="Execution Mode: Sequential uses least RAM, Balanced allows parallel execution across different sites">
-              <select id="selectConcurrencyMode" class="select-concurrency" onchange="changeConcurrencyMode(this.value)">
-                <option value="sequential">Sequential (1x)</option>
-                <option value="balanced">Balanced (2x)</option>
-                <option value="turbo">Turbo (3x)</option>
-              </select>
-            </div>
             <span class="task-eta-pill hidden" id="taskEtaPill" title="Estimated time remaining">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span id="taskEtaText">--</span>
