@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Rebuild — Stage 1: Foundation Complete
+- **1.1 Test Setup**: Initialized `pytest` test suite with `tests/unit`, `tests/fixtures`, `tests/integration`, root `pytest.ini`, and `conftest.py` with `REACH_DRY_RUN=1`. Separated development testing dependencies into `requirements-dev.txt`.
+- **1.2 Sample Data**: Extracted representative stratified sample of 300 posts across all sources, categories, and statuses into `tests/fixtures/posts.json`.
+- **1.3 Golden Tests for Pure Logic**: Evaluated email regexes, phone extraction, experience parsing, URL canonicalization, and spam/tech filters in `tests/unit/test_golden_logic.py` against `tests/fixtures/golden_logic.json`. Verified idempotence of `canonicalize_job_url`.
+  - *Changelog note*: Approved single rule for email extraction unified across all sources; no-reply and portal-address exclusions now apply to every source, not only Indeed and Infopark.
+  - *Changelog note*: Database check on all 1,374 rows verified 0 Indeed rows missing `?jk=` and 0 unexpected changes on LinkedIn/Infopark URLs.
+- **1.4 Page Snapshots**: Captured offline HTML snapshots into `tests/fixtures/html/` (`linkedin_feed_card.html`, `linkedin_job_card.html`, `linkedin_easy_apply_step1.html`, `linkedin_easy_apply_step2.html`, `indeed_smart_apply.html`, `chatgpt_reply.html`, `gmail_compose.html`) and implemented offline Playwright selector tests in `tests/unit/test_selectors_offline.py`.
+- **1.5 API Contract Snapshot**: Captured complete OpenAPI contracts for all 21 GET routes and validation contracts in `tests/fixtures/api_contract_snapshot.json` and `tests/integration/test_api_contracts.py`.
+- **1.6 CI Matrix**: Added `--check` flag to `run.py` for headless boot/DB verification; created `.github/workflows/ci.yml` defining automated test matrix across macOS, Windows, and Ubuntu (with PostgreSQL service).
+
 ### Rebuild — Stage 0: Site Prep Complete
 - **0.1 Branch and Tag**: Created baseline tag `pre-redesign` at commit `5d974d7` and created `redesign` development branch.
 - **0.2 Dev Database (`reach_dev`)**: Created and verified PostgreSQL database `reach_dev` with identical row counts matching live (`posts`: 7,056, `screening_questions`: 906, `dismissed_roles`: 1,296, `activity_logs`: 1,511, `settings`: 16); updated `.env`.
