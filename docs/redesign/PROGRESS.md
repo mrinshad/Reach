@@ -234,6 +234,17 @@
 - Check passed: Activity logs API and page queries return identical data and counts as baseline; `run.py --check` passes; all 32 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:51] Step 3.5: New Database Sequential Queue Engine Behind Flag
+- Built `reach/core/queue.py` providing a single-worker, sequential execution engine backed directly by the `tasks` table.
+- Implemented runner registry mapping runner identifiers to task executor functions.
+- Implemented deduplication double-click guard preventing multiple enqueues of identical running/queued tasks.
+- Implemented full task control: active cancel, queued cancel, pause, and resume.
+- Implemented startup crash recovery hooks (`cleanup_at_startup`, `get_recovery_status`, `resume_recoverable_tasks`, `discard_recoverable_tasks`).
+- Wired conditional activation behind environment flag `REACH_QUEUE=new` in `src/services/automation_tasks.py`.
+- Authored 5 comprehensive unit tests in `tests/unit/test_core_queue.py`.
+- Check passed: Enqueue, deduplication guard, sequential execution, cancel, pause/resume, and crash recovery all verified; `run.py --check` passes; all 37 tests pass.
+- Status: PASSED.
+
 
 
 
