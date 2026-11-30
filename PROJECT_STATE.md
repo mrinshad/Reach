@@ -8,7 +8,7 @@ This living document tracks the active operational state, architectural mileston
 
 - **Repository**: Reach (`Byten/linkedInScrapper`)
 - **System Purpose**: Autonomous multi-platform job crawler, generative AI outreach writer, LinkedIn Easy Apply manager, and automated Gmail dispatcher.
-- **Active Branch**: `redesign` (Rebuild: Stage 2 complete, Stage 3 in progress)
+- **Active Branch**: `redesign` (Rebuild: Stage 3 complete, Stage 4 in progress)
 - **Primary Runtime**: Python 3.10+ / FastAPI / Playwright / PostgreSQL / Vanilla ES Modules / CSS Variables
 - **Active Database**: `reach_dev` (Dry-run mode: `REACH_DRY_RUN=1`)
 
@@ -43,6 +43,7 @@ This living document tracks the active operational state, architectural mileston
 | **M23** | System Rebuild — Stage 0: Site Prep & Baselines | Complete | Database branch `reach_dev`, dev Firefox profile, `REACH_DRY_RUN=1` guards, 9-screen baseline snapshots, OpenAPI schema, audit gaps closed, ADR 0003 accepted |
 | **M24** | System Rebuild — Stage 1: Foundation Tests | Complete | Test setup (`pytest`, `requirements-dev.txt`), 300-post fixtures, pure logic golden tests with URL idempotence, offline selector tests, API contract snapshot (21 GET routes), `run.py --check`, CI matrix |
 | **M25** | System Rebuild — Stage 2: Core Frame | Complete | `reach/` skeleton package, `core/text.py` with canonical regex/URL rules, `core/db.py` connection pool & migration runner (`0001_baseline.sql`), `core/config.py` single source of truth in DB, `core/browser.py` OS app-data profile & DOM URL extraction |
+| **M26** | System Rebuild — Stage 3: Wiring & Plumbing | Complete | Post table expansion (`source`, `route`, `stage`), `set_stage()` dual-write with 0 mismatches, question bank tombstones as single source of truth, `tasks` table migration & `activity_logs` view, single-worker sequential database queue engine in `reach/core/queue.py`, legacy queue and multi-lane toggle removal |
 
 ---
 

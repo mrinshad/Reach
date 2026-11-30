@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Rebuild — Stage 3: Wiring and Plumbing Complete
+- **3.1 Expand Posts Table**: Authored `migrations/0002_expand_jobs_table.sql` adding `source`, `route`, and `stage` columns to `posts`. Backfilled 7,057 rows with 100% parity against baseline.
+- **3.2 Dual-Write Helper & Stage Consistency**: Built `set_stage()` in `reach/core/db.py` ensuring simultaneous synchronized updates to both legacy `status` and new `stage` columns. Integrated `check_stage_consistency()` into application startup and `run.py --check` (0 mismatches across all 7,057 rows).
+- **3.3 Question Bank Tombstones**: Authored `migrations/0003_question_bank_tombstones.sql` migrating deleted question keys into `status = 'DELETED'` rows in `screening_questions`. Stopped syncing with JSON blob in settings and established relational table as single source of truth (preserved 906 active questions).
+- **3.4 Tasks Table Migration & View**: Authored `migrations/0004_tasks_table.sql` renaming `activity_logs` base table to `tasks`, adding `runner` column and default queued status; created updatable PostgreSQL view `activity_logs` preserving 1,511 baseline run history records.
+- **3.5 Core Queue Engine**: Built `reach/core/queue.py` providing a thread-safe, single-worker sequential queue backed directly by the `tasks` table with runner registry, enqueue deduplication guard, pause/resume, task cancellation, and startup crash recovery.
+- **3.6 Switch & Soak Default Queue**: Integrated new queue into `src/app.py` startup lifecycle; resolved subprocess worker import side-effects; verified Infopark dry-run crawl completed cleanly through new queue.
+- **3.7 Remove Old Queue**: Deleted ~1,150-line legacy `TaskManager` from `src/services/automation_tasks.py`, purged `.task_queue_backup.json`, and eliminated `concurrency_mode` and the balanced/turbo toggle from DB settings, API, and task drawer UI. Verified 0 occurrences of deprecated symbols.
+
 ### Rebuild — Stage 2: Frame Complete
 - **2.1 Skeleton & Boundaries**: Created `reach/` package hierarchy (`core`, `screening`, `sources`, `outreach`, `apply`, `track`, `api`) and enforced architectural boundaries in `tests/unit/test_architecture_imports.py`.
 - **2.2 Core Text Utilities**: Built canonical `reach/core/text.py` with named exclusion constants, unified email extraction and strict TLD/dot validation, phone extraction, reason cleaning, and `canonicalize_url()` preserving Indeed `?jk=`. Replaced redundant legacy regexes and simple crawler cleaners.
