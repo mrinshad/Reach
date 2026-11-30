@@ -130,6 +130,13 @@
 - Check passed: All 6 selector tests execute offline and pass.
 - Status: PASSED.
 
+### [2026-11-30 08:06] Step 1.5: API Contract Snapshot
+- Generated `tests/fixtures/api_contract_snapshot.json` mapping all 21 GET routes from the OpenAPI schema and key POST endpoints.
+- Implemented `tests/integration/test_api_contracts.py` asserting status codes (200), response structures (dict/list/html), and parameter validation (400/422 on invalid/missing payloads).
+- Check passed: All contract assertions match `reach_dev` baseline.
+- Status: PASSED.
+
+
 
 
 
