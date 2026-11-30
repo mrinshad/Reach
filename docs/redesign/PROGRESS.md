@@ -283,6 +283,16 @@
 - Check passed: `/api/analytics` and `/api/stats` verified to return 100% identical JSON outputs compared to pre-move baseline. All 38 tests pass; `run.py --check` passes.
 - Status: PASSED.
 
+### [2026-11-30 13:40] Step 4.3: sources/ Subsystem and Crawlers
+- Created `reach/sources/infopark.py` implementing HTTP pagination and job description / recruiter email extraction for Infopark Kochi.
+- Created `reach/sources/linkedin_posts.py` implementing LinkedIn hiring posts feed search and post classification.
+- Created `reach/sources/linkedin_jobs.py` implementing LinkedIn Easy Apply job search, card parsing, and location validation.
+- Created `reach/sources/indeed.py` implementing Indeed job discovery, Cloudflare Turnstile handling, and recruiter email harvesting.
+- Built `reach/sources/registry.py` centralizing crawler registration, metadata lookup, and execution dispatch across all 4 sources.
+- Converted `scripts/infopark_jobs_search.py`, `scripts/linkedin_posts_search.py`, and `scripts/linkedin_job_search.py` into backward-compatible shims.
+- Check passed: All 6 offline selector snapshot tests in `tests/unit/test_selectors_offline.py` pass. A real 1-cycle dry crawl against Infopark verified identical fields, counts, and deduplication behavior. All 38 tests pass; `run.py --check` passes.
+- Status: PASSED.
+
 
 
 
