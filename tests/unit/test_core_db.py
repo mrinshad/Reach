@@ -75,3 +75,40 @@ def test_set_stage_dual_write():
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM posts WHERE id = %s;", (test_id,))
             conn.commit()
+
+
+def test_question_bank_single_store():
+    """Verify screening questions are stored relationally with DELETED status and match baseline count."""
+    from src.db.question_bank import get_aggregated_question_bank, upsert_screening_question, delete_screening_question
+
+    # 1. Baseline count matches
+    bank = get_aggregated_question_bank()
+    assert bank["total_count"] == 906
+
+    # 2. Upsert a temporary test question
+    test_key = f"test_q_{uuid.uuid4().hex[:8]}"
+    created = upsert_screening_question(
+        question_text=f"Is this a temporary test question? {test_key}",
+        category="profile",
+        answer="Yes definitely",
+        status="ANSWERED"
+    )
+    assert created["status"] == "ANSWERED"
+
+    # Bank total count increments to 907
+    bank_updated = get_aggregated_question_bank()
+    assert bank_updated["total_count"] == 907
+
+    # 3. Soft-delete the question -> marks status = 'DELETED'
+    deleted = delete_screening_question(created["id"])
+    assert deleted is True
+
+    # 4. Bank total count returns to 906
+    bank_after_delete = get_aggregated_question_bank()
+    assert bank_after_delete["total_count"] == 906
+
+    # 5. Clean up row completely from DB
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM screening_questions WHERE id = %s;", (created["id"],))
+        conn.commit()

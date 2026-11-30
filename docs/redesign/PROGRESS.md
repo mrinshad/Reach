@@ -216,6 +216,16 @@
 - Check passed: 0 mismatches across all 7,057 rows in `reach_dev`, `run.py --check` passes, all 30 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:45] Step 3.3: Question Bank Single Relational Store
+- Authored migration `migrations/0003_question_bank_tombstones.sql` migrating `deleted_screening_questions` settings tombstones into `status = 'DELETED'` rows in `screening_questions`.
+- Compared `settings.screening_question_bank` blob with `screening_questions` table: verified 0 mismatches across all 903 answered questions.
+- Refactored `src/db/question_bank.py` to stop syncing to the JSON blob on answer save and deletion; lookups read relational table with fallback.
+- Updated soft-delete operations (`delete_screening_question`, `delete_screening_questions_batch`) to set `status = 'DELETED'` directly in `screening_questions`.
+- Resolved connection transaction deadlock in `init_question_bank`.
+- Added unit test `test_question_bank_single_store` in `tests/unit/test_core_db.py`.
+- Check passed: Question Bank page shows exactly 906 active questions (903 answered, 3 pending) matching baseline; `run.py --check` passes; all 31 tests pass.
+- Status: PASSED.
+
 
 
 

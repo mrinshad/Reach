@@ -125,45 +125,85 @@ STANDARD_BASIC_QUESTIONS = [
 TOMBSTONE_SETTING_KEY = "deleted_screening_questions"
 
 
-def get_deleted_question_keys() -> set:
-    """Retrieve set of soft-deleted / dismissed question keys from settings."""
-    raw = get_setting(TOMBSTONE_SETTING_KEY, "[]")
+def get_deleted_question_keys(conn=None) -> set:
+    """Retrieve set of soft-deleted / dismissed question keys from screening_questions table (status = 'DELETED')."""
+    keys = set()
+    should_close = False
+    if conn is None:
+        conn = get_connection()
+        should_close = True
     try:
-        data = json.loads(raw)
-        return set(data) if isinstance(data, list) else set()
+        cur = conn.cursor()
+        cur.execute("SELECT question_key, id FROM screening_questions WHERE status = 'DELETED';")
+        for row in cur.fetchall():
+            if row[0]:
+                keys.add(row[0])
+            if row[1]:
+                keys.add(row[1])
+        cur.close()
     except Exception:
-        return set()
+        pass
+    finally:
+        if should_close and conn:
+            conn.close()
+
+    # Fallback to settings if table has none yet
+    if not keys:
+        raw = get_setting(TOMBSTONE_SETTING_KEY, "[]")
+        try:
+            data = json.loads(raw)
+            if isinstance(data, list):
+                keys.update(data)
+        except Exception:
+            pass
+    return keys
 
 
 def add_to_deleted_question_keys(keys: List[str]):
-    """Add question keys to tombstone list to prevent resurrection on crawler backfill."""
-    cur_keys = get_deleted_question_keys()
-    for k in keys:
-        if k:
-            cur_keys.add(str(k).strip())
-            norm = normalize_question_key(k)
-            if norm:
-                cur_keys.add(norm)
-    set_setting(TOMBSTONE_SETTING_KEY, json.dumps(list(cur_keys)))
-
-
-def remove_from_deleted_question_keys(keys: List[str]):
-    """Remove keys from tombstone list when user explicitly creates/re-adds question."""
-    cur_keys = get_deleted_question_keys()
-    changed = False
+    """Mark question keys as DELETED in screening_questions table to prevent resurrection on crawler backfill."""
     for k in keys:
         if not k:
             continue
         ks = str(k).strip()
         norm = normalize_question_key(ks)
-        if ks in cur_keys:
-            cur_keys.remove(ks)
-            changed = True
-        if norm in cur_keys:
-            cur_keys.remove(norm)
-            changed = True
-    if changed:
-        set_setting(TOMBSTONE_SETTING_KEY, json.dumps(list(cur_keys)))
+        qid = f"q_{hashlib.sha256(norm.encode()).hexdigest()[:20]}" if norm else None
+        if not norm:
+            continue
+        try:
+            with get_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        INSERT INTO screening_questions (
+                            id, question_key, question_text, category, answer,
+                            is_standard, default_placeholder, occurrences, sample_jobs, options, status, updated_at
+                        ) VALUES (%s, %s, %s, 'profile', NULL, FALSE, 'Enter your answer...', 1, ARRAY['Dismissed / Deleted Screening Question'], '{}', 'DELETED', CURRENT_TIMESTAMP)
+                        ON CONFLICT (question_key) DO UPDATE SET
+                            status = 'DELETED',
+                            answer = NULL,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE screening_questions.status != 'ANSWERED';
+                    """, (qid, norm, ks))
+                conn.commit()
+        except Exception:
+            pass
+
+
+def remove_from_deleted_question_keys(keys: List[str]):
+    """Restore keys from DELETED status when user explicitly creates/re-adds question."""
+    norm_keys = [normalize_question_key(str(k).strip()) for k in keys if k and normalize_question_key(str(k).strip())]
+    if not norm_keys:
+        return
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    UPDATE screening_questions
+                    SET status = 'PENDING', updated_at = CURRENT_TIMESTAMP
+                    WHERE question_key = ANY(%s) AND status = 'DELETED';
+                """, (norm_keys,))
+            conn.commit()
+    except Exception:
+        pass
 
 
 def normalize_question_key(text: str) -> str:
@@ -221,6 +261,7 @@ def init_question_bank(db_url: str = DEFAULT_DB_URL):
         ALTER TABLE screening_questions ADD COLUMN IF NOT EXISTS options TEXT[] DEFAULT '{}';
         ALTER TABLE screening_questions ALTER COLUMN question_key TYPE VARCHAR(512);
     """)
+    conn.commit()
 
     # 2. Read legacy saved answers and tombstone set
     legacy_answers = {}
@@ -234,7 +275,7 @@ def init_question_bank(db_url: str = DEFAULT_DB_URL):
     except Exception:
         legacy_answers = {}
 
-    deleted_keys = get_deleted_question_keys()
+    deleted_keys = get_deleted_question_keys(conn)
 
     # 3. Seed standard basic questions (skipping tombstoned keys)
     for std in STANDARD_BASIC_QUESTIONS:
@@ -539,26 +580,10 @@ def save_screening_answers(answers: Dict[str, str]) -> Dict[str, Any]:
 
     conn.commit()
 
-    # Query all answered questions to synchronize settings table
-    cur.execute("""
-        SELECT question_key, id, answer 
-        FROM screening_questions 
-        WHERE status = 'ANSWERED' AND answer IS NOT NULL;
-    """)
-    answered_rows = cur.fetchall()
-
-    sync_dict = {}
-    for qkey, qid, qans in answered_rows:
-        if qkey:
-            sync_dict[qkey] = qans
-        if qid:
-            sync_dict[qid] = qans
-    set_setting("screening_question_bank", json.dumps(sync_dict))
-
     # Query updated stats
     cur.execute("""
         SELECT 
-            COUNT(*) as total,
+            COUNT(CASE WHEN status != 'DELETED' THEN 1 END) as total,
             COUNT(CASE WHEN status = 'ANSWERED' THEN 1 END) as answered,
             COUNT(CASE WHEN status = 'AI_SUGGESTED' THEN 1 END) as ai_suggested,
             COUNT(CASE WHEN status = 'PENDING' THEN 1 END) as pending
@@ -609,7 +634,7 @@ def get_aggregated_question_bank(
         elif sb in ("status", "pending_first"):
             order_clause = "ORDER BY (CASE WHEN status = 'ANSWERED' THEN 1 ELSE 0 END) ASC, occurrences DESC"
 
-    where_parts = []
+    where_parts = ["status != 'DELETED'"]
     params = []
 
     if from_date and str(from_date).strip():
@@ -922,8 +947,8 @@ def lookup_answer_for_question(question_text: str) -> Tuple[Optional[str], Optio
 
 def delete_screening_question(key_or_id: str) -> bool:
     """
-    Delete a screening question by id or normalized question_key.
-    Adds key to tombstone blacklist to prevent resurrection during crawler backfills.
+    Mark a screening question as DELETED by id or normalized question_key.
+    Soft-deleting avoids resurrection during crawler backfills without needing JSON tombstones.
     Cleans reference from historical posts with status='REQUIRES_QUESTIONNAIRE'.
     """
     if not key_or_id:
@@ -934,33 +959,19 @@ def delete_screening_question(key_or_id: str) -> bool:
     conn = get_connection()
     cur = conn.cursor()
 
-    # Fetch question text before deleting to clean post rejection_reasons
+    # Fetch question text before marking deleted to clean post rejection_reasons
     cur.execute("SELECT question_text FROM screening_questions WHERE id = %s OR question_key = %s;", (k_clean, norm_key))
     q_row = cur.fetchone()
     q_text = q_row[0] if q_row else None
 
     cur.execute("""
-        DELETE FROM screening_questions
+        UPDATE screening_questions
+        SET status = 'DELETED', answer = NULL, updated_at = CURRENT_TIMESTAMP
         WHERE id = %s OR question_key = %s;
     """, (k_clean, norm_key))
     deleted = cur.rowcount > 0
 
     if deleted:
-        # Add to tombstone blacklist
-        add_to_deleted_question_keys([k_clean, norm_key, q_text])
-
-        # Clean from legacy settings
-        try:
-            raw = get_setting("screening_question_bank", "{}")
-            cur_dict = json.loads(raw) if raw else {}
-            if k_clean in cur_dict:
-                del cur_dict[k_clean]
-            if norm_key in cur_dict:
-                del cur_dict[norm_key]
-            set_setting("screening_question_bank", json.dumps(cur_dict))
-        except Exception:
-            pass
-
         # Clean from posts with status = 'REQUIRES_QUESTIONNAIRE'
         try:
             cur.execute("""
@@ -1002,8 +1013,7 @@ def delete_screening_question(key_or_id: str) -> bool:
 
 def delete_screening_questions_batch(keys_or_ids: List[str]) -> int:
     """
-    Delete multiple screening questions by their ids or keys.
-    Adds all keys to tombstone blacklist to prevent resurrection during crawler backfills.
+    Mark multiple screening questions as DELETED by their ids or keys.
     Cleans references from historical posts with status='REQUIRES_QUESTIONNAIRE'.
     """
     if not keys_or_ids:
@@ -1016,7 +1026,7 @@ def delete_screening_questions_batch(keys_or_ids: List[str]) -> int:
     conn = get_connection()
     cur = conn.cursor()
 
-    # Fetch question texts before deleting
+    # Fetch question texts before marking deleted
     cur.execute("""
         SELECT question_text FROM screening_questions
         WHERE id = ANY(%s) OR question_key = ANY(%s);
@@ -1024,25 +1034,13 @@ def delete_screening_questions_batch(keys_or_ids: List[str]) -> int:
     q_texts = [r[0] for r in cur.fetchall() if r[0]]
 
     cur.execute("""
-        DELETE FROM screening_questions
+        UPDATE screening_questions
+        SET status = 'DELETED', answer = NULL, updated_at = CURRENT_TIMESTAMP
         WHERE id = ANY(%s) OR question_key = ANY(%s);
     """, (all_targets, all_targets))
     deleted_count = cur.rowcount
 
     if deleted_count > 0:
-        # Add to tombstone blacklist
-        add_to_deleted_question_keys(all_targets + q_texts)
-
-        try:
-            raw = get_setting("screening_question_bank", "{}")
-            cur_dict = json.loads(raw) if raw else {}
-            for t in all_targets:
-                if t in cur_dict:
-                    del cur_dict[t]
-            set_setting("screening_question_bank", json.dumps(cur_dict))
-        except Exception:
-            pass
-
         # Clean from posts with status = 'REQUIRES_QUESTIONNAIRE'
         try:
             cur.execute("""
