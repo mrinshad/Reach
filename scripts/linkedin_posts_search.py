@@ -212,6 +212,7 @@ def is_posted_today(post_date: str) -> bool:
 
 
 from reach.core.text import extract_emails, canonicalize_url
+from reach.core.browser import extract_post_url_from_card
 
 
 def expand_see_more_button(card_element) -> bool:
@@ -332,24 +333,8 @@ def extract_post_from_card(page, card_element, index: int = 0) -> dict:
     found_urls = re.findall(url_regex, post_body)
     external_links = [u for u in found_urls if "linkedin.com" not in u]
 
-    # 5. Extract Direct Post URL via Action Menu
-    post_url = ""
-    control_btn = card_element.locator('button[aria-label*="control menu"]').first
-    if control_btn.count() > 0:
-        try:
-            control_btn.click()
-            human_sleep(0.3, 0.6)
-            copy_item = page.locator('text="Copy link to post"').first
-            if copy_item.count() > 0 and copy_item.is_visible():
-                copy_item.click()
-                human_sleep(0.4, 0.7)
-                res = subprocess.run(["pbpaste"], capture_output=True, text=True)
-                copied = res.stdout.strip()
-                if "http" in copied:
-                    post_url = copied
-        except Exception:
-            pass
-
+    # 5. Extract Direct Post URL directly from DOM
+    post_url = extract_post_url_from_card(card_element) or ""
     if not post_url:
         activity_links = card_element.locator('a[href*="/feed/update/urn:li:activity:"]')
         if activity_links.count() > 0:

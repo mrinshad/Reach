@@ -182,6 +182,15 @@
 - Check passed: Disk edits to `config.json` are ignored, settings modal save contract verified, all 24 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:29] Step 2.5: Core Browser Management
+- Built `reach/core/browser.py` managing persistent Playwright Firefox profiles in platform standard application data folders (macOS `~/Library/Application Support/Reach`, Windows `%APPDATA%\Reach`, Linux `~/.local/share/reach`).
+- Added cross-platform lock cleanup (`.parentlock`, `lock`, `parent.lock`) and initial profile copying on first boot.
+- Replaced clipboard-dependent `pbpaste` in `scripts/linkedin_posts_search.py` with direct DOM extraction (`extract_post_url_from_card`).
+- Added unit tests in `tests/unit/test_core_browser.py`.
+- Check passed: Profile seeded into app-data, 143 cookies (including `li_at`, `SID`) verified intact; all 28 tests pass.
+- Status: PASSED.
+
+
 
 
 
