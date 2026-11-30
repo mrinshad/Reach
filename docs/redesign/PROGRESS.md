@@ -142,6 +142,15 @@
 - Check passed: `python3 run.py --check` and `python3 -m pytest` execute and pass.
 - Status: PASSED.
 
+## Stage 2: Frame
+
+### [2026-11-30 08:10] Step 2.1: Skeleton & Import Direction Rules
+- Created `reach/` skeleton directory tree: `core/`, `screening/`, `sources/`, `outreach/`, `apply/`, `track/`, `api/`.
+- Implemented `tests/unit/test_architecture_imports.py` asserting that `core/` never imports from stages/api/cli, and stages never import from api/cli.
+- Check passed: All 14 tests pass, app boots and runs unchanged.
+- Status: PASSED.
+
+
 
 
 
