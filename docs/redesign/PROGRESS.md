@@ -115,7 +115,21 @@
     - 43 Indeed URLs: naive splitting strips `?jk=<id>`, destroying the job link. `canonicalize_job_url()` preserves `?jk=...` and strips tracking parameters.
     - 86 LinkedIn job URLs: naive splitting strips trailing slash; `canonicalize_job_url()` formats canonical `/jobs/view/<id>/`.
 - Golden tests pass 100%. Recommending `canonicalize_job_url()` and unified email extraction for `reach.core.text`.
-- Status: PASSED (Reporting differences to user per Step 1.3 STOP rule).
+- Status: PASSED (Approved by user; canonicalize_url verified safe across all 1,374 reach_dev rows: 0 Indeed missing jk, 0 unexpected changes; idempotence test added).
+
+### [2026-11-30 08:05] Step 1.4: Page Snapshots & Offline Selector Tests
+- Saved offline HTML snapshots into `tests/fixtures/html/`:
+  - `linkedin_feed_card.html`
+  - `linkedin_job_card.html`
+  - `linkedin_easy_apply_step1.html`
+  - `linkedin_easy_apply_step2.html`
+  - `indeed_smart_apply.html`
+  - `chatgpt_reply.html`
+  - `gmail_compose.html`
+- Implemented `tests/unit/test_selectors_offline.py` using Playwright `page.set_content(html)` to run selector queries without external network access.
+- Check passed: All 6 selector tests execute offline and pass.
+- Status: PASSED.
+
 
 
 
