@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Rebuild — Step 2.2: Crawler Cleaners Replaced with Canonical Rules
-- Replaced naive `split('?')[0]` URL cleaners in discovery crawlers (`linkedin_posts_search.py`, `infopark_jobs_search.py`, `indeed_apply_service.py`) with `canonicalize_url()` from `reach.core.text`, fixing the bug where Indeed job URLs lost their primary `?jk=<job_key>` query parameter.
-- Replaced crawler-local email extraction regexes in `linkedin_posts_search.py`, `infopark_jobs_search.py`, `indeed_apply_service.py`, and `src/api/posts.py` with unified `extract_emails()` from `reach.core.text`, standardizing asset and no-reply exclusions across all platforms.
+### Rebuild — Stage 2: Frame Complete
+- **2.1 Skeleton & Boundaries**: Created `reach/` package hierarchy (`core`, `screening`, `sources`, `outreach`, `apply`, `track`, `api`) and enforced architectural boundaries in `tests/unit/test_architecture_imports.py`.
+- **2.2 Core Text Utilities**: Built canonical `reach/core/text.py` with named exclusion constants, unified email extraction and strict TLD/dot validation, phone extraction, reason cleaning, and `canonicalize_url()` preserving Indeed `?jk=`. Replaced redundant legacy regexes and simple crawler cleaners.
+- **2.3 Core DB & Migrations**: Built `reach/core/db.py` with thread-safe connection pooling and lightweight transaction-safe migration runner (`schema_migrations` table and `migrations/0001_baseline.sql`). Verified identical schemas against fresh databases.
+- **2.4 Core Config Engine**: Built `reach/core/config.py` establishing PostgreSQL `settings` table as the sole source of truth; seeded from `config.json` once, merged `headless` and `headless_mode` keys, and replaced legacy files with one-line shims.
+- **2.5 Core Browser Management**: Built `reach/core/browser.py` storing persistent profiles in OS standard app-data directories, auto-cleaning stale `.parentlock`/`lock` files, and eliminating `pbpaste` in favor of direct DOM link extraction.
 
 ### Rebuild — Stage 1: Foundation Complete
 - **1.1 Test Setup**: Initialized `pytest` test suite with `tests/unit`, `tests/fixtures`, `tests/integration`, root `pytest.ini`, and `conftest.py` with `REACH_DRY_RUN=1`. Separated development testing dependencies into `requirements-dev.txt`.
