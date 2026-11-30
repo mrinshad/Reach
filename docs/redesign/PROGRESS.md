@@ -297,6 +297,14 @@
 - Check passed: 3 generated drafts on `reach_dev` match the old format 100%; recipient cooldown correctly blocks recently emailed addresses while allowing fresh ones; dry-run send stops before Send. All 45 tests pass; `run.py --check` passes.
 - Status: PASSED.
 
+### [2026-11-30 13:56] Step 4.5a: Move easy_apply_service to reach/apply
+- Moved `src/services/easy_apply_service.py` into `reach/apply/easy_apply_legacy.py` without behavioral change.
+- Re-exported all symbols in `reach/apply/__init__.py`.
+- Replaced `src/services/easy_apply_service.py` with backward-compatible shim.
+- Check passed: All 45 tests pass, offline selector snapshot tests pass.
+- Status: PASSED.
+
+
 
 
 
