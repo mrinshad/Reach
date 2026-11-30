@@ -245,6 +245,15 @@
 - Check passed: Enqueue, deduplication guard, sequential execution, cancel, pause/resume, and crash recovery all verified; `run.py --check` passes; all 37 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:56] Step 3.6: Switch and Soak New Queue as Default
+- Made `new_queue` the default task manager in `src/services/automation_tasks.py` (`REACH_QUEUE != 'old'`).
+- Integrated server lifecycle boot in `src/app.py:startup_event()`, starting the sequential queue worker thread cleanly on server startup.
+- Prevented module-import side-effects in worker subprocesses and background scripts.
+- Aligned `get_state()` and `get_recovery_status()` with full legacy API contract shape (`GET /api/tasks/status`, `GET /api/tasks/recovery-status`).
+- Ran real dry-run Infopark crawl task through the sequential queue; verified smooth execution from queued -> running -> completed with full logs and crawl stats.
+- Check passed: No stuck/ghost tasks, recovery detection intact, API contracts and all 37 tests pass.
+- Status: PASSED.
+
 
 
 

@@ -202,7 +202,7 @@ def test_startup_cleanups_and_crash_recovery(queue_instance):
 
         # Check recovery detection
         recovery = queue_instance.get_recovery_status()
-        assert recovery["has_recovery"] is True
+        assert recovery["has_recoverable"] is True
         task_ids = [t["id"] for t in recovery["tasks"]]
         assert fake_crash_id in task_ids
 

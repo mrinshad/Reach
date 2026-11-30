@@ -2232,7 +2232,7 @@ def run_scraper_by_source(
         scraper["runner"]()
 
 
-if os.getenv("REACH_QUEUE", "").lower() == "new":
+if os.getenv("REACH_QUEUE", "").lower() != "old":
     from reach.core.queue import new_queue, register_runner
     register_runner("run_linkedin_scraper", run_linkedin_scraper)
     register_runner("run_infopark_scraper", run_infopark_scraper)
@@ -2244,7 +2244,6 @@ if os.getenv("REACH_QUEUE", "").lower() == "new":
     register_runner("run_batch_easy_apply", run_batch_easy_apply)
     register_runner("run_single_indeed_apply", run_single_indeed_apply)
     register_runner("run_batch_indeed_apply", run_batch_indeed_apply)
-    new_queue.start()
     task_manager = new_queue
 
 

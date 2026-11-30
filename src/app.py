@@ -82,6 +82,13 @@ def startup_event():
         print(f"Notice: startup activity log cleanup: {e}")
 
     try:
+        from reach.core.queue import new_queue
+        new_queue.start()
+        print("✓ Reach sequential database queue started.")
+    except Exception as e:
+        print(f"Notice: startup queue: {e}")
+
+    try:
         from reach.core.db import check_stage_consistency
         mismatches = check_stage_consistency()
         if mismatches == 0:

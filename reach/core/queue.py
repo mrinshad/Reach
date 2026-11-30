@@ -471,12 +471,39 @@ class TaskQueue:
                     """, (task_name, short_name, total_items, tid))
                 conn.commit()
 
-    def finish_task(self, summary: str = "Completed"):
+    def finish_task(self, summary: str = "Completed", crawl_stats: Optional[Dict[str, Any]] = None, **kwargs):
         self.log(f"✓ {summary}")
         with self._lock:
             tid = self._current_task_id
         if tid:
-            self._mark_task_status(tid, "completed", summary)
+            try:
+                logs_list = list(self._active_logs)
+                with get_connection(self.db_url) as conn:
+                    with conn.cursor() as cur:
+                        if crawl_stats:
+                            cur.execute("""
+                                UPDATE tasks
+                                SET status = 'completed',
+                                    finished_at = CURRENT_TIMESTAMP,
+                                    duration_seconds = EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - started_at)),
+                                    result_summary = %s,
+                                    crawl_stats = %s::jsonb,
+                                    logs = %s
+                                WHERE id = %s;
+                            """, (summary, json.dumps(crawl_stats), logs_list, tid))
+                        else:
+                            cur.execute("""
+                                UPDATE tasks
+                                SET status = 'completed',
+                                    finished_at = CURRENT_TIMESTAMP,
+                                    duration_seconds = EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - started_at)),
+                                    result_summary = %s,
+                                    logs = %s
+                                WHERE id = %s;
+                            """, (summary, logs_list, tid))
+                    conn.commit()
+            except Exception:
+                pass
 
     def fail_task(self, error_message: str):
         self.log(f"❌ {error_message}")
@@ -567,16 +594,34 @@ class TaskQueue:
                     })
 
         return {
-            "status": status,
-            "current_task": current_task_info["name"] if current_task_info else None,
-            "current_task_id": current_id,
-            "total_items": current_task_info["total_items"] if current_task_info else 0,
-            "completed_items": current_task_info["completed_items"] if current_task_info else 0,
-            "logs": logs,
+            "active_count": 1 if current_task_info else 0,
             "active_tasks": [current_task_info] if current_task_info else [],
-            "queued_tasks": queued_tasks,
+            "completed_items": current_task_info["completed_items"] if current_task_info else 0,
+            "concurrency_mode": "balanced",
+            "crawl_stats": None,
+            "current_step": "",
+            "elapsed_seconds": 0.0,
+            "error": None,
+            "estimated_remaining_seconds": 0.0,
+            "estimated_total_seconds": 0.0,
+            "eta_confidence": "idle" if status == "idle" else ("paused" if status == "paused" else "active"),
+            "eta_display": "" if status == "idle" else ("Paused" if status == "paused" else "Running..."),
+            "eta_short": "" if status == "idle" else ("Paused" if status == "paused" else "Running..."),
+            "finished_at": None,
+            "has_paused_tasks": (status == "paused"),
+            "is_paused": (status == "paused"),
+            "log_id": current_id,
+            "logs": logs,
+            "max_concurrent": 1,
+            "paused_tasks": [current_task_info] if status == "paused" and current_task_info else [],
+            "queue": queued_tasks,
             "queue_length": len(queued_tasks),
-            "mode": "sequential",
+            "short_name": current_task_info["short_name"] if current_task_info else "",
+            "snippet": "",
+            "started_at": current_task_info["started_at"] if current_task_info else None,
+            "status": status,
+            "task_name": current_task_info["name"] if current_task_info else "",
+            "total_items": current_task_info["total_items"] if current_task_info else 0,
         }
 
     def cleanup_at_startup(self) -> int:
@@ -617,8 +662,9 @@ class TaskQueue:
                     })
 
         return {
-            "has_recovery": len(interrupted) > 0,
             "count": len(interrupted),
+            "has_recoverable": len(interrupted) > 0,
+            "interrupted_count": len(interrupted),
             "tasks": interrupted,
         }
 
