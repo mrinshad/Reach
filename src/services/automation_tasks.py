@@ -57,35 +57,7 @@ from .timing_service import (
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-_EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
-
-
-def is_valid_email(email: str) -> bool:
-    """
-    Validate that an email address has a standard structure and does not contain
-    illegal patterns like trailing/leading periods before the @, multiple @ symbols, etc.
-    """
-    if not email or not isinstance(email, str):
-        return False
-    email = email.strip()
-    if " " in email:
-        return False
-    parts = email.split("@")
-    if len(parts) != 2:
-        return False
-    local, domain = parts
-    if not local or not domain:
-        return False
-    # Reject trailing/leading dots in local or domain, e.g. yeri.@domain.com or .yeri@domain.com
-    if local.startswith(".") or local.endswith("."):
-        return False
-    if ".." in local or ".." in domain:
-        return False
-    if domain.startswith(".") or domain.endswith("."):
-        return False
-    if "." not in domain:
-        return False
-    return bool(_EMAIL_REGEX.match(email))
+from reach.core.text import is_valid_email
 
 
 _thread_local = threading.local()

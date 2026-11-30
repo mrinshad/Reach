@@ -96,55 +96,7 @@ def check_email_spam(emails: List[str], cur) -> Tuple[bool, bool, Optional[str],
     return False, False, None, None
 
 
-def canonicalize_job_url(url: Optional[str]) -> Tuple[Optional[str], Optional[str], Optional[str]]:
-    """
-    Sanitize and canonicalize a job URL, extracting platform name and native job ID.
-    Returns: (canonical_url, platform, platform_job_id)
-    """
-    if not url or not url.strip():
-        return None, None, None
-
-    u = url.strip()
-
-    # Manual or direct schemes
-    if u.startswith("manual://") or u.startswith("direct://"):
-        return u, ("manual" if u.startswith("manual://") else "direct"), None
-
-    # 1. LinkedIn Job View or currentJobId
-    li_job_m = re.search(r"(?:jobs/view/|currentJobId=)(\d{8,16})", u)
-    if li_job_m:
-        jid = li_job_m.group(1)
-        return f"https://www.linkedin.com/jobs/view/{jid}/", "linkedin", jid
-
-    # 2. LinkedIn Feed / Activity Post
-    li_post_m = re.search(r"(?:feed/update/urn:li:activity:|posts/.*?activity-)(\d{15,22})", u)
-    if li_post_m:
-        pid = li_post_m.group(1)
-        return f"https://www.linkedin.com/feed/update/urn:li:activity:{pid}/", "linkedin_post", pid
-
-    # 3. Indeed Job View / rc / clk
-    ind_m = re.search(r"(?:jk=|viewjob\?jk=)([a-f0-9]{12,24})", u, re.I)
-    if ind_m:
-        jk = ind_m.group(1)
-        domain = "in.indeed.com" if "in.indeed.com" in u else "www.indeed.com"
-        return f"https://{domain}/viewjob?jk={jk}", "indeed", jk
-
-    # 4. Infopark Kochi
-    info_m = re.search(r"/companies/job-search/detail/(\d+)", u)
-    if info_m:
-        ijid = info_m.group(1)
-        return f"https://infopark.in/companies/job-search/detail/{ijid}", "infopark", ijid
-
-    # 5. Generic URLs: strip tracking query params
-    clean_u = re.sub(
-        r"([?&])(refId|trackingId|tracking_id|utm_[a-z]+|eBP|from|vjs|tk|fccid|session_redirect|midToken|trk|trkInfo|refMarker|dest_url)=[^&#]*",
-        r"\1",
-        u,
-        flags=re.I,
-    )
-    clean_u = re.sub(r"[?&]+$", "", clean_u)
-    clean_u = clean_u.rstrip("/")
-    return clean_u, "generic", None
+from reach.core.text import canonicalize_url as canonicalize_job_url
 
 
 def compute_exact_opening_signature(

@@ -775,55 +775,7 @@ def normalize_rejection_reason(reason: str, gen_body: str = "", full_text: str =
     return r_raw[:48]
 
 
-def clean_and_truncate_reason(text: str, max_chars: int = 100, max_words: int = 14) -> str:
-    """
-    Extract clean, concise reason directly from ChatGPT's unsuitable response text.
-    Strips boilerplate prefixes (UNSUITABLE_JD, ❌, Not suitable —, Reason:),
-    and truncates cleanly at word boundaries if excessive.
-    e.g. "UNSUITABLE_JD - Java Specialized" -> "Java Specialized"
-    e.g. "UNSUITABLE_JD - ❌ Not suitable — SEO role" -> "SEO role"
-    """
-    if not text:
-        return "Unsuitable JD"
-    t = text.strip()
-
-    # Check for Classification: XYZ → Skip
-    class_match = re.search(r"Classification:\s*([^→\-\n\.]+?)(?:\s*[→\-]+\s*Skip|\.|$)", t, flags=re.IGNORECASE)
-    if class_match:
-        label = class_match.group(1).strip()
-        if label:
-            if label.isupper():
-                label = " / ".join("QA" if part.strip().upper() == "QA" else part.strip().title() for part in label.split("/"))
-            return label[:max_chars].strip()
-
-    # Strip UNSUITABLE_JD / ❌ prefix
-    t = re.sub(r"^(?:UNSUITABLE_JD\s*[-—:]*\s*)?(?:❌\s*)?", "", t, flags=re.IGNORECASE).strip()
-    # Strip "Not suitable — " / "Not suitable - " / "Unsuitable JD -" prefix variants
-    t = re.sub(r"^(?:Not suitable|Unsuitable(?:\s*JD)?)\s*[-—:]+\s*", "", t, flags=re.IGNORECASE).strip()
-    # Strip leading "Reason:\s*"
-    t = re.sub(r"^Reason\s*:\s*", "", t, flags=re.IGNORECASE).strip()
-    # Strip leading/trailing quotes, backticks, asterisks, dashes
-    t = t.strip("`*\"' \t\n-—:")
-    if not t or len(t) <= 2:
-        return "Unsuitable JD"
-
-    words = t.split()
-    t_lower = t.lower()
-    # For scam/potential scam/spam reasons, preserve context up to 100 characters
-    if "scam" in t_lower or "spam" in t_lower:
-        if len(t) > 100:
-            return t[:97].rstrip() + "..."
-        return t
-
-    if len(words) > max_words or len(t) > max_chars:
-        # Take up to max_words and also respect max_chars
-        truncated = " ".join(words[:max_words])
-        if len(truncated) > max_chars - 3:
-            truncated = truncated[: max_chars - 3].rstrip()
-            if " " in truncated:
-                truncated = truncated.rsplit(" ", 1)[0]
-        return truncated.rstrip(".,;:-—") + "..."
-    return t.rstrip(".,;:-—")
+from reach.core.text import clean_and_truncate_reason
 
 
 def extract_unsuitable_reason(raw_text: str, full_text: str = "") -> str:

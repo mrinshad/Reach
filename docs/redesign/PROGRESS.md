@@ -150,6 +150,14 @@
 - Check passed: All 14 tests pass, app boots and runs unchanged.
 - Status: PASSED.
 
+### [2026-11-30 08:13] Step 2.2: Core Text Utilities Move
+- Built `reach/core/text.py` housing canonical `extract_emails` (with named exclusion constants), `is_valid_email` (2+ letter TLD, no consecutive/trailing dots), `extract_phone_numbers`, `canonicalize_url`, and `clean_and_truncate_reason`.
+- Replaced redundant definitions across `src/services/automation_tasks.py`, `src/db/posts.py`, `src/services/experience_extractor.py`, and `src/services/chatgpt_service.py` with imports from `reach.core.text`.
+- Added unit tests in `tests/unit/test_core_text.py`.
+- Check passed: All unit, golden, and integration tests pass.
+- Status: PASSED.
+
+
 
 
 
