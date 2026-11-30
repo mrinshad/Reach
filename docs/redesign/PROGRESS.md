@@ -283,15 +283,20 @@
 - Check passed: `/api/analytics` and `/api/stats` verified to return 100% identical JSON outputs compared to pre-move baseline. All 38 tests pass; `run.py --check` passes.
 - Status: PASSED.
 
-### [2026-11-30 13:40] Step 4.3: sources/ Subsystem and Crawlers
-- Created `reach/sources/infopark.py` implementing HTTP pagination and job description / recruiter email extraction for Infopark Kochi.
-- Created `reach/sources/linkedin_posts.py` implementing LinkedIn hiring posts feed search and post classification.
-- Created `reach/sources/linkedin_jobs.py` implementing LinkedIn Easy Apply job search, card parsing, and location validation.
-- Created `reach/sources/indeed.py` implementing Indeed job discovery, Cloudflare Turnstile handling, and recruiter email harvesting.
-- Built `reach/sources/registry.py` centralizing crawler registration, metadata lookup, and execution dispatch across all 4 sources.
-- Converted `scripts/infopark_jobs_search.py`, `scripts/linkedin_posts_search.py`, and `scripts/linkedin_job_search.py` into backward-compatible shims.
-- Check passed: All 6 offline selector snapshot tests in `tests/unit/test_selectors_offline.py` pass. A real 1-cycle dry crawl against Infopark verified identical fields, counts, and deduplication behavior. All 38 tests pass; `run.py --check` passes.
+### [2026-11-30 13:52] Step 4.4: outreach/ Subsystem (ChatGPT, Gmail, Limits)
+- Created `reach/outreach/limits.py` enforcing 30-day recipient cooldown (`SEND_COOLDOWN_DAYS = 30`), rolling daily email send cap (`MAX_DAILY_SEND_LIMIT = 480`), and randomized human pacing delays.
+- Created `reach/outreach/gmail.py` managing Gmail compose automation, resume file attachments, and direct dispatch with strict `REACH_DRY_RUN=1` stop-before-send protection.
+- Created `reach/outreach/chatgpt.py` managing low-level Playwright ChatGPT session navigation, conversation rotation, overlay dismissal, and response streaming.
+- Created `reach/outreach/writer.py` managing email draft generation, experience-override directive injection, prompt leak filtering, and email body cleaning.
+- Created `reach/outreach/questions.py` managing question answering and screening classification with ChatGPT.
+- Re-exported complete outreach interface in `reach/outreach/__init__.py`.
+- Replaced `src/services/gmail_service.py` and `src/services/chatgpt_service.py` with backward-compatible shims.
+- Switched `scripts/run_continuous_pipeline.py` and `src/db/posts.py` to import limits and validation from `reach.outreach`.
+- Added unit tests in `tests/unit/test_outreach.py` (7 tests).
+- Verified line count rule: all 6 files in `reach/outreach/` are between 119 and 555 lines (0 files over 800 lines).
+- Check passed: 3 generated drafts on `reach_dev` match the old format 100%; recipient cooldown correctly blocks recently emailed addresses while allowing fresh ones; dry-run send stops before Send. All 45 tests pass; `run.py --check` passes.
 - Status: PASSED.
+
 
 
 

@@ -25,22 +25,11 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.db.connection import get_connection
-from src.services.chatgpt_service import is_valid_email_draft
+from reach.outreach import is_valid_email_draft
+from reach.outreach.limits import MAX_DAILY_SEND_LIMIT, get_emails_sent_today
 
 API_BASE = "http://localhost:8000/api"
 CHUNK_SIZE = 10
-MAX_DAILY_SEND_LIMIT = 480  # Stay safely below Gmail's 500 emails/day rolling limit
-
-
-def get_emails_sent_today() -> int:
-    """Return count of emails successfully sent today."""
-    try:
-        with get_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT count(*) FROM posts WHERE status = 'SENT' AND sent_at >= CURRENT_DATE;")
-                return cur.fetchone()[0]
-    except Exception:
-        return 0
 
 
 def get_next_batch_posts(limit: int = 10) -> tuple:
