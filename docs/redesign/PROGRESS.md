@@ -136,6 +136,13 @@
 - Check passed: All contract assertions match `reach_dev` baseline.
 - Status: PASSED.
 
+### [2026-11-30 08:08] Step 1.6: CI Matrix
+- Added `--check` flag to `run.py` to verify server boot and database connectivity without starting the long-running Uvicorn server loop.
+- Authored GitHub Actions workflow `.github/workflows/ci.yml` defining CI matrix across macOS, Windows, and Ubuntu, running on Python 3.11 and 3.12 with PostgreSQL service on Ubuntu.
+- Check passed: `python3 run.py --check` and `python3 -m pytest` execute and pass.
+- Status: PASSED.
+
+
 
 
 

@@ -23,6 +23,22 @@ def get_local_ip():
         return "127.0.0.1"
 
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        print("Running Reach boot and database verification check...")
+        try:
+            from src.db.connection import get_db_connection, init_db
+            from src.app import app
+            init_db()
+            with get_db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT 1;")
+                    cur.fetchone()
+            print("✓ Reach check: Server and DB initialized successfully.")
+            sys.exit(0)
+        except Exception as e:
+            print(f"❌ Reach check failed: {e}", file=sys.stderr)
+            sys.exit(1)
+
     local_ip = get_local_ip()
     port = 8000
 
