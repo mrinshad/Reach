@@ -109,28 +109,7 @@ def fetch_html(url: str, timeout: int = 15) -> str:
         return resp.read().decode("utf-8", errors="ignore")
 
 
-def extract_emails_from_html(html_text: str) -> List[str]:
-    """
-    Extract valid recruiter/company email addresses from page content.
-    Excludes system emails like info@infopark.in and asset false positives.
-    """
-    email_regex = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
-    found = re.findall(email_regex, html_text)
-    valid_emails = []
-    seen = set()
-
-    for e in found:
-        low = e.lower().strip()
-        # Exclude Infopark platform emails and asset extensions
-        if low.endswith("infopark.in"):
-            continue
-        if any(low.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif"]):
-            continue
-        if low not in seen:
-            seen.add(low)
-            valid_emails.append(e.strip())
-
-    return valid_emails
+from reach.core.text import extract_emails as extract_emails_from_html, canonicalize_url
 
 
 def clean_html_to_text(raw_html: str) -> str:
@@ -326,7 +305,8 @@ def scrape_infopark_jobs(
                 consecutive_older = 0
 
             # 1. Fast O(1) deduplication check before fetching detail page
-            clean_url = detail_url.split("?")[0].rstrip("/")
+            canon_u, _, _ = canonicalize_url(detail_url)
+            clean_url = canon_u or detail_url.split("?")[0].rstrip("/")
             sig = f"{company.strip().lower()}:{title.strip().lower()}"
             if (clean_url in existing_identifiers) or (detail_url in existing_identifiers) or (sig in existing_identifiers):
                 skipped_existing += 1

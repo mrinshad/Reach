@@ -95,33 +95,7 @@ def build_indeed_search_url(
     return f"{base}/jobs?{query_str}"
 
 
-def extract_emails_from_text(text: str) -> List[str]:
-    """
-    Extract valid recruiter/contact email addresses from job description text.
-    Filters out Indeed system emails and common generic spam patterns.
-    """
-    if not text:
-        return []
-    email_regex = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
-    raw_matches = re.findall(email_regex, text)
-    cleaned: List[str] = []
-    seen: Set[str] = set()
-
-    for em in raw_matches:
-        low = em.lower().strip().rstrip(".,;:)")
-        if not low or "@" not in low:
-            continue
-        domain = low.split("@", 1)[1]
-        if domain in EXCLUDED_EMAIL_DOMAINS:
-            continue
-        if any(low.endswith("." + ex) for ex in EXCLUDED_EMAIL_DOMAINS):
-            continue
-        if any(prefix in low for prefix in ["no-reply@", "noreply@", "donotreply@"]):
-            continue
-        if low not in seen:
-            seen.add(low)
-            cleaned.append(low)
-    return cleaned
+from reach.core.text import extract_emails as extract_emails_from_text, canonicalize_url
 
 
 def is_job_title_relevant(title: str, query: str) -> Tuple[bool, str]:
@@ -326,6 +300,10 @@ def extract_indeed_job_card_metadata(card) -> Dict[str, Any]:
                 job_url = href
             elif href:
                 job_url = f"{INDEED_BASE_URL}{href}"
+            if job_url:
+                canon_u, _, _ = canonicalize_url(job_url)
+                if canon_u:
+                    job_url = canon_u
     except Exception:
         pass
 

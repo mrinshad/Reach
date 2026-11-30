@@ -157,6 +157,14 @@
 - Check passed: All unit, golden, and integration tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:18] Step 2.2b: Crawler Cleaners Replaced with Canonical Rules
+- Replaced naive `split('?')[0]` in `scripts/linkedin_posts_search.py`, `scripts/infopark_jobs_search.py`, and `src/services/indeed_apply_service.py` with `canonicalize_url()` from `reach.core.text`, fixing Indeed `?jk=` parameter loss.
+- Replaced crawler-local email extraction in `scripts/linkedin_posts_search.py`, `scripts/infopark_jobs_search.py`, `src/services/indeed_apply_service.py`, and `src/api/posts.py` with `extract_emails()` from `reach.core.text`.
+- Single email regex grep confirmed: exactly 1 email regex remains across the codebase (`reach/core/text.py:37`).
+- Check passed: All 19 tests pass, zero regex divergence.
+- Status: PASSED.
+
+
 
 
 

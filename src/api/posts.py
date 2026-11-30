@@ -23,6 +23,7 @@ from src.db import (
     update_post_status,
 )
 from src.services.experience_extractor import extract_experience
+from reach.core.text import extract_emails
 from .models import (
     ManualPostPayload,
     UpdateEmailPayload,
@@ -51,7 +52,7 @@ def api_create_manual_post(payload: ManualPostPayload):
     if payload.email and payload.email.strip():
         emails.append(payload.email.strip())
     if not emails:
-        emails = re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', raw_content)
+        emails = extract_emails(raw_content)
     emails = list(dict.fromkeys(emails))
 
     exp_info = extract_experience(raw_content)

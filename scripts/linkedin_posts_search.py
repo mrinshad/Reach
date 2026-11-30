@@ -211,18 +211,7 @@ def is_posted_today(post_date: str) -> bool:
     return is_since_mid
 
 
-def extract_emails(text: str) -> list[str]:
-    """Extract valid email addresses from text."""
-    email_regex = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
-    matches = re.findall(email_regex, text)
-    seen = set()
-    cleaned = []
-    for email in matches:
-        low = email.lower()
-        if low not in seen:
-            seen.add(low)
-            cleaned.append(email)
-    return cleaned
+from reach.core.text import extract_emails, canonicalize_url
 
 
 def expand_see_more_button(card_element) -> bool:
@@ -537,7 +526,8 @@ def main():
 
                 # Check if already added to database (URL or signature match)
                 url_raw = data.get("post_url", "").strip()
-                url_clean = url_raw.split("?")[0].rstrip("/") if url_raw else ""
+                canon_u, _, _ = canonicalize_url(url_raw)
+                url_clean = canon_u or (url_raw.split("?")[0].rstrip("/") if url_raw else "")
                 author_clean = data.get("author_name", "").strip().lower()
                 text_clean = data.get("full_text", "").strip()[:60].lower()
                 sig = f"{author_clean}:{text_clean}"

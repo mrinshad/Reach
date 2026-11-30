@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Rebuild — Step 2.2: Crawler Cleaners Replaced with Canonical Rules
+- Replaced naive `split('?')[0]` URL cleaners in discovery crawlers (`linkedin_posts_search.py`, `infopark_jobs_search.py`, `indeed_apply_service.py`) with `canonicalize_url()` from `reach.core.text`, fixing the bug where Indeed job URLs lost their primary `?jk=<job_key>` query parameter.
+- Replaced crawler-local email extraction regexes in `linkedin_posts_search.py`, `infopark_jobs_search.py`, `indeed_apply_service.py`, and `src/api/posts.py` with unified `extract_emails()` from `reach.core.text`, standardizing asset and no-reply exclusions across all platforms.
+
 ### Rebuild — Stage 1: Foundation Complete
 - **1.1 Test Setup**: Initialized `pytest` test suite with `tests/unit`, `tests/fixtures`, `tests/integration`, root `pytest.ini`, and `conftest.py` with `REACH_DRY_RUN=1`. Separated development testing dependencies into `requirements-dev.txt`.
 - **1.2 Sample Data**: Extracted representative stratified sample of 300 posts across all sources, categories, and statuses into `tests/fixtures/posts.json`.
