@@ -304,6 +304,13 @@
 - Check passed: All 45 tests pass, offline selector snapshot tests pass.
 - Status: PASSED.
 
+### [2026-11-30 13:59] Step 4.5b: Extract shared form_filler
+- Built `reach/apply/form_filler.py` containing common form handling: `resolve_field_value`, `fill_text_field`, `fill_numeric_field`, `select_dropdown`, `select_radio`, `check_checkbox`, `upload_resume`, `fill_contact_info`, `safe_click_button`, and `is_submission_confirmed`.
+- Refactored `reach/apply/easy_apply_legacy.py` to import and use `form_filler`.
+- Refactored `src/services/indeed_apply_service.py` to import and use `form_filler`.
+- Check passed: All 45 tests pass, offline selector snapshot tests pass.
+- Status: PASSED.
+
 
 
 

@@ -33,6 +33,7 @@ from src.services.question_bank_service import match_option_to_answer
 from src.services.chatgpt_service import ask_chatgpt_for_reason_for_applying
 from src.db.settings import get_setting
 from src.config import load_config, is_headless
+from reach.apply.form_filler import resolve_field_value, safe_click_button, is_submission_confirmed
 
 INDEED_BASE_URL = "https://www.indeed.com"
 INDEED_IN_BASE_URL = "https://in.indeed.com"
@@ -1132,10 +1133,12 @@ def execute_indeed_apply(
                 inp = field.locator("input[type='text'], input[type='number'], textarea").first
                 if inp.count() > 0 and not inp.input_value().strip():
                     if ans:
-                        clean_ans = ans.strip()
-                        if inp.get_attribute("type") == "number":
-                            digits = re.findall(r"\d+", clean_ans)
-                            clean_ans = digits[0] if digits else "3"
+                        clean_ans = resolve_field_value(
+                            prompt,
+                            ans,
+                            itype=inp.get_attribute("type") or "text",
+                            maxlength=inp.get_attribute("maxlength"),
+                        )
                         inp.fill(clean_ans)
                         logger(f"  ✓ Input answered from Question Bank for '{prompt[:40]}...': {clean_ans}")
                     else:

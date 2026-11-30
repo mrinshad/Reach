@@ -2,6 +2,18 @@
 Apply stage module for Reach (Easy Apply, Indeed Apply, Form Filler, Question Bank, Rate Limit).
 """
 
+from reach.apply.form_filler import (
+    resolve_field_value,
+    fill_text_field,
+    fill_numeric_field,
+    select_dropdown,
+    select_radio,
+    check_checkbox,
+    upload_resume,
+    fill_contact_info,
+    safe_click_button,
+    is_submission_confirmed,
+)
 from reach.apply.easy_apply_legacy import (
     COMMON_GEO_IDS,
     build_easy_apply_search_url,
@@ -16,11 +28,8 @@ from reach.apply.easy_apply_legacy import (
     detect_closed_job_reason,
     detect_already_applied,
     dismiss_easy_apply_modal,
-    fill_contact_info,
     upload_or_select_resume,
-    resolve_field_value,
     handle_screening_form_step,
-    safe_click_button,
     execute_easy_apply,
     run_easy_apply_crawler,
     apply_to_single_easy_apply_post,
@@ -45,8 +54,15 @@ __all__ = [
     "fill_contact_info",
     "upload_or_select_resume",
     "resolve_field_value",
+    "fill_text_field",
+    "fill_numeric_field",
+    "select_dropdown",
+    "select_radio",
+    "check_checkbox",
+    "upload_resume",
     "handle_screening_form_step",
     "safe_click_button",
+    "is_submission_confirmed",
     "execute_easy_apply",
     "run_easy_apply_crawler",
     "apply_to_single_easy_apply_post",
