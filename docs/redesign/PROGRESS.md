@@ -164,6 +164,16 @@
 - Check passed: All 19 tests pass, zero regex divergence.
 - Status: PASSED.
 
+### [2026-11-30 08:21] Step 2.3: Core DB & Migration Engine
+- Created `migrations/0001_baseline.sql` capturing complete schema (posts, settings, activity_logs, screening_questions, dismissed_roles).
+- Implemented `reach/core/db.py` with thread-safe connection pooling (`psycopg2.pool.ThreadedConnectionPool`) and a transaction-safe migration runner tracking executed files in `schema_migrations`.
+- Refactored `src/db/connection.py:init_db()` to run migrations through `reach.core.db`.
+- Verified identical schemas between `reach_dev` and a fresh database created via `createdb reach_test_fresh`.
+- Added unit tests in `tests/unit/test_core_db.py`.
+- Check passed: Fresh database and `reach_dev` schemas match; all 21 tests pass.
+- Status: PASSED.
+
+
 
 
 
