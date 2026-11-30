@@ -112,3 +112,37 @@ def test_question_bank_single_store():
         with conn.cursor() as cur:
             cur.execute("DELETE FROM screening_questions WHERE id = %s;", (created["id"],))
         conn.commit()
+
+
+def test_tasks_table_and_activity_logs_view():
+    """Verify tasks table exists with runner column and activity_logs updatable view preserves baseline."""
+    from src.db.activity_logs import get_activity_logs
+
+    # 1. Total runs in activity_logs view matches baseline (1511)
+    logs_res = get_activity_logs(limit=5)
+    assert logs_res["total"] == 1511
+    assert len(logs_res["runs"]) == 5
+
+    # 2. Test view updatability (insert, update, delete via activity_logs view)
+    test_task_id = f"test_task_{uuid.uuid4().hex[:8]}"
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO activity_logs (id, task_type, task_name, status)
+                VALUES (%s, 'test_crawl', 'Test Crawl Task', 'queued');
+            """, (test_task_id,))
+            cur.execute("SELECT runner, status FROM tasks WHERE id = %s;", (test_task_id,))
+            runner, status = cur.fetchone()
+            assert runner is None
+            assert status == "queued"
+
+            cur.execute("""
+                UPDATE activity_logs SET status = 'completed' WHERE id = %s;
+            """, (test_task_id,))
+            cur.execute("SELECT status FROM tasks WHERE id = %s;", (test_task_id,))
+            assert cur.fetchone()[0] == "completed"
+
+            cur.execute("DELETE FROM activity_logs WHERE id = %s;", (test_task_id,))
+            cur.execute("SELECT count(*) FROM tasks WHERE id = %s;", (test_task_id,))
+            assert cur.fetchone()[0] == 0
+        conn.commit()

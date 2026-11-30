@@ -226,6 +226,14 @@
 - Check passed: Question Bank page shows exactly 906 active questions (903 answered, 3 pending) matching baseline; `run.py --check` passes; all 31 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:47] Step 3.4: Tasks Table Migration and Updatable Activity Logs View
+- Authored migration `migrations/0004_tasks_table.sql` renaming `activity_logs` base table to `tasks`, adding `runner` column, and establishing `status = 'queued'` default.
+- Created updatable PostgreSQL view `activity_logs` over `tasks` ensuring complete backward compatibility for legacy queries, inserts, updates, and deletes.
+- Verified exact count parity with 0.5 baseline: all 1,511 activity records preserved (1,217 completed, 139 error, 155 stopped).
+- Added unit test `test_tasks_table_and_activity_logs_view` in `tests/unit/test_core_db.py`.
+- Check passed: Activity logs API and page queries return identical data and counts as baseline; `run.py --check` passes; all 32 tests pass.
+- Status: PASSED.
+
 
 
 
