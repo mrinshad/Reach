@@ -207,6 +207,15 @@
 - Check passed: Counts match 0.5 baseline exactly; all 28 tests pass.
 - Status: PASSED.
 
+### [2026-11-30 08:38] Step 3.2: Dual-write set_stage Helper and Consistency Check
+- Implemented `set_stage()` in `reach/core/db.py` to maintain bidirectional lockstep updates between `status` and `stage`.
+- Replaced raw `UPDATE posts SET status` statements across `src/db/posts.py`, `scripts/filter_dismissed_roles.py`, and `scripts/prepare_gmail_draft.py` with `set_stage()`.
+- Implemented `check_stage_consistency()` in `reach/core/db.py` returning count of mismatched rows (0 on `reach_dev`).
+- Integrated `check_stage_consistency()` into `run.py --check` and `src/app.py` startup event.
+- Added unit tests `test_stage_consistency_baseline` and `test_set_stage_dual_write` in `tests/unit/test_core_db.py`.
+- Check passed: 0 mismatches across all 7,057 rows in `reach_dev`, `run.py --check` passes, all 30 tests pass.
+- Status: PASSED.
+
 
 
 

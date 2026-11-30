@@ -95,11 +95,9 @@ def run_cleanup():
                     exact_dismissed.append((pid, headline, company, cat, reason))
 
             print(f"\n[Step 1] Exact Matches to Previously Dismissed Roles: {len(exact_dismissed)}")
+            from reach.core.db import set_stage
             for pid, headline, company, cat, reason in exact_dismissed:
-                cur.execute(
-                    "UPDATE posts SET status = 'REJECTED', rejection_reason = %s WHERE id = %s;",
-                    (reason, pid)
-                )
+                set_stage(pid, stage='dismissed', rejection_reason=reason)
                 print(f"  ✓ [{cat}] Dismissed '{headline}' @ {company}")
 
             # Commit Step 1
@@ -126,10 +124,7 @@ def run_cleanup():
 
             print(f"Found {len(semantic_dismissed)} semantic matches to dismiss:")
             for pid, headline, company, cat, reason in semantic_dismissed:
-                cur.execute(
-                    "UPDATE posts SET status = 'REJECTED', rejection_reason = %s WHERE id = %s;",
-                    (reason, pid)
-                )
+                set_stage(pid, stage='dismissed', rejection_reason=reason)
                 print(f"  ✓ Dismissed '{headline}' @ {company} -> {reason}")
 
             conn.commit()

@@ -81,6 +81,16 @@ def startup_event():
     except Exception as e:
         print(f"Notice: startup activity log cleanup: {e}")
 
+    try:
+        from reach.core.db import check_stage_consistency
+        mismatches = check_stage_consistency()
+        if mismatches == 0:
+            print("✓ Posts stage/status consistency verified: 0 mismatches.")
+        else:
+            print(f"⚠ Warning: {mismatches} post(s) have stage/status mismatches.")
+    except Exception as e:
+        print(f"Notice: startup stage consistency check: {e}")
+
 
 
 def get_rendered_index_html() -> str:

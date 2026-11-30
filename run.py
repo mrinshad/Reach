@@ -29,11 +29,16 @@ if __name__ == "__main__":
             from src.db.connection import get_db_connection, init_db
             from src.app import app
             init_db()
+            from reach.core.db import check_stage_consistency
+            mismatches = check_stage_consistency()
+            if mismatches > 0:
+                print(f"❌ Reach check failed: {mismatches} stage/status mismatches found in posts table.", file=sys.stderr)
+                sys.exit(1)
             with get_db_connection() as conn:
                 with conn.cursor() as cur:
                     cur.execute("SELECT 1;")
                     cur.fetchone()
-            print("✓ Reach check: Server and DB initialized successfully.")
+            print("✓ Reach check: Server, DB, and stage consistency verified successfully.")
             sys.exit(0)
         except Exception as e:
             print(f"❌ Reach check failed: {e}", file=sys.stderr)

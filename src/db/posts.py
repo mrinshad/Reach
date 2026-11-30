@@ -342,11 +342,8 @@ def upsert_post(
 
                 # If new pass detects it has been applied on the platform, mark as CANCELLED
                 if is_already_applied:
-                    cur.execute(
-                        "UPDATE posts SET status = 'REJECTED', rejection_reason = 'Already applied', updated_at = CURRENT_TIMESTAMP WHERE id = %s;",
-                        (existing_id,)
-                    )
-                    conn.commit()
+                    from reach.core.db import set_stage
+                    set_stage(existing_id, status='REJECTED', rejection_reason='Already applied', db_url=db_url)
                     return (existing_id, False)
 
                 # If already rejected / cancelled, preserve
@@ -477,12 +474,12 @@ def backfill_comment_bait_spam(db_url: str = DEFAULT_DB_URL) -> int:
                 if is_bait:
                     ids_to_update.append(post_id)
             if ids_to_update:
-                cur.execute(
-                    "UPDATE posts SET status = 'REJECTED', "
-                    "rejection_reason = 'Scam: Comment bait (''comment below'' / ''comment interested'')', "
-                    "updated_at = CURRENT_TIMESTAMP "
-                    "WHERE id = ANY(%s);",
-                    (ids_to_update,)
+                from reach.core.db import set_stage
+                set_stage(
+                    ids_to_update,
+                    status='REJECTED',
+                    rejection_reason="Scam: Comment bait ('comment below' / 'comment interested')",
+                    db_url=db_url,
                 )
                 count = len(ids_to_update)
             conn.commit()
@@ -976,45 +973,15 @@ def update_post_status(
     db_url: str = DEFAULT_DB_URL
 ):
     """Update post workflow status with optional cancellation/rejection reason and potential scam flags."""
-    set_clauses = ["status = %s", "updated_at = CURRENT_TIMESTAMP"]
-    params = [new_status]
-
-    if rejection_reason is not None:
-        if new_status == "REQUIRES_QUESTIONNAIRE":
-            # Preserve raw screening questions intact — do not truncate or normalize
-            set_clauses.append("rejection_reason = %s")
-            params.append(rejection_reason)
-        else:
-            from src.services.chatgpt_service import clean_and_truncate_reason
-            cleaned_reason = clean_and_truncate_reason(rejection_reason)
-            set_clauses.append("rejection_reason = %s")
-            params.append(cleaned_reason)
-
-        if is_potential_spam is None and ("potential scam" in rejection_reason.lower() or "potential spam" in rejection_reason.lower()):
-            is_potential_spam = True
-            if potential_spam_reason is None:
-                potential_spam_reason = rejection_reason
-
-    if is_potential_spam is not None:
-        set_clauses.append("is_potential_spam = %s")
-        params.append(is_potential_spam)
-
-    if potential_spam_reason is not None:
-        set_clauses.append("potential_spam_reason = %s")
-        params.append(potential_spam_reason)
-
-    if new_status in ("REJECTED", "CANCELLED"):
-        if rejection_reason and "dismiss" in rejection_reason.lower():
-            set_clauses.append("is_dismissed = TRUE")
-    elif new_status in ("DISCOVERED", "APPLIED", "EMAIL_GENERATED", "REQUIRES_QUESTIONNAIRE", "SENT"):
-        set_clauses.append("is_dismissed = FALSE")
-
-    params.append(post_id)
-    sql = f"UPDATE posts SET {', '.join(set_clauses)} WHERE id = %s;"
-    with get_connection(db_url) as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, tuple(params))
-        conn.commit()
+    from reach.core.db import set_stage
+    set_stage(
+        post_ids=post_id,
+        status=new_status,
+        rejection_reason=rejection_reason,
+        is_potential_spam=is_potential_spam,
+        potential_spam_reason=potential_spam_reason,
+        db_url=db_url,
+    )
 
 
 def update_post_email(
@@ -1039,17 +1006,8 @@ def update_post_email(
 
 def mark_post_sent(post_id: str, db_url: str = DEFAULT_DB_URL):
     """Mark a post outreach email as sent with timestamp."""
-    sql = """
-    UPDATE posts SET
-        status = 'SENT',
-        sent_at = CURRENT_TIMESTAMP,
-        updated_at = CURRENT_TIMESTAMP
-    WHERE id = %s;
-    """
-    with get_connection(db_url) as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, (post_id,))
-        conn.commit()
+    from reach.core.db import set_stage
+    set_stage(post_ids=post_id, status='SENT', db_url=db_url)
 
 
 SEND_COOLDOWN_DAYS = 3
@@ -1115,6 +1073,10 @@ def revert_post_to_draft(post_id: str, db_url: str = DEFAULT_DB_URL):
             WHEN generated_body IS NOT NULL AND generated_body != '' THEN 'EMAIL_GENERATED'
             ELSE 'DISCOVERED'
         END,
+        stage = CASE 
+            WHEN generated_body IS NOT NULL AND generated_body != '' THEN 'drafted'
+            ELSE 'new'
+        END,
         rejection_reason = NULL,
         is_potential_spam = FALSE,
         potential_spam_reason = NULL,
@@ -1139,6 +1101,10 @@ def revert_posts_batch(post_ids: List[str], db_url: str = DEFAULT_DB_URL) -> int
             WHEN generated_body IS NOT NULL AND generated_body != '' THEN 'EMAIL_GENERATED'
             ELSE 'DISCOVERED'
         END,
+        stage = CASE 
+            WHEN generated_body IS NOT NULL AND generated_body != '' THEN 'drafted'
+            ELSE 'new'
+        END,
         rejection_reason = NULL,
         is_potential_spam = FALSE,
         potential_spam_reason = NULL,
@@ -1161,31 +1127,13 @@ def reject_posts_batch(
     db_url: str = DEFAULT_DB_URL
 ) -> int:
     """Reject/cancel multiple posts with optional cancellation reason."""
-    if not post_ids:
-        return 0
-    set_clauses = ["status = 'REJECTED'", "updated_at = CURRENT_TIMESTAMP"]
-    params = []
-
-    if rejection_reason is not None:
-        from src.services.chatgpt_service import clean_and_truncate_reason
-        cleaned_reason = clean_and_truncate_reason(rejection_reason)
-        set_clauses.append("rejection_reason = %s")
-        params.append(cleaned_reason)
-
-        is_potential_spam = "potential scam" in rejection_reason.lower() or "potential spam" in rejection_reason.lower() or "scam" in rejection_reason.lower()
-        if is_potential_spam:
-            set_clauses.append("is_potential_spam = TRUE")
-            set_clauses.append("potential_spam_reason = %s")
-            params.append(cleaned_reason)
-
-    params.append(list(post_ids))
-    sql = f"UPDATE posts SET {', '.join(set_clauses)} WHERE id = ANY(%s);"
-    with get_connection(db_url) as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, tuple(params))
-            count = cur.rowcount
-        conn.commit()
-    return count
+    from reach.core.db import set_stage
+    return set_stage(
+        post_ids=post_ids,
+        status="REJECTED",
+        rejection_reason=rejection_reason,
+        db_url=db_url,
+    )
 
 
 def move_post_to_review(post_id: str, db_url: str = DEFAULT_DB_URL) -> Optional[Dict[str, Any]]:
@@ -1193,6 +1141,7 @@ def move_post_to_review(post_id: str, db_url: str = DEFAULT_DB_URL) -> Optional[
     sql = """
     UPDATE posts SET
         status = 'EMAIL_GENERATED',
+        stage = 'drafted',
         generated_subject = COALESCE(NULLIF(generated_subject, ''), CONCAT('Application: Job Opportunity - ', author_name)),
         updated_at = CURRENT_TIMESTAMP
     WHERE id = %s
@@ -1218,6 +1167,7 @@ def save_chatgpt_response(
         generated_subject = %s,
         generated_body = %s,
         status = 'EMAIL_GENERATED',
+        stage = 'drafted',
         updated_at = CURRENT_TIMESTAMP
     WHERE id = %s;
     """
@@ -1261,6 +1211,10 @@ def cleanup_stuck_generating_posts(db_url: str = DEFAULT_DB_URL) -> int:
         status = CASE
             WHEN generated_body IS NOT NULL AND generated_body != '' AND (generated_subject IS NULL OR generated_subject != 'UNSUITABLE_JD') THEN 'EMAIL_GENERATED'
             ELSE 'DISCOVERED'
+        END,
+        stage = CASE
+            WHEN generated_body IS NOT NULL AND generated_body != '' AND (generated_subject IS NULL OR generated_subject != 'UNSUITABLE_JD') THEN 'drafted'
+            ELSE 'new'
         END,
         updated_at = CURRENT_TIMESTAMP
     WHERE status = 'GENERATING_EMAIL';

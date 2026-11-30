@@ -25,18 +25,8 @@ DEFAULT_RESUME_PATH = load_config().get("resume_path", "resumes/Test_Resume.pdf"
 
 def mark_post_sent(post_id: str):
     """Mark post as SENT with timestamp in PostgreSQL."""
-    sql = """
-    UPDATE posts SET
-        status = 'SENT',
-        approved_at = CURRENT_TIMESTAMP,
-        sent_at = CURRENT_TIMESTAMP,
-        updated_at = CURRENT_TIMESTAMP
-    WHERE id = %s;
-    """
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, (post_id,))
-        conn.commit()
+    from reach.core.db import set_stage
+    set_stage(post_id, stage='sent', extra_updates={'approved_at': 'CURRENT_TIMESTAMP'})
     print(f"✓ Post {post_id} marked as SENT in database.")
 
 
