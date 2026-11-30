@@ -111,8 +111,11 @@
         "potential_spam_reason",
         "raw_experience",
         "rejection_reason",
+        "route",
         "seniority_level",
         "sent_at",
+        "source",
+        "stage",
         "status",
         "updated_at"
       ]

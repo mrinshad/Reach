@@ -190,6 +190,24 @@
 - Check passed: Profile seeded into app-data, 143 cookies (including `li_at`, `SID`) verified intact; all 28 tests pass.
 - Status: PASSED.
 
+## Stage 3: Wiring and Plumbing
+
+### [2026-11-30 08:31] Step 3.1: Expand the Jobs Table
+- Authored migration `migrations/0002_expand_jobs_table.sql` adding `source`, `route`, and `stage` columns and indexes to `posts`.
+- Backfilled all 7,057 rows from existing `category` and `status` values per the Redesign Plan mapping.
+- Verified exact count parity against the 0.5 baseline:
+  - `new`: 4,606 (matches `DISCOVERED`)
+  - `drafted`: 3 (matches `EMAIL_GENERATED`)
+  - `needs_answers`: 24 (matches `REQUIRES_QUESTIONNAIRE`)
+  - `sent`: 1,021 (matches `SENT`)
+  - `applied`: 0 (matches `APPLIED`)
+  - `external`: 19 (matches `NOT_FOUND`)
+  - `dismissed`: 1,384 (matches `REJECTED`)
+  - Null stages: 0.
+- Check passed: Counts match 0.5 baseline exactly; all 28 tests pass.
+- Status: PASSED.
+
+
 
 
 
