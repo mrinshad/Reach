@@ -15,7 +15,7 @@ from typing import Any, Dict
 
 from reach.core.browser import get_profile_dir, launch_browser_context
 from reach.core.db import get_connection
-from reach.core.queue import new_queue as task_manager
+from reach.core.queue import new_queue as task_manager, register_runner
 
 
 def check_firefox_session_cookies() -> Dict[str, bool]:
@@ -242,6 +242,8 @@ def run_interactive_login(service: str):
         if not task_manager.is_cancel_requested():
             task_manager.fail_task(f"Login Session Error: {str(e)}")
 
+
+register_runner("run_interactive_login", run_interactive_login)
 
 __all__ = [
     "check_firefox_session_cookies",

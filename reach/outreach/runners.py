@@ -482,4 +482,6 @@ def run_send_batch_drafts(post_ids: List[str]):
 
 
 register_runner("run_chatgpt_batch", run_chatgpt_batch)
+register_runner("run_open_gmail_draft", run_open_gmail_draft)
+register_runner("run_send_single_draft", run_send_single_draft)
 register_runner("run_send_batch_drafts", run_send_batch_drafts)

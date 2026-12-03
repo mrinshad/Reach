@@ -19,13 +19,7 @@ from reach.core.text import canonicalize_url, extract_emails, extract_phone_numb
 from reach.screening.dismissed import add_dismissed_role, detect_post_source
 from reach.screening.experience import extract_experience
 from reach.sources.registry import get_registered_scrapers
-from reach.sources.runners import (
-    run_indeed_apply_scraper,
-    run_infopark_scraper,
-    run_linkedin_easy_apply_scraper,
-    run_linkedin_scraper,
-    run_scraper_by_source,
-)
+import reach.sources.runners  # noqa: F401 - ensures crawler runners are registered
 from reach.track.analytics import (
     get_distinct_locations,
     get_distinct_rejection_reasons,
@@ -517,23 +511,34 @@ def trigger_crawl(payload: CrawlPayload):
         full_name, short_name, snippet = _crawl_labels(src, q, loc, tf)
 
         if src == "infopark":
-            runner_func, args = run_infopark_scraper, ()
+            runner_name, task_params = "run_infopark_scraper", {}
         elif src == "linkedin_posts":
-            runner_func, args = run_linkedin_scraper, (q, loc, tf, cyc)
+            runner_name, task_params = "run_linkedin_scraper", {
+                "query": q, "location": loc, "time_filter": tf, "cycles": cyc,
+            }
         elif src == "linkedin_jobs":
-            runner_func, args = run_linkedin_easy_apply_scraper, (q, loc or "India", tf, cyc, pac, mj)
+            runner_name, task_params = "run_linkedin_easy_apply_scraper", {
+                "query": q, "location": loc or "India", "time_filter": tf,
+                "cycles": cyc, "pacing": pac, "max_jobs": mj,
+            }
         elif src == "indeed":
-            runner_func, args = run_indeed_apply_scraper, (q, loc or "India", tf, cyc, pac, mj)
+            runner_name, task_params = "run_indeed_apply_scraper", {
+                "query": q, "location": loc or "India", "time_filter": tf,
+                "cycles": cyc, "pacing": pac, "max_jobs": mj,
+            }
         else:
-            runner_func, args = run_scraper_by_source, (src, q, loc, tf, cyc, mj)
+            runner_name, task_params = "run_scraper_by_source", {
+                "source_id": src, "query": q, "location": loc,
+                "time_filter": tf, "cycles": cyc, "max_jobs": mj,
+            }
 
         res = task_manager.enqueue_task(
             task_type="crawler",
             task_name=full_name,
+            parameters=task_params,
+            runner=runner_name,
             short_name=short_name,
             snippet=snippet,
-            runner_func=runner_func,
-            args=args,
             metadata={
                 "source": src,
                 "query": q,

@@ -18,13 +18,7 @@ from reach.apply.rate_limit import (
     get_rate_limit_safeguard_status,
     reset_rate_limit_safeguard,
 )
-from reach.apply.runners import (
-    run_answer_pending_questions,
-    run_batch_easy_apply,
-    run_batch_indeed_apply,
-    run_single_easy_apply,
-    run_single_indeed_apply,
-)
+import reach.apply.runners  # noqa: F401 - ensures apply runners are registered
 from reach.core.config import DEFAULT_DB_URL
 from reach.core.db import get_connection
 from reach.core.queue import new_queue as task_manager
@@ -103,10 +97,10 @@ def trigger_easy_apply(payload: ApplyBatchV2Payload):
         res = task_manager.enqueue_task(
             task_type="easy_apply",
             task_name=f"Easy Apply — #{target_ids[0][:8]}",
+            parameters={"post_id": target_ids[0]},
+            runner="run_single_easy_apply",
             short_name="Easy Apply",
             snippet=target_ids[0][:12],
-            runner_func=run_single_easy_apply,
-            args=(target_ids[0],),
             metadata={"post_id": target_ids[0], "pacing": pacing},
         )
     else:
@@ -114,10 +108,10 @@ def trigger_easy_apply(payload: ApplyBatchV2Payload):
         res = task_manager.enqueue_task(
             task_type="easy_apply_batch",
             task_name=f"Batch Easy Apply — {label} ({count} jobs)",
+            parameters={"post_ids": target_ids, "pacing": pacing},
+            runner="run_batch_easy_apply",
             short_name="Batch Easy Apply",
             snippet=f"{count} jobs",
-            runner_func=run_batch_easy_apply,
-            args=(target_ids, pacing),
             metadata={"count": count, "all_screened": payload.all_screened, "all_ready": payload.all_ready, "pacing": pacing, "post_ids": target_ids[:50]},
         )
     return {"success": True, "count": count, **res}
@@ -136,20 +130,20 @@ def trigger_indeed_apply(payload: ApplyBatchV2Payload):
         res = task_manager.enqueue_task(
             task_type="indeed_apply",
             task_name=f"Indeed Apply — #{target_ids[0][:8]}",
+            parameters={"post_id": target_ids[0]},
+            runner="run_single_indeed_apply",
             short_name="Indeed Apply",
             snippet=target_ids[0][:12],
-            runner_func=run_single_indeed_apply,
-            args=(target_ids[0],),
             metadata={"post_id": target_ids[0], "pacing": pacing},
         )
     else:
         res = task_manager.enqueue_task(
             task_type="indeed_apply_batch",
             task_name=f"Batch Indeed Apply ({count} jobs)",
+            parameters={"post_ids": target_ids, "pacing": pacing},
+            runner="run_batch_indeed_apply",
             short_name="Batch Indeed Apply",
             snippet=f"{count} jobs",
-            runner_func=run_batch_indeed_apply,
-            args=(target_ids, pacing),
             metadata={"count": count, "all_ready": payload.all_ready, "all_screened": payload.all_screened, "pacing": pacing, "post_ids": target_ids[:50]},
         )
     return {"success": True, "count": count, **res}
@@ -227,10 +221,15 @@ def answer_pending_questions_task(payload: Optional[AnswerQuestionsV2Payload] = 
     res = task_manager.enqueue_task(
         task_type="answer_questions",
         task_name=label,
+        parameters={
+            "limit": cfg.limit,
+            "delay": cfg.delay,
+            "headless": cfg.headless,
+            "feed_then_answer": cfg.feed_then_answer,
+        },
+        runner="run_answer_pending_questions",
         short_name="Answer Questions",
         snippet=f"limit={cfg.limit}" if cfg.limit else "All pending",
-        runner_func=run_answer_pending_questions,
-        args=(cfg.limit, cfg.delay, cfg.headless, cfg.feed_then_answer),
         metadata={
             "limit": cfg.limit,
             "delay": cfg.delay,

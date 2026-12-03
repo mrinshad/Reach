@@ -8,21 +8,52 @@ Verifies:
 5. Start-up cleanups and crash recovery.
 """
 
+import os
 import time
 import uuid
 import pytest
-from reach.core.db import get_connection
+from urllib.parse import quote_plus
+from reach.core.config import DEFAULT_DB_URL
+from reach.core.db import _pools, get_connection
 from reach.core.queue import TaskQueue, register_runner
 
 
+def _build_isolated_queue_url(schema_name: str) -> str:
+    base_url = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+    sep = "&" if "?" in base_url else "?"
+    opts = quote_plus(f"-csearch_path={schema_name},public")
+    return f"{base_url}{sep}options={opts}"
+
+
+@pytest.fixture(scope="module")
+def isolated_queue_db():
+    schema_name = f"reach_test_q_{uuid.uuid4().hex[:8]}"
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"CREATE SCHEMA IF NOT EXISTS {schema_name};")
+            cur.execute(f"CREATE TABLE IF NOT EXISTS {schema_name}.tasks (LIKE public.tasks INCLUDING ALL);")
+        conn.commit()
+    iso_url = _build_isolated_queue_url(schema_name)
+    try:
+        yield iso_url
+    finally:
+        pool_obj = _pools.pop(iso_url, None)
+        if pool_obj is not None:
+            pool_obj.closeall()
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(f"DROP SCHEMA IF EXISTS {schema_name} CASCADE;")
+            conn.commit()
+
+
 @pytest.fixture
-def queue_instance():
-    q = TaskQueue()
+def queue_instance(isolated_queue_db):
+    q = TaskQueue(db_url=isolated_queue_db)
     yield q
     q.stop(timeout=2.0)
 
 
-def test_enqueue_and_double_click_guard(queue_instance):
+def test_enqueue_and_double_click_guard(queue_instance, isolated_queue_db):
     """Verify task enqueueing and double-click deduplication guard."""
     unique_key = f"double_click_{uuid.uuid4().hex[:8]}"
     params = {"target": unique_key, "count": 5}
@@ -48,13 +79,13 @@ def test_enqueue_and_double_click_guard(queue_instance):
         assert res2["status"] == "already_queued"
         assert res2["task_id"] == t_id
     finally:
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM tasks WHERE id = %s;", (t_id,))
             conn.commit()
 
 
-def test_sequential_execution_one_at_a_time(queue_instance):
+def test_sequential_execution_one_at_a_time(queue_instance, isolated_queue_db):
     """Verify tasks run one at a time sequentially with no overlap."""
     history = []
     runner_name = f"runner_{uuid.uuid4().hex[:8]}"
@@ -81,7 +112,7 @@ def test_sequential_execution_one_at_a_time(queue_instance):
     try:
         queue_instance.start()
         # Wait for all 3 to finish
-        deadline = time.time() + 5.0
+        deadline = time.time() + 10.0
         while len(history) < 3 and time.time() < deadline:
             time.sleep(0.05)
 
@@ -93,13 +124,13 @@ def test_sequential_execution_one_at_a_time(queue_instance):
             assert curr_start >= prev_end - 0.01, "Tasks overlapped in sequential queue!"
     finally:
         queue_instance.stop()
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM tasks WHERE id = ANY(%s);", (task_ids,))
             conn.commit()
 
 
-def test_cancel_queued_task(queue_instance):
+def test_cancel_queued_task(queue_instance, isolated_queue_db):
     """Verify cancelling a queued task marks it stopped."""
     res = queue_instance.enqueue_task(
         task_type="test_cancel",
@@ -112,20 +143,20 @@ def test_cancel_queued_task(queue_instance):
         cancelled = queue_instance.cancel_queued_task(tid)
         assert cancelled is True
 
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT status, result_summary FROM tasks WHERE id = %s;", (tid,))
                 row = cur.fetchone()
                 assert row[0] == "stopped"
                 assert "Cancelled by user" in row[1]
     finally:
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM tasks WHERE id = %s;", (tid,))
             conn.commit()
 
 
-def test_pause_and_resume(queue_instance):
+def test_pause_and_resume(queue_instance, isolated_queue_db):
     """Verify pausing a running task and then resuming it to completion."""
     import threading
     runner_name = f"pause_runner_{uuid.uuid4().hex[:8]}"
@@ -177,17 +208,17 @@ def test_pause_and_resume(queue_instance):
         assert len(completed_flag) == 1
     finally:
         queue_instance.stop()
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM tasks WHERE id = %s;", (tid,))
             conn.commit()
 
 
-def test_startup_cleanups_and_crash_recovery(queue_instance):
+def test_startup_cleanups_and_crash_recovery(queue_instance, isolated_queue_db):
     """Verify recovery dialog detection, startup cleanup, and re-enqueueing."""
     fake_crash_id = f"crash_task_{uuid.uuid4().hex[:8]}"
 
-    with get_connection() as conn:
+    with get_connection(isolated_queue_db) as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO tasks (id, task_type, task_name, status, started_at)
@@ -210,13 +241,13 @@ def test_startup_cleanups_and_crash_recovery(queue_instance):
         resumed_count = queue_instance.resume_recoverable_tasks()
         assert resumed_count >= 1
 
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT status FROM tasks WHERE id = %s;", (fake_crash_id,))
                 status = cur.fetchone()[0]
                 assert status == "queued"
     finally:
-        with get_connection() as conn:
+        with get_connection(isolated_queue_db) as conn:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM tasks WHERE id = %s;", (fake_crash_id,))
             conn.commit()

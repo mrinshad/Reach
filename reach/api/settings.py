@@ -19,7 +19,7 @@ from reach.screening.dismissed import (
     get_dismissed_roles_stats,
     sync_dismissed_roles_from_posts,
 )
-from reach.track.health import run_interactive_login
+import reach.track.health  # noqa: F401 - ensures run_interactive_login runner is registered
 
 router = APIRouter(prefix="/api/v2/settings", tags=["Settings v2"])
 
@@ -116,10 +116,10 @@ def trigger_login_v2(service: str):
     res = task_manager.enqueue_task(
         task_type="service_login",
         task_name=f"Interactive Login — {label}",
+        parameters={"service": svc},
+        runner="run_interactive_login",
         short_name=f"{label} Login",
         snippet="Browser Authentication",
-        runner_func=run_interactive_login,
-        args=(svc,),
         metadata={"service": svc, "service_name": label},
     )
     return {"success": True, "service": svc, **res}

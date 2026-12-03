@@ -79,52 +79,70 @@ class TaskQueue:
         task_name: str,
         parameters: Optional[Dict[str, Any]] = None,
         runner: Optional[str] = None,
+        runner_func: Optional[Callable] = None,
+        args: Optional[Tuple[Any, ...]] = None,
         short_name: Optional[str] = None,
         snippet: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
+        task_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Enqueue a task into the 'tasks' table.
         Double-click guard: Rejects if an identical task (same type + parameters)
         is already queued or running.
         """
-        params = parameters or {}
+        params = dict(parameters or {})
+        if args is not None and "_args" not in params:
+            params["_args"] = list(args)
         if metadata:
             params["_metadata"] = metadata
 
         clean_type = (task_type or "general").strip().lower()
-        runner_name = runner or self._resolve_runner_name(clean_type, params)
+        runner_name = runner or (getattr(runner_func, "__name__", None) if runner_func else None) or self._resolve_runner_name(clean_type, params)
 
         with self._lock:
             with get_connection(self.db_url) as conn:
                 with conn.cursor() as cur:
-                    # Double-click guard query
-                    cur.execute("""
-                        SELECT id, task_name, status FROM tasks
-                        WHERE task_type = %s
-                          AND status IN ('queued', 'running', 'paused')
-                          AND parameters = %s::jsonb
-                        LIMIT 1;
-                    """, (clean_type, json.dumps(params)))
-                    existing = cur.fetchone()
-                    if existing:
-                        return {
-                            "status": "already_queued",
-                            "task_id": existing[0],
-                            "task_name": existing[1],
-                            "message": f"Task is already {existing[2]}.",
-                        }
+                    # Double-click guard query (skipped for explicit retry task_id)
+                    if not task_id:
+                        cur.execute("""
+                            SELECT id, task_name, status FROM tasks
+                            WHERE task_type = %s
+                              AND status IN ('queued', 'running', 'paused')
+                              AND parameters = %s::jsonb
+                            LIMIT 1;
+                        """, (clean_type, json.dumps(params)))
+                        existing = cur.fetchone()
+                        if existing:
+                            return {
+                                "status": "already_queued",
+                                "queued": True,
+                                "position": self._get_queue_position(existing[0]),
+                                "task_id": existing[0],
+                                "task_name": existing[1],
+                                "message": f"Task is already {existing[2]}.",
+                            }
 
-                    # Enqueue new task
-                    task_id = f"task_{uuid.uuid4().hex[:12]}"
+                    # Enqueue new task (or reset existing task on retry)
+                    new_id = task_id or f"task_{uuid.uuid4().hex[:12]}"
                     cur.execute("""
                         INSERT INTO tasks (
                             id, task_type, task_name, short_name, runner,
                             parameters, status, created_at
                         ) VALUES (%s, %s, %s, %s, %s, %s::jsonb, 'queued', CURRENT_TIMESTAMP)
+                        ON CONFLICT (id) DO UPDATE SET
+                            task_type = EXCLUDED.task_type,
+                            task_name = EXCLUDED.task_name,
+                            short_name = EXCLUDED.short_name,
+                            runner = EXCLUDED.runner,
+                            parameters = EXCLUDED.parameters,
+                            status = 'queued',
+                            started_at = NULL,
+                            finished_at = NULL,
+                            created_at = CURRENT_TIMESTAMP
                         RETURNING id;
                     """, (
-                        task_id, clean_type, task_name, short_name or task_name[:30],
+                        new_id, clean_type, task_name, short_name or task_name[:30],
                         runner_name, json.dumps(params)
                     ))
                     conn.commit()
@@ -133,10 +151,12 @@ class TaskQueue:
             self._wake_event.set()
 
             # Calculate queue position
-            pos = self._get_queue_position(task_id)
+            pos = self._get_queue_position(new_id)
             return {
                 "status": "queued",
-                "task_id": task_id,
+                "queued": pos > 1,
+                "position": pos,
+                "task_id": new_id,
                 "task_name": task_name,
                 "queue_position": pos,
                 "message": f"Enqueued at position {pos}.",
@@ -170,8 +190,12 @@ class TaskQueue:
             return "run_linkedin_scraper"
         elif t in ("chatgpt", "chatgpt_batch"):
             return "run_chatgpt_batch"
-        elif t in ("gmail", "gmail_batch"):
+        elif t == "gmail_send":
+            return "run_send_single_draft"
+        elif t in ("gmail", "gmail_batch", "gmail_send_batch"):
             return "run_send_batch_drafts"
+        elif t == "gmail_draft":
+            return "run_open_gmail_draft"
         elif t == "easy_apply":
             return "run_single_easy_apply"
         elif t == "easy_apply_batch":
@@ -180,6 +204,10 @@ class TaskQueue:
             return "run_single_indeed_apply"
         elif t == "indeed_apply_batch":
             return "run_batch_indeed_apply"
+        elif t == "answer_questions":
+            return "run_answer_pending_questions"
+        elif t == "service_login":
+            return "run_interactive_login"
         return t
 
     # -------------------------------------------------------------------------
@@ -270,7 +298,11 @@ class TaskQueue:
                 if k in sig.parameters and k not in kwargs:
                     kwargs[k] = v
 
-            runner(**kwargs)
+            pos_args = params.get("_args") or []
+            if pos_args and not any(k in params for k in sig.parameters if k not in ("task_id", "task_manager", "parameters", "params")):
+                runner(*pos_args)
+            else:
+                runner(**kwargs)
 
             # If runner didn't explicitly finish or fail, mark completed
             with self._lock:

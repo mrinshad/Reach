@@ -19,12 +19,7 @@ from reach.outreach.limits import (
     check_send_cooldown,
     get_emails_sent_today,
 )
-from reach.outreach.runners import (
-    run_chatgpt_batch,
-    run_open_gmail_draft,
-    run_send_batch_drafts,
-    run_send_single_draft,
-)
+import reach.outreach.runners  # noqa: F401 - ensures outreach runners are registered
 
 router = APIRouter(prefix="/api/v2/outreach", tags=["Outreach v2"])
 
@@ -102,10 +97,10 @@ def generate_drafts(payload: OutreachGeneratePayload):
     res = task_manager.enqueue_task(
         task_type="chatgpt",
         task_name=task_name,
+        parameters={"post_ids": clean_ids, "force": payload.force},
+        runner="run_chatgpt_batch",
         short_name=short_name,
         snippet=snippet,
-        runner_func=run_chatgpt_batch,
-        args=(clean_ids, payload.force),
         metadata={"count": count, "post_ids": clean_ids, "force": payload.force},
     )
     return {"success": True, "count": count, **res}
@@ -134,20 +129,20 @@ def send_drafts(payload: OutreachIdsPayload):
         res = task_manager.enqueue_task(
             task_type="gmail_send",
             task_name=f"Send Email — {author}",
+            parameters={"post_id": allowed[0]},
+            runner="run_send_single_draft",
             short_name="Send Email",
             snippet=author,
-            runner_func=run_send_single_draft,
-            args=(allowed[0],),
             metadata={"post_id": allowed[0], "author": author},
         )
     else:
         res = task_manager.enqueue_task(
             task_type="gmail_send_batch",
             task_name=f"Batch Email Sending ({len(allowed)} applications)",
+            parameters={"post_ids": allowed},
+            runner="run_send_batch_drafts",
             short_name="Batch Send",
             snippet=f"{len(allowed)} applications",
-            runner_func=run_send_batch_drafts,
-            args=(allowed,),
             metadata={"count": len(allowed), "post_ids": allowed, "skipped_cooldown": [b["post_id"] for b in blocked]},
         )
     return {"success": True, "skipped_cooldown": blocked, "allowed": allowed, **res}
@@ -174,10 +169,10 @@ def open_gmail_compose(job_id: str):
     res = task_manager.enqueue_task(
         task_type="gmail_draft",
         task_name=f"Gmail Draft — {author}",
+        parameters={"post_id": job_id},
+        runner="run_open_gmail_draft",
         short_name="Gmail Draft",
         snippet=author,
-        runner_func=run_open_gmail_draft,
-        args=(job_id,),
         metadata={"post_id": job_id, "author": author},
     )
     return {"success": True, **res}
@@ -227,20 +222,20 @@ def create_direct_outreach(payload: DirectOutreachV2Payload):
         res = task_manager.enqueue_task(
             task_type="gmail_draft",
             task_name=f"Direct Opportunity Draft ({recipient})",
+            parameters={"post_id": job_id},
+            runner="run_open_gmail_draft",
             short_name="Direct Draft",
             snippet=recipient,
-            runner_func=run_open_gmail_draft,
-            args=(job_id,),
             metadata={"post_id": job_id, "recipient": recipient},
         )
     else:
         res = task_manager.enqueue_task(
             task_type="gmail_send",
             task_name=f"Direct Opportunity Send ({recipient})",
+            parameters={"post_id": job_id},
+            runner="run_send_single_draft",
             short_name="Direct Send",
             snippet=recipient,
-            runner_func=run_send_single_draft,
-            args=(job_id,),
             metadata={"post_id": job_id, "recipient": recipient},
         )
     return {"success": True, "id": job_id, "post_id": job_id, **res}

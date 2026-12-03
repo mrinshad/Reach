@@ -9,34 +9,10 @@ from pydantic import BaseModel
 from psycopg2.extras import RealDictCursor
 
 from reach.apply.question_bank import get_unanswered_screening_questions_count
-from reach.apply.runners import run_batch_indeed_apply, run_single_easy_apply, run_single_indeed_apply
-from reach.core.config import DEFAULT_DB_URL
-from reach.core.db import get_connection
-from reach.core.queue import new_queue as task_manager
-from reach.outreach.limits import MAX_DAILY_SEND_LIMIT, get_emails_sent_today
-from reach.outreach.runners import (
-    run_chatgpt_batch,
-    run_open_gmail_draft,
-    run_send_batch_drafts,
-    run_send_single_draft,
-)
-from reach.screening.dismissed import get_dismissed_roles_stats
-from reach.sources.runners import (
-    run_indeed_apply_scraper,
-    run_infopark_scraper,
-    run_linkedin_easy_apply_scraper,
-    run_linkedin_scraper,
-)
-from reach.track.activity import (
-    clear_activity_logs,
-    delete_activity_logs_batch,
-    get_activity_log_by_id,
-    get_activity_log_counts,
-    get_activity_logs,
-    reset_activity_log_for_retry,
-)
-from reach.track.analytics import get_analytics_summary
-from reach.track.health import get_system_health, run_interactive_login
+import reach.apply.runners  # noqa: F401
+import reach.outreach.runners  # noqa: F401
+import reach.sources.runners  # noqa: F401
+import reach.track.health  # noqa: F401
 
 router = APIRouter(prefix="/api/v2/activity", tags=["Activity v2"])
 
@@ -128,6 +104,23 @@ def _compute_stage_stats() -> Dict[str, Any]:
     }
 
 
+from reach.core.config import DEFAULT_DB_URL
+from reach.core.db import get_connection
+from reach.core.queue import new_queue as task_manager
+from reach.outreach.limits import MAX_DAILY_SEND_LIMIT, get_emails_sent_today
+from reach.screening.dismissed import get_dismissed_roles_stats
+from reach.track.activity import (
+    clear_activity_logs,
+    delete_activity_logs_batch,
+    get_activity_log_by_id,
+    get_activity_log_counts,
+    get_activity_logs,
+    reset_activity_log_for_retry,
+)
+from reach.track.analytics import get_analytics_summary
+from reach.track.health import get_system_health
+
+
 def _reconstruct_and_retry(run: Dict[str, Any]) -> Dict[str, Any]:
     """Re-enqueue a completed/failed/cancelled task run using stage-native checks."""
     t_type = (run.get("task_type") or "").strip().lower()
@@ -140,16 +133,16 @@ def _reconstruct_and_retry(run: Dict[str, Any]) -> Dict[str, Any]:
         src = str(params.get("source") or "linkedin_posts").lower()
         q, loc, tf = params.get("query"), params.get("location"), params.get("time_filter") or "24h"
         if src == "infopark":
-            runner, args = run_infopark_scraper, ()
+            runner_name, runner_params = "run_infopark_scraper", {}
         elif src in ("linkedin_jobs", "easy_apply"):
-            runner, args = run_linkedin_easy_apply_scraper, (q, loc or "India", tf)
+            runner_name, runner_params = "run_linkedin_easy_apply_scraper", {"query": q, "location": loc or "India", "time_filter": tf}
         elif src == "indeed":
-            runner, args = run_indeed_apply_scraper, (q, loc or "India", tf)
+            runner_name, runner_params = "run_indeed_apply_scraper", {"query": q, "location": loc or "India", "time_filter": tf}
         else:
-            runner, args = run_linkedin_scraper, (q, loc, tf)
+            runner_name, runner_params = "run_linkedin_scraper", {"query": q, "location": loc, "time_filter": tf}
         res = task_manager.enqueue_task(
-            task_type="crawler", task_name=t_name, short_name=s_name,
-            snippet=params.get("query") or src, runner_func=runner, args=args,
+            task_type="crawler", task_name=t_name, parameters=runner_params, runner=runner_name,
+            short_name=s_name, snippet=q or src,
             metadata={"source": src, "query": q, "location": loc, "time_filter": tf, "reexecuted_from": run_id},
             task_id=run_id,
         )
@@ -158,8 +151,9 @@ def _reconstruct_and_retry(run: Dict[str, Any]) -> Dict[str, Any]:
         if not post_ids:
             raise ValueError(f"No post IDs found in task parameters for {run_id}")
         res = task_manager.enqueue_task(
-            task_type="chatgpt", task_name=f"Re-run: {t_name}", short_name=s_name,
-            snippet=f"{len(post_ids)} posts", runner_func=run_chatgpt_batch, args=(post_ids, True),
+            task_type="chatgpt", task_name=f"Re-run: {t_name}",
+            parameters={"post_ids": post_ids, "force": True}, runner="run_chatgpt_batch",
+            short_name=s_name, snippet=f"{len(post_ids)} posts",
             metadata={"count": len(post_ids), "post_ids": post_ids, "force": True, "reexecuted_from": run_id},
             task_id=run_id,
         )
@@ -174,14 +168,16 @@ def _reconstruct_and_retry(run: Dict[str, Any]) -> Dict[str, Any]:
         targets = unsent or post_ids
         if len(targets) == 1:
             res = task_manager.enqueue_task(
-                task_type="gmail_send", task_name=t_name, short_name=s_name,
-                snippet=targets[0][:12], runner_func=run_send_single_draft, args=(targets[0],),
+                task_type="gmail_send", task_name=t_name,
+                parameters={"post_id": targets[0]}, runner="run_send_single_draft",
+                short_name=s_name, snippet=targets[0][:12],
                 metadata={"post_id": targets[0], "reexecuted_from": run_id}, task_id=run_id,
             )
         else:
             res = task_manager.enqueue_task(
-                task_type="gmail_send_batch", task_name=t_name, short_name=s_name,
-                snippet=f"{len(targets)} applications", runner_func=run_send_batch_drafts, args=(targets,),
+                task_type="gmail_send_batch", task_name=t_name,
+                parameters={"post_ids": targets}, runner="run_send_batch_drafts",
+                short_name=s_name, snippet=f"{len(targets)} applications",
                 metadata={"count": len(targets), "post_ids": targets, "reexecuted_from": run_id}, task_id=run_id,
             )
     elif t_type == "gmail_draft":
@@ -189,8 +185,9 @@ def _reconstruct_and_retry(run: Dict[str, Any]) -> Dict[str, Any]:
         if not pid:
             raise ValueError(f"No post_id found for {run_id}")
         res = task_manager.enqueue_task(
-            task_type="gmail_draft", task_name=t_name, short_name=s_name,
-            snippet=pid[:12], runner_func=run_open_gmail_draft, args=(pid,),
+            task_type="gmail_draft", task_name=t_name,
+            parameters={"post_id": pid}, runner="run_open_gmail_draft",
+            short_name=s_name, snippet=pid[:12],
             metadata={"post_id": pid, "reexecuted_from": run_id}, task_id=run_id,
         )
     elif t_type == "easy_apply":
@@ -198,26 +195,30 @@ def _reconstruct_and_retry(run: Dict[str, Any]) -> Dict[str, Any]:
         if not pid:
             raise ValueError(f"No post_id found for {run_id}")
         res = task_manager.enqueue_task(
-            task_type="easy_apply", task_name=t_name, short_name=s_name,
-            snippet=pid[:12], runner_func=run_single_easy_apply, args=(pid,),
+            task_type="easy_apply", task_name=t_name,
+            parameters={"post_id": pid}, runner="run_single_easy_apply",
+            short_name=s_name, snippet=pid[:12],
             metadata={"post_id": pid, "reexecuted_from": run_id}, task_id=run_id,
         )
     elif t_type in ("indeed_apply", "indeed_apply_batch"):
         post_ids = params.get("post_ids") or ([params.get("post_id")] if params.get("post_id") else [])
         if not post_ids:
             raise ValueError(f"No post IDs found for {run_id}")
-        runner = run_single_indeed_apply if len(post_ids) == 1 else run_batch_indeed_apply
-        args = (post_ids[0],) if len(post_ids) == 1 else (post_ids, params.get("pacing") or "safe")
+        if len(post_ids) == 1:
+            runner_name, runner_params = "run_single_indeed_apply", {"post_id": post_ids[0]}
+        else:
+            runner_name, runner_params = "run_batch_indeed_apply", {"post_ids": post_ids, "pacing": params.get("pacing") or "safe"}
         res = task_manager.enqueue_task(
-            task_type=t_type, task_name=t_name, short_name=s_name,
-            snippet=f"{len(post_ids)} jobs", runner_func=runner, args=args,
+            task_type=t_type, task_name=t_name, parameters=runner_params, runner=runner_name,
+            short_name=s_name, snippet=f"{len(post_ids)} jobs",
             metadata={"post_ids": post_ids, "reexecuted_from": run_id}, task_id=run_id,
         )
     elif t_type == "service_login":
         svc = params.get("service") or "linkedin"
         res = task_manager.enqueue_task(
-            task_type="service_login", task_name=t_name, short_name=s_name,
-            snippet="Browser Authentication", runner_func=run_interactive_login, args=(svc,),
+            task_type="service_login", task_name=t_name,
+            parameters={"service": svc}, runner="run_interactive_login",
+            short_name=s_name, snippet="Browser Authentication",
             metadata={"service": svc, "reexecuted_from": run_id}, task_id=run_id,
         )
     else:

@@ -296,3 +296,67 @@ def test_v2_settings_routes():
         set_setting("headless", str(orig_headless))
         set_setting("headless_mode", str(orig_hl_mode))
         set_setting("resume_path", str(orig_resume))
+
+
+def test_v2_unmocked_enqueue_and_runner_registry():
+    """Verify real TaskQueue.enqueue_task works unmocked across v2 routes and all runners exist."""
+    import os
+    from urllib.parse import quote_plus
+    from reach.core.db import _pools
+    from reach.core.queue import get_runner
+
+    expected_runners = [
+        "run_infopark_scraper",
+        "run_linkedin_scraper",
+        "run_linkedin_easy_apply_scraper",
+        "run_indeed_apply_scraper",
+        "run_scraper_by_source",
+        "run_chatgpt_batch",
+        "run_open_gmail_draft",
+        "run_send_single_draft",
+        "run_send_batch_drafts",
+        "run_single_easy_apply",
+        "run_batch_easy_apply",
+        "run_single_indeed_apply",
+        "run_batch_indeed_apply",
+        "run_answer_pending_questions",
+        "run_interactive_login",
+    ]
+    for rname in expected_runners:
+        assert get_runner(rname) is not None, f"Missing runner registration: {rname}"
+
+    schema_name = f"reach_test_v2q_{uuid.uuid4().hex[:8]}"
+    base_url = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+    sep = "&" if "?" in base_url else "?"
+    iso_url = f"{base_url}{sep}options={quote_plus(f'-csearch_path={schema_name},public')}"
+    orig_db_url = new_queue.db_url
+
+    with get_connection(DEFAULT_DB_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"CREATE SCHEMA IF NOT EXISTS {schema_name};")
+            cur.execute(f"CREATE TABLE IF NOT EXISTS {schema_name}.tasks (LIKE public.tasks INCLUDING ALL);")
+        conn.commit()
+
+    try:
+        new_queue.db_url = iso_url
+
+        r_login = client.post("/api/v2/settings/login/linkedin")
+        assert r_login.status_code == 200
+        assert r_login.json()["task_id"]
+
+        r_crawl = client.post("/api/v2/jobs/crawl", json={"source": "infopark"})
+        assert r_crawl.status_code == 200
+        assert r_crawl.json()["task_id"]
+
+        r_aq = client.post("/api/v2/apply/questions/answer", json={"limit": 5})
+        assert r_aq.status_code == 200
+        assert r_aq.json()["task_id"]
+    finally:
+        new_queue.db_url = orig_db_url
+        pool_obj = _pools.pop(iso_url, None)
+        if pool_obj is not None:
+            pool_obj.closeall()
+        with get_connection(DEFAULT_DB_URL) as conn:
+            with conn.cursor() as cur:
+                cur.execute(f"DROP SCHEMA IF EXISTS {schema_name} CASCADE;")
+            conn.commit()

@@ -380,7 +380,15 @@
 - Removed all 24 `.py` scripts and 2 stale `.json` dumps from `scripts/` (including `test_firefox_chatgpt.py`, now replaced by `reach login chatgpt` and `tests/unit/test_selectors_offline.py`).
 - Updated `tests/unit/test_golden_logic.py` to import `is_job_seeker_post` directly from `reach.screening.job_seeker`.
 - Check passed: `67 passed` (pytest), `python3 run.py --check` exited 0.
-- Status: PASSED (pending Inspection 5).
+- Status: PASSED (Inspection 5 caught `enqueue_task` kwarg mismatch + unregistered runners + queue test race with background `run.py`; fixed in Step 5.5 below).
+
+### [2026-12-03 22:36] Step 5.5: Inspection 5 Remediation (Queue Enqueue Contract, Runners & Test Isolation)
+- Fixed all `/api/v2` enqueue call sites across `reach/api/{jobs,outreach,apply,activity,settings}.py` to call `TaskQueue.enqueue_task(task_type, task_name, parameters={...}, runner="...", short_name=..., snippet=..., metadata=...)`.
+- Enhanced `reach/core/queue.py` (`TaskQueue.enqueue_task`) to also accept optional `runner_func`, `args`, `task_id` (upsert on retry), return `queued` + `position`, and dispatch positional `_args` cleanly for legacy `/api/*` compatibility.
+- Registered missing runners in `reach/outreach/runners.py` (`run_open_gmail_draft`, `run_send_single_draft`), `reach/sources/runners.py` (`run_scraper_by_source`), and `reach/track/health.py` (`run_interactive_login`).
+- Isolated `tests/unit/test_core_queue.py` and unmocked v2 enqueue contract tests (`test_v2_unmocked_enqueue_and_runner_registry`) in ephemeral PostgreSQL test schemas so a concurrently running local dev server on `reach_dev` cannot steal test tasks.
+- Check passed: `68 passed` (pytest), repeat queue+v2 contracts `12 passed`, `python3 run.py --check` exited 0.
+- Status: PASSED (pending Inspector 5 re-check).
 
 
 
