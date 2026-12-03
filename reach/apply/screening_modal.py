@@ -9,9 +9,12 @@ from typing import Any, Dict, List, Optional, Tuple
 from playwright.sync_api import Page
 
 from reach.apply.form_filler import resolve_field_value
+from reach.apply.question_bank import (
+    lookup_answer_for_question,
+    upsert_screening_question,
+    match_option_to_answer,
+)
 from reach.outreach.questions import ask_chatgpt_for_question_answer
-from src.db.question_bank import lookup_answer_for_question, upsert_screening_question
-from src.services.question_bank_service import match_option_to_answer
 
 STANDARD_SKIP_TERMS = [
     "select language", "search", "photo", "terms", "agree", "privacy", "drag and drop", "upload resume"

@@ -134,7 +134,7 @@ def get_stats(db_url: Optional[str] = None) -> Dict[str, int]:
             if "experience_cancelled_total" not in stats:
                 stats["experience_cancelled_total"] = 0
             try:
-                from src.db.question_bank import get_unanswered_screening_questions_count
+                from reach.apply.question_bank import get_unanswered_screening_questions_count
                 stats["question_bank_pending"] = get_unanswered_screening_questions_count()
             except Exception:
                 stats["question_bank_pending"] = 0
@@ -221,7 +221,7 @@ def get_analytics_summary(days: Optional[int] = 30, db_url: Optional[str] = None
             sent_conversion = round((total_sent / total_scraped * 100), 1) if total_scraped > 0 else 0.0
 
             try:
-                from src.services.question_bank_service import get_aggregated_question_bank
+                from reach.apply.question_bank import get_aggregated_question_bank
                 qbank = get_aggregated_question_bank()
                 total_questions = qbank.get("total_count", 0)
                 answered_questions = qbank.get("answered_count", 0)

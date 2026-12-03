@@ -318,6 +318,15 @@
 - Check passed: All 50 pytest tests pass (including modal snapshots and `screening_questions` persistence verification), `python3 run.py --check` passes.
 - Status: PASSED.
 
+### [2026-12-03 18:58] Step 4.6: Consolidate Question Bank Answering in reach/apply
+- Created `reach/apply/question_bank_defaults.py` (108 lines), `reach/apply/question_bank_store.py` (708 lines), and `reach/apply/question_bank.py` (430 lines).
+- Consolidated DB-first pending question answering into `answer_pending_questions(...)`, strictly protecting all existing `ANSWERED` rows (`WHERE id = %s AND status = 'PENDING' AND (answer IS NULL OR answer = '')`).
+- Converted `src/db/question_bank.py`, `src/services/question_bank_service.py`, and `scripts/batch_answer_questions_via_chatgpt.py` to clean shims/wrappers delegating to `reach.apply.question_bank`.
+- Updated `reach/track/analytics.py` and `reach/apply/screening_modal.py` to import directly from `reach.apply.question_bank`.
+- Added unit tests in `tests/unit/test_question_bank.py` proving existing answers on 5 pending + pre-answered questions are untouched.
+- Check passed: All 52 tests pass, `python3 scripts/batch_answer_questions_via_chatgpt.py --dry-run --limit 5` succeeds, `python3 run.py --check` passes.
+- Status: PASSED.
+
 
 
 
