@@ -8,7 +8,7 @@ This living document tracks the active operational state, architectural mileston
 
 - **Repository**: Reach (`Byten/linkedInScrapper`)
 - **System Purpose**: Autonomous multi-platform job crawler, generative AI outreach writer, LinkedIn Easy Apply manager, and automated Gmail dispatcher.
-- **Active Branch**: `redesign` (Rebuild: Stage 5 complete, Stage 6 starting)
+- **Active Branch**: `redesign` (Rebuild: Stage 5 complete, Stage 6 `/new` UI ready for review before Step 6.9 switch)
 - **Primary Runtime**: Python 3.10+ / FastAPI / Playwright / PostgreSQL / Vanilla ES Modules / CSS Variables
 - **Active Database**: `reach_dev` (Dry-run mode: `REACH_DRY_RUN=1`)
 

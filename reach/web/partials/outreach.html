@@ -1,0 +1,73 @@
+<div class="toolbar" style="justify-content:space-between;">
+  <div>
+    <h2 style="margin:0;font-size:16px;">Outreach &amp; Draft Review</h2>
+    <span style="font-size:12px;color:var(--text-dim);">Generate Custom GPT emails, review/clean drafts, preflight cooldowns &amp; dispatch via Gmail</span>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn" id="btnOutreachDirectModal" type="button">+ Direct Outreach</button>
+    <button class="btn btn-primary" id="btnOutreachRefresh" type="button">Refresh</button>
+  </div>
+</div>
+
+<div class="toolbar" style="justify-content:space-between;">
+  <div class="sub-tabs" id="outreachStagePills">
+    <button class="sub-tab active" data-stage="drafted">Drafts Ready</button>
+    <button class="sub-tab" data-stage="new">Needs Draft</button>
+    <button class="sub-tab" data-stage="sent">Sent</button>
+    <button class="sub-tab" data-stage="review_all">All Outreach</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <input type="text" id="outreachSearch" placeholder="Search company, role, subject..." style="min-width:210px;" />
+    <button class="btn btn-sm btn-primary" id="btnOutreachBatchGen" type="button">Generate Selected</button>
+    <button class="btn btn-sm btn-emerald" id="btnOutreachBatchSend" type="button">Send Selected</button>
+  </div>
+</div>
+
+<div class="outreach-split">
+  <div class="table-wrap">
+    <table class="reach-table">
+      <thead>
+        <tr>
+          <th style="width:34px;"><input type="checkbox" id="outreachSelectAll" /></th>
+          <th>Company / Role</th>
+          <th>Recipient</th>
+          <th>Stage</th>
+          <th>Subject Preview</th>
+        </tr>
+      </thead>
+      <tbody id="outreachTableBody"></tbody>
+    </table>
+  </div>
+
+  <aside class="card outreach-drawer" id="outreachDrawer">
+    <div style="color:var(--text-muted);font-size:13px;">Select an outreach item to review or edit its draft.</div>
+  </aside>
+</div>
+
+<!-- Direct Cold Outreach Modal -->
+<div class="modal-backdrop" id="modalDirectOutreach">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <strong>Direct Cold Outreach</strong>
+      <button class="btn btn-sm" onclick="Reach.closeModal('modalDirectOutreach')">Close</button>
+    </div>
+    <form id="formDirectOutreach" class="modal-body form-stack">
+      <label>Recipient Email <input type="email" id="directEmail" required placeholder="recruiter@company.com" /></label>
+      <label>Company Name <input type="text" id="directCompany" placeholder="Company (optional)" /></label>
+      <label>Location <input type="text" id="directLocation" placeholder="Location (optional)" /></label>
+      <label>Subject <input type="text" id="directSubject" placeholder="Leave blank for default opportunity subject" /></label>
+      <label>Body <textarea id="directBody" rows="6" placeholder="Leave blank for default outreach template"></textarea></label>
+      <label>
+        Dispatch Mode
+        <select id="directMode">
+          <option value="send">Send Directly (REACH_DRY_RUN safe)</option>
+          <option value="draft">Open Gmail Compose Window</option>
+        </select>
+      </label>
+      <div class="modal-foot" style="padding:10px 0 0;border:0;">
+        <button class="btn" type="button" onclick="Reach.closeModal('modalDirectOutreach')">Cancel</button>
+        <button class="btn btn-primary" type="submit">Dispatch</button>
+      </div>
+    </form>
+  </div>
+</div>

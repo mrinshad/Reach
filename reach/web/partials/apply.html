@@ -1,0 +1,184 @@
+<!-- LinkedIn Rate-Limit Safeguard Banner -->
+<div class="rate-limit-banner" id="applyRateLimitBanner" style="display:none;">
+  <div>
+    <strong>Safe Pacing Pause Active:</strong>
+    <span id="applyRateLimitReason">LinkedIn Easy Apply paused to protect account standing.</span>
+  </div>
+  <button class="btn btn-sm btn-emerald" id="btnApplyResumeSafeguard" type="button">Resume Now</button>
+</div>
+
+<div class="toolbar" style="justify-content:space-between;">
+  <div class="sub-tabs" id="applySubTabs">
+    <button class="sub-tab active" data-sub="easy_apply">Easy Apply</button>
+    <button class="sub-tab" data-sub="questions">Questions</button>
+    <button class="sub-tab" data-sub="indeed" id="btnSubTabIndeed" style="display:none;">Indeed (Experimental)</button>
+  </div>
+
+  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);cursor:pointer;">
+    <input type="checkbox" id="chkExperimentalApply" />
+    Experimental (Indeed)
+  </label>
+</div>
+
+<!-- SUBVIEW 1: EASY APPLY -->
+<div class="apply-subpanel active" id="sub-easy_apply">
+  <div class="toolbar" style="justify-content:space-between;">
+    <div class="sub-tabs" id="easyStagePills">
+      <button class="sub-tab active" data-stage="new">Ready</button>
+      <button class="sub-tab" data-stage="needs_answers">Screened</button>
+      <button class="sub-tab" data-stage="applied">Applied</button>
+      <button class="sub-tab" data-stage="external">External</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="easyPacingSelect" title="Human Pacing">
+        <option value="safe" selected>Pacing: Safe (45–75s)</option>
+        <option value="slow">Pacing: Slow (75–120s)</option>
+        <option value="normal">Pacing: Normal (30–45s)</option>
+      </select>
+      <button class="btn btn-sm" id="btnEasyBulkCsv" type="button">Bulk CSV Crawl</button>
+      <button class="btn btn-sm btn-primary" id="btnEasyApplySelected" type="button">Apply Selected</button>
+      <button class="btn btn-sm btn-emerald" id="btnEasyApplyAllReady" type="button">Apply All Ready</button>
+      <button class="btn btn-sm btn-amber" id="btnEasyRerunScreened" type="button">Rerun Screened</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="reach-table">
+      <thead>
+        <tr>
+          <th style="width:34px;"><input type="checkbox" id="easySelectAll" /></th>
+          <th>Job Title &amp; Company</th>
+          <th>Stage</th>
+          <th>Location</th>
+          <th>Notes / Screening</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="easyTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SUBVIEW 2: QUESTION BANK -->
+<div class="apply-subpanel" id="sub-questions">
+  <div class="toolbar" style="justify-content:space-between;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="qbFilterStatus">
+        <option value="PENDING">Status: PENDING</option>
+        <option value="AI_SUGGESTED">Status: AI_SUGGESTED</option>
+        <option value="ANSWERED">Status: ANSWERED</option>
+        <option value="UNREASONABLE">Status: UNREASONABLE</option>
+        <option value="ALL">Status: ALL</option>
+      </select>
+      <input type="text" id="qbSearch" placeholder="Search question text..." style="min-width:210px;" />
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-dim);">
+        <input type="checkbox" id="qbFeedFirst" /> Feed Approved First
+      </label>
+      <button class="btn btn-sm btn-primary" id="btnQbAnswerAi" type="button">Answer with AI</button>
+      <button class="btn btn-sm" id="btnQbAddModal" type="button">+ Add Question</button>
+      <button class="btn btn-sm btn-emerald" id="btnQbSaveAll" type="button">Save All</button>
+      <button class="btn btn-sm btn-rose" id="btnQbDeleteBatch" type="button">Delete Selected</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="reach-table">
+      <thead>
+        <tr>
+          <th style="width:34px;"><input type="checkbox" id="qbSelectAll" /></th>
+          <th>Question</th>
+          <th>Options / Category</th>
+          <th>Status</th>
+          <th>Answer</th>
+        </tr>
+      </thead>
+      <tbody id="qbTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SUBVIEW 3: INDEED (EXPERIMENTAL) -->
+<div class="apply-subpanel" id="sub-indeed">
+  <div class="card" style="margin-bottom:12px;">
+    <form id="indeedCrawlForm" class="toolbar" style="margin-bottom:0;">
+      <input type="text" id="indeedCrawlQuery" placeholder="Indeed search keywords" value="Full Stack Developer" style="flex:1;min-width:190px;" />
+      <input type="text" id="indeedCrawlLocation" placeholder="Location" value="India" style="width:150px;" />
+      <button class="btn btn-sm btn-primary" type="submit">Collect Indeed Jobs</button>
+    </form>
+  </div>
+  <div class="toolbar" style="justify-content:space-between;">
+    <div class="sub-tabs" id="indeedStagePills">
+      <button class="sub-tab active" data-stage="new">Ready</button>
+      <button class="sub-tab" data-stage="needs_answers">Screened</button>
+      <button class="sub-tab" data-stage="applied">Applied</button>
+      <button class="sub-tab" data-stage="external">External</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-sm btn-primary" id="btnIndeedApplySelected" type="button">Apply Selected</button>
+      <button class="btn btn-sm btn-emerald" id="btnIndeedApplyAllReady" type="button">Apply All Ready</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="reach-table">
+      <thead>
+        <tr>
+          <th style="width:34px;"><input type="checkbox" id="indeedSelectAll" /></th>
+          <th>Job Title &amp; Company</th>
+          <th>Stage</th>
+          <th>Harvested Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="indeedTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Bulk CSV Crawl Modal -->
+<div class="modal-backdrop" id="modalBulkCsv">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <strong>Bulk Search / CSV Keyword Crawl</strong>
+      <button class="btn btn-sm" onclick="Reach.closeModal('modalBulkCsv')">Close</button>
+    </div>
+    <form id="formBulkCsv" class="modal-body form-stack">
+      <label>
+        Crawler Source
+        <select id="bulkCsvSource">
+          <option value="linkedin_jobs" selected>LinkedIn Easy Apply</option>
+          <option value="linkedin_posts">LinkedIn Posts</option>
+          <option value="indeed">Indeed (Experimental)</option>
+        </select>
+      </label>
+      <label>Location <input type="text" id="bulkCsvLocation" value="India" /></label>
+      <label>Keywords (one query per line or comma-separated)
+        <textarea id="bulkCsvQueries" rows="6" required placeholder="Python Backend Developer&#10;Full Stack React Node&#10;FastAPI Engineer"></textarea>
+      </label>
+      <div class="modal-foot" style="padding:10px 0 0;border:0;">
+        <button class="btn" type="button" onclick="Reach.closeModal('modalBulkCsv')">Cancel</button>
+        <button class="btn btn-primary" type="submit">Queue Bulk Crawl</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Screening Question Modal -->
+<div class="modal-backdrop" id="modalAddQuestion">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <strong>Add Question Bank Entry</strong>
+      <button class="btn btn-sm" onclick="Reach.closeModal('modalAddQuestion')">Close</button>
+    </div>
+    <form id="formAddQuestion" class="modal-body form-stack">
+      <label>Question Text <input type="text" id="addQbText" required placeholder="e.g. How many years of FastAPI experience?" /></label>
+      <label>Category <input type="text" id="addQbCategory" placeholder="Technical / General / Authorization" /></label>
+      <label>Answer <input type="text" id="addQbAnswer" placeholder="e.g. 3" /></label>
+      <div class="modal-foot" style="padding:10px 0 0;border:0;">
+        <button class="btn" type="button" onclick="Reach.closeModal('modalAddQuestion')">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Question</button>
+      </div>
+    </form>
+  </div>
+</div>

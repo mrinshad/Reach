@@ -1,0 +1,32 @@
+.outreach-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 14px;
+  align-items: start;
+}
+.outreach-split > * { min-width: 0; }
+
+.outreach-drawer {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+
+.outreach-jd-box {
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 1024px) {
+  .outreach-split { grid-template-columns: 1fr; }
+  .outreach-drawer { position: static; max-height: none; }
+}

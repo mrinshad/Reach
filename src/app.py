@@ -35,12 +35,15 @@ from src.api.models import (
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
+REACH_WEB_DIR = os.path.join(os.path.dirname(BASE_DIR), "reach", "web")
 
 app = FastAPI(title="Reach Automation Hub", version="2.0.0")
 
 # Mount static directory
 os.makedirs(STATIC_DIR, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if os.path.isdir(REACH_WEB_DIR):
+    app.mount("/new-assets", StaticFiles(directory=REACH_WEB_DIR), name="new-assets")
 
 # Enable CORS for local cross-device development
 app.add_middleware(
@@ -177,6 +180,31 @@ def serve_service_worker():
             headers={"Service-Worker-Allowed": "/"},
         )
     raise HTTPException(status_code=404, detail="Service worker not found")
+
+
+def get_rendered_new_ui_html() -> str:
+    """Assemble reach/web/index.html with tab partials under reach/web/partials/."""
+    index_path = os.path.join(REACH_WEB_DIR, "index.html")
+    if not os.path.exists(index_path):
+        return "<html><body><h3>Reach v2 UI missing</h3></body></html>"
+    with open(index_path, "r", encoding="utf-8") as f:
+        html = f.read()
+
+    def _replace_partial(match):
+        name = match.group(1).strip()
+        p_path = os.path.join(REACH_WEB_DIR, "partials", name)
+        if os.path.exists(p_path):
+            with open(p_path, "r", encoding="utf-8") as pf:
+                return pf.read()
+        return f"<!-- Missing partial: {name} -->"
+
+    return re.compile(r"<!--\s*@partial\s+([^\s]+)\s*-->").sub(_replace_partial, html)
+
+
+@app.api_route("/new", methods=["GET", "HEAD"])
+def serve_new_ui():
+    """Serve Stage 6 simplified 5-tab UI preview at /new."""
+    return HTMLResponse(content=get_rendered_new_ui_html(), media_type="text/html")
 
 
 # Mount legacy and v2 API routes

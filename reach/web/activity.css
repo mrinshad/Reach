@@ -1,0 +1,53 @@
+.act-subpanel { display: none; }
+.act-subpanel.active { display: block; }
+
+.analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.metric-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.metric-box .val {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+}
+.metric-box .lbl {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 180px;
+  padding-top: 16px;
+  overflow-x: auto;
+}
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 28px;
+  flex: 1;
+  gap: 4px;
+}
+.bar-fill {
+  width: 100%;
+  max-width: 26px;
+  background: var(--accent-indigo);
+  border-radius: 4px 4px 0 0;
+  min-height: 3px;
+}
+.bar-lbl {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}

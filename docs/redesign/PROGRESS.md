@@ -395,6 +395,14 @@
 - Updated `CHANGELOG.md` and `PROJECT_STATE.md` (`M28`) and tagged `stage-5-done`.
 - Status: PASSED — Stage 5 complete (`stage-5-done`).
 
+### [2026-12-03 22:47] Steps 6.1–6.8: Simplified 5-Tab UI Built at `/new` (Pre-Switch Review Ready)
+- Built `reach/web/` shell (`index.html`, `core.css`, `core.js`) and 5 stage-aligned tabs (`jobs`, `outreach`, `apply`, `activity`, `settings` — HTML partials, CSS, JS totaling 3,036 lines across 18 files) mounted at `/new` and `/new-assets` in `src/app.py`.
+- Preserved legacy `/` and `/sw.js` push/notifications untouched per user decision #1 (`Step 5.1` override).
+- Included top 4-KPI strip (`sent_today`, `drafts_ready`, `needs_answers`, `tasks_queued`), bottom task drawer (200-line log cap, pause/resume/cancel/clear `scope=active|pending`), crash recovery dialog, shared dual-dismissal modal (`Dismiss Only` vs `Dismiss & Add to Dismissed Roles`), rate-limit safeguard banner, Apply > Questions "Answer with AI" button (`feed_then_answer`), and Experimental toggle gating Indeed.
+- Verified in real Playwright Firefox (`tests/integration/test_new_ui.py`) across 1440, 1024, 768, and 390px viewports with 0 JS errors, 0 horizontal overflow, 0 failed `/api/v2` calls, and 0 legacy `/api/*` calls.
+- Check passed: `70 passed` (pytest), `python3 run.py --check` exited 0.
+- Status: READY FOR USER REVIEW AT `/new` (User Stop Point #6 before Step 6.9 `/` switch).
+
 
 
 

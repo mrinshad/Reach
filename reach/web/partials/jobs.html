@@ -1,0 +1,137 @@
+<div class="jobs-header card" style="margin-bottom:14px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <div>
+      <h2 style="margin:0;font-size:16px;">Jobs &amp; Discovery</h2>
+      <span style="font-size:12px;color:var(--text-dim);">Unified pipeline list &bull; Filter by source, route, stage, experience, or location</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="btnJobsOpenAddJd" type="button">+ Add JD</button>
+      <button class="btn btn-primary" id="btnJobsRefresh" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <!-- Unified Crawl Launcher -->
+  <form id="jobsCrawlForm" class="crawl-bar">
+    <select id="crawlSource" title="Crawler Source">
+      <option value="linkedin_posts">LinkedIn Posts</option>
+      <option value="linkedin_jobs">LinkedIn Easy Apply</option>
+      <option value="infopark">Infopark Kochi</option>
+      <option value="indeed">Indeed (Experimental)</option>
+    </select>
+    <input type="text" id="crawlQuery" placeholder="Search query (e.g. Full Stack Developer)" value="Full Stack Developer" />
+    <input type="text" id="crawlLocation" placeholder="Location (e.g. India, Kochi)" value="India" style="max-width:160px;" />
+    <select id="crawlTimeFilter" title="Time Window">
+      <option value="24h">Last 24h</option>
+      <option value="7d">Last 7 days</option>
+      <option value="30d">Last 30 days</option>
+    </select>
+    <input type="number" id="crawlCycles" placeholder="Cycles" min="1" max="30" style="width:82px;" title="Scroll cycles" />
+    <input type="number" id="crawlMaxJobs" placeholder="Max" min="1" max="200" style="width:82px;" title="Max jobs" />
+    <button class="btn btn-primary" type="submit" id="btnLaunchCrawl">Run Crawl</button>
+  </form>
+</div>
+
+<!-- Filters Toolbar -->
+<div class="toolbar">
+  <select id="jobsFilterStage" title="Stage">
+    <option value="new" selected>Stage: New</option>
+    <option value="drafted">Stage: Drafted</option>
+    <option value="needs_answers">Stage: Needs Answers</option>
+    <option value="active">All Active</option>
+    <option value="sent">Stage: Sent</option>
+    <option value="applied">Stage: Applied</option>
+    <option value="external">Stage: External</option>
+    <option value="dismissed">Stage: Dismissed</option>
+    <option value="all">All Stages</option>
+  </select>
+  <select id="jobsFilterSource" title="Source">
+    <option value="all">All Sources</option>
+    <option value="linkedin_posts">LinkedIn Posts</option>
+    <option value="linkedin_jobs">LinkedIn Jobs</option>
+    <option value="indeed">Indeed</option>
+    <option value="infopark">Infopark</option>
+    <option value="manual">Manual</option>
+    <option value="direct">Direct</option>
+  </select>
+  <select id="jobsFilterRoute" title="Route">
+    <option value="all">All Routes</option>
+    <option value="email">Route: Email</option>
+    <option value="easy_apply">Route: Easy Apply</option>
+    <option value="indeed_apply">Route: Indeed Apply</option>
+    <option value="portal">Route: Portal</option>
+  </select>
+  <select id="jobsFilterExp" title="Experience">
+    <option value="">Any Exp</option>
+    <option value="0-1">0–1 yrs</option>
+    <option value="0-3">0–3 yrs</option>
+    <option value="2-5">2–5 yrs</option>
+  </select>
+  <select id="jobsFilterLocation" title="Location"><option value="all">All Locations</option></select>
+  <select id="jobsFilterReason" title="Reason"><option value="all">All Reasons</option></select>
+  <input type="text" id="jobsSearchInput" placeholder="Search company, role, JD, email..." style="flex:1;min-width:190px;" />
+  <button class="btn" id="btnJobsReset" type="button">Reset</button>
+</div>
+
+<!-- Batch Selection Bar -->
+<div class="toolbar" id="jobsBatchBar" style="display:none;">
+  <span id="jobsSelCount" class="badge badge-new">0 selected</span>
+  <button class="btn btn-sm btn-primary" id="btnJobsBatchGen" type="button">Generate Drafts</button>
+  <button class="btn btn-sm btn-emerald" id="btnJobsBatchToOutreach" type="button">Move to Outreach</button>
+  <button class="btn btn-sm btn-rose" id="btnJobsBatchSpam" type="button">Mark Spam</button>
+  <button class="btn btn-sm btn-rose" id="btnJobsBatchDismiss" type="button">Dismiss...</button>
+</div>
+
+<!-- Split Table + Detail Drawer -->
+<div class="jobs-split">
+  <div>
+    <div class="table-wrap">
+      <table class="reach-table">
+        <thead>
+          <tr>
+            <th style="width:34px;"><input type="checkbox" id="jobsSelectAll" /></th>
+            <th>Role &amp; Company</th>
+            <th>Source / Route</th>
+            <th>Stage</th>
+            <th>Exp &amp; Location</th>
+            <th>Contact</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTableBody"></tbody>
+      </table>
+    </div>
+    <div class="toolbar" style="justify-content:space-between;margin-top:10px;">
+      <span id="jobsPageInfo" style="font-size:12px;color:var(--text-dim);"></span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="btnJobsPrev" type="button">Prev</button>
+        <button class="btn btn-sm" id="btnJobsNext" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="card jobs-detail" id="jobsDetailPane">
+    <div style="color:var(--text-muted);font-size:13px;">Select a job row to inspect JD details, contact emails, and quick actions.</div>
+  </aside>
+</div>
+
+<!-- Add Manual JD Modal -->
+<div class="modal-backdrop" id="modalAddJd">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <strong>Add Manual Job Description</strong>
+      <button class="btn btn-sm" onclick="Reach.closeModal('modalAddJd')">Close</button>
+    </div>
+    <form id="formAddJd" class="modal-body form-stack">
+      <label>Company / Author <input type="text" id="addJdCompany" required placeholder="e.g. Acme Systems" /></label>
+      <label>Job Title / Role <input type="text" id="addJdTitle" required placeholder="e.g. Full Stack Engineer" /></label>
+      <label>Recruiter Email (optional) <input type="email" id="addJdEmail" placeholder="hr@acme.com" /></label>
+      <label>Location <input type="text" id="addJdLocation" placeholder="Bengaluru / Remote" /></label>
+      <label>Job URL (optional) <input type="url" id="addJdUrl" placeholder="https://..." /></label>
+      <label>Job Description <textarea id="addJdText" rows="6" required placeholder="Paste full job description here..."></textarea></label>
+      <div class="modal-foot" style="padding:10px 0 0;border:0;">
+        <button class="btn" type="button" onclick="Reach.closeModal('modalAddJd')">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Job</button>
+      </div>
+    </form>
+  </div>
+</div>

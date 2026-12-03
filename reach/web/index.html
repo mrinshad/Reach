@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reach — Simplified Pipeline Workspace</title>
+  <link rel="stylesheet" href="/new-assets/core.css" />
+  <link rel="stylesheet" href="/new-assets/jobs.css" />
+  <link rel="stylesheet" href="/new-assets/outreach.css" />
+  <link rel="stylesheet" href="/new-assets/apply.css" />
+  <link rel="stylesheet" href="/new-assets/activity.css" />
+  <link rel="stylesheet" href="/new-assets/settings.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-strip">
+      <div class="brand-group">
+        <span class="brand-mark">R</span>
+        <span class="brand-title">Reach</span>
+        <span class="brand-badge">v2 Preview</span>
+      </div>
+
+      <nav class="primary-nav" aria-label="Main Navigation">
+        <button class="nav-tab active" data-tab="jobs">Jobs</button>
+        <button class="nav-tab" data-tab="outreach">Outreach</button>
+        <button class="nav-tab" data-tab="apply">Apply</button>
+        <button class="nav-tab" data-tab="activity">Activity</button>
+        <button class="nav-tab" data-tab="settings">Settings</button>
+      </nav>
+
+      <div class="strip-right">
+        <div class="kpi-strip">
+          <div class="kpi-chip" onclick="Reach.switchTab('activity')" title="Emails Sent Today">
+            <span class="kpi-val" id="kpiSentToday">0</span>
+            <span class="kpi-lbl">Sent Today</span>
+          </div>
+          <div class="kpi-chip" onclick="Reach.switchTab('outreach')" title="Drafts Ready">
+            <span class="kpi-val" id="kpiDraftsReady">0</span>
+            <span class="kpi-lbl">Drafts Ready</span>
+          </div>
+          <div class="kpi-chip" onclick="Reach.switchTab('apply')" title="Questions Needing Answers">
+            <span class="kpi-val" id="kpiNeedsAnswers">0</span>
+            <span class="kpi-lbl">Needs Answers</span>
+          </div>
+          <div class="kpi-chip" onclick="document.getElementById('taskDrawer').classList.toggle('open')" title="Queued / Active Tasks">
+            <span class="kpi-val" id="kpiTasksQueued">0</span>
+            <span class="kpi-lbl">Tasks Queued</span>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="btnHeadlessToggle" type="button" title="Toggle Headless Mode">Headless: OFF</button>
+
+        <div class="popover-wrap">
+          <button class="icon-btn" id="btnBell" type="button" title="Notifications">
+            <span class="dot ok" id="healthDot"></span>
+            <span>Alerts</span>
+            <span class="badge badge-new" id="bellBadge" style="display:none;">0</span>
+          </button>
+          <div class="popover-panel" id="bellPopover">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>Notifications</strong>
+              <span style="font-size:11px;color:var(--text-muted)">sw.js active</span>
+            </div>
+            <div id="notifList"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="tab-panel active" id="tab-jobs"><!-- @partial jobs.html --></section>
+      <section class="tab-panel" id="tab-outreach"><!-- @partial outreach.html --></section>
+      <section class="tab-panel" id="tab-apply"><!-- @partial apply.html --></section>
+      <section class="tab-panel" id="tab-activity"><!-- @partial activity.html --></section>
+      <section class="tab-panel" id="tab-settings"><!-- @partial settings.html --></section>
+    </main>
+  </div>
+
+  <!-- Bottom Task Drawer -->
+  <aside class="task-drawer" id="taskDrawer">
+    <div class="task-drawer-header" id="drawerHeader">
+      <strong style="font-size:13px;">Task Queue</strong>
+      <span id="drawerSummary" style="font-size:12px;color:var(--text-dim);">Queue idle</span>
+    </div>
+    <div class="task-drawer-body">
+      <div class="toolbar" id="drawerControls" style="margin-bottom:8px;"></div>
+      <div id="drawerQueueList" style="margin-bottom:8px;"></div>
+      <pre class="terminal-log" id="drawerLogs">Waiting for task output...</pre>
+    </div>
+  </aside>
+
+  <!-- Shared Crash Recovery Dialog -->
+  <div class="modal-backdrop" id="modalRecovery">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <strong>Interrupted Tasks Found</strong>
+        <button class="btn btn-sm" onclick="Reach.closeModal('modalRecovery')">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;color:var(--text-dim);">Previous tasks in the `tasks` queue were interrupted before finishing. Resume them or discard?</p>
+        <div id="recoveryList"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-rose" onclick="Reach.discardRecovery()">Discard</button>
+        <button class="btn btn-primary" onclick="Reach.resumeRecovery()">Yes, Continue Tasks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Dual-Option Dismissal Dialog -->
+  <div class="modal-backdrop" id="modalDismiss">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <strong>Dismiss Job(s)</strong>
+        <button class="btn btn-sm" onclick="Reach.closeModal('modalDismiss')">Close</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div id="dismissCountText" style="font-weight:600;"></div>
+        <label>
+          Optional Reason
+          <input type="text" id="dismissReasonInput" placeholder="e.g. Location mismatch, non-relevant stack..." />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="Reach.submitDismiss(false)">Dismiss Only</button>
+        <button class="btn btn-rose" onclick="Reach.submitDismiss(true)">Dismiss &amp; Add to Dismissed Roles</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="snackbar" id="snackbar"></div>
+
+  <script defer src="/new-assets/core.js"></script>
+  <script defer src="/new-assets/jobs.js"></script>
+  <script defer src="/new-assets/outreach.js"></script>
+  <script defer src="/new-assets/apply.js"></script>
+  <script defer src="/new-assets/activity.js"></script>
+  <script defer src="/new-assets/settings.js"></script>
+</body>
+</html>

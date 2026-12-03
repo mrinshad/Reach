@@ -1,0 +1,104 @@
+<div class="toolbar" style="justify-content:space-between;">
+  <div class="sub-tabs" id="activitySubTabs">
+    <button class="sub-tab active" data-sub="logs">Task History &amp; Logs</button>
+    <button class="sub-tab" data-sub="jobs_history">Sent, Applied &amp; Dismissed</button>
+    <button class="sub-tab" data-sub="analytics">Analytics</button>
+  </div>
+  <button class="btn btn-primary btn-sm" id="btnActivityRefresh" type="button">Refresh</button>
+</div>
+
+<!-- SUBVIEW 1: TASK HISTORY & LOGS -->
+<div class="act-subpanel active" id="sub-logs">
+  <div class="toolbar" style="justify-content:space-between;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="actLogFilters">
+      <select id="actLogStatusFilter">
+        <option value="ALL">Status: All</option>
+        <option value="completed">Completed</option>
+        <option value="error">Failed / Error</option>
+        <option value="stopped">Stopped</option>
+      </select>
+      <span id="actLogCountsSummary" style="font-size:12px;color:var(--text-dim);"></span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-amber" id="btnActRetrySelected" type="button">Retry Selected</button>
+      <button class="btn btn-sm btn-rose" id="btnActDeleteSelected" type="button">Delete Selected</button>
+      <button class="btn btn-sm btn-rose" id="btnActClearAllLogs" type="button">Clear All Logs</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="reach-table">
+      <thead>
+        <tr>
+          <th style="width:34px;"><input type="checkbox" id="actLogSelectAll" /></th>
+          <th>Task</th>
+          <th>Status</th>
+          <th>Started</th>
+          <th>Summary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="actLogsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SUBVIEW 2: JOB HISTORY (SENT / APPLIED / EXTERNAL / DISMISSED) -->
+<div class="act-subpanel" id="sub-jobs_history">
+  <div class="toolbar" style="justify-content:space-between;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="actJobStageFilter">
+        <option value="history">All Completed / Dismissed</option>
+        <option value="sent">Sent (Email)</option>
+        <option value="applied">Applied (Portal)</option>
+        <option value="external">External / Closed</option>
+        <option value="dismissed">Dismissed</option>
+      </select>
+      <input type="text" id="actJobSearch" placeholder="Search company, role, reason..." style="min-width:200px;" />
+    </div>
+    <button class="btn btn-sm btn-emerald" id="btnActRestoreSelected" type="button">Restore Selected</button>
+  </div>
+  <div class="table-wrap">
+    <table class="reach-table">
+      <thead>
+        <tr>
+          <th style="width:34px;"><input type="checkbox" id="actJobSelectAll" /></th>
+          <th>Company &amp; Role</th>
+          <th>Stage / Route</th>
+          <th>Reason / Note</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="actJobsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SUBVIEW 3: ANALYTICS -->
+<div class="act-subpanel" id="sub-analytics">
+  <div class="toolbar" style="justify-content:space-between;">
+    <h3 style="margin:0;font-size:15px;">Outreach &amp; Pipeline Analytics</h3>
+    <select id="analyticsDays">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+    </select>
+  </div>
+  <div class="analytics-kpis" id="analyticsKpiGrid"></div>
+  <div class="card" style="margin-top:14px;">
+    <h4 style="margin:0 0 12px;font-size:13px;color:var(--text-dim);">Daily Activity Breakdown</h4>
+    <div class="bar-chart" id="analyticsChart"></div>
+  </div>
+</div>
+
+<!-- Run Terminal Log Modal -->
+<div class="modal-backdrop" id="modalRunLog">
+  <div class="modal-dialog" style="max-width:720px;">
+    <div class="modal-head">
+      <strong id="modalRunLogTitle">Task Run Log</strong>
+      <button class="btn btn-sm" onclick="Reach.closeModal('modalRunLog')">Close</button>
+    </div>
+    <div class="modal-body">
+      <pre class="terminal-log" id="modalRunLogBody" style="max-height:55vh;"></pre>
+    </div>
+  </div>
+</div>
