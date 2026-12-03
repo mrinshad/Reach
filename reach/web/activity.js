@@ -25,9 +25,9 @@
         Reach.api(`/api/v2/activity/logs?${qs.toString()}`),
         Reach.api("/api/v2/activity/logs/counts"),
       ]);
-      st.logs = data.logs || data.items || [];
+      st.logs = data.runs || data.logs || data.items || [];
       const sumEl = document.getElementById("actLogCountsSummary");
-      if (sumEl) sumEl.textContent = `Total: ${counts.total ?? st.logs.length}`;
+      if (sumEl) sumEl.textContent = `Total: ${counts.all ?? counts.total ?? st.logs.length}`;
       renderLogs();
     } catch (e) { Reach.toast(e.message, "error"); }
   }
@@ -157,16 +157,16 @@
       }
 
       const chart = document.getElementById("analyticsChart");
-      const series = a.daily_series || a.daily_applied || a.daily_activity || [];
+      const series = a.timeline_applied || a.timeline_scraped || a.daily_series || a.daily_applied || a.daily_activity || [];
       if (chart) {
         if (!series.length) {
           chart.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No time-series points in selected range.</div>`;
         } else {
-          const maxVal = Math.max(1, ...series.map((d) => Number(d.sent || d.applied || d.count || d.total || 0)));
+          const maxVal = Math.max(1, ...series.map((d) => Number(d.count ?? d.sent ?? d.applied ?? d.total ?? 0)));
           chart.innerHTML = series.slice(-24).map((d) => {
-            const val = Number(d.sent || d.applied || d.count || d.total || 0);
+            const val = Number(d.count ?? d.sent ?? d.applied ?? d.total ?? 0);
             const h = Math.max(4, Math.round((val / maxVal) * 140));
-            const lbl = String(d.date || d.day || "").slice(5);
+            const lbl = d.label || String(d.date || d.day || "").slice(5);
             return `<div class="bar-col" title="${Reach.esc(d.date || lbl)}: ${val}"><span style="font-size:10px;color:var(--text-dim)">${val}</span><div class="bar-fill" style="height:${h}px"></div><span class="bar-lbl">${Reach.esc(lbl)}</span></div>`;
           }).join("");
         }

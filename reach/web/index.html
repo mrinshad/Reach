@@ -38,7 +38,7 @@
             <span class="kpi-val" id="kpiDraftsReady">0</span>
             <span class="kpi-lbl">Drafts Ready</span>
           </div>
-          <div class="kpi-chip" onclick="Reach.switchTab('apply')" title="Questions Needing Answers">
+          <div class="kpi-chip" onclick="Reach.switchTab('apply'); window.ReachApply?.switchSub('questions')" title="Questions Needing Answers">
             <span class="kpi-val" id="kpiNeedsAnswers">0</span>
             <span class="kpi-lbl">Needs Answers</span>
           </div>
@@ -102,7 +102,7 @@
       </div>
       <div class="modal-foot">
         <button class="btn btn-rose" onclick="Reach.discardRecovery()">Discard</button>
-        <button class="btn btn-primary" onclick="Reach.resumeRecovery()">Yes, Continue Tasks</button>
+        <button class="btn btn-primary" id="btnRecoveryResume" onclick="Reach.resumeRecovery()">Yes, Continue Tasks</button>
       </div>
     </div>
   </div>

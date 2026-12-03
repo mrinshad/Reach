@@ -239,7 +239,9 @@ def test_v2_activity_routes():
         assert client.post("/api/v2/activity/recovery/resume").status_code == 200
         assert client.post("/api/v2/activity/recovery/discard").status_code == 200
 
-    logs = client.get("/api/v2/activity/logs?limit=1").json().get("logs", [])
+    logs_payload = client.get("/api/v2/activity/logs?limit=1").json()
+    assert "runs" in logs_payload and "total" in logs_payload
+    logs = logs_payload["runs"]
     if logs:
         assert client.get(f"/api/v2/activity/logs/{logs[0]['id']}").status_code == 200
     assert client.get("/api/v2/activity/logs/nonexistent-id").status_code == 404

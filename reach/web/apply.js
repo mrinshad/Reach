@@ -212,6 +212,7 @@
         Reach.state.experimentalMode = expChk.checked;
         localStorage.setItem("reach_experimental", expChk.checked ? "1" : "0");
         document.getElementById("btnSubTabIndeed").style.display = expChk.checked ? "inline-flex" : "none";
+        window.ReachJobs?.syncExperimental?.();
         if (!expChk.checked && st.sub === "indeed") switchSub("easy_apply");
       });
     }

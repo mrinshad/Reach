@@ -19,13 +19,14 @@
       document.getElementById("cfgPollInterval").value = cfg.status_sync_interval ?? 3;
       document.getElementById("cfgHeadless").checked = Boolean(cfg.headless);
 
-      const cookies = health.cookies || health.sessions || {};
       const hb = document.getElementById("settingsHealthBadges");
       if (hb) {
         const items = [
-          ["Database", health.db_ok !== false],
-          ["LinkedIn", cookies.linkedin],
-          ["Indeed", cookies.indeed],
+          ["Database", health.database ? health.database.connected : health.db_ok !== false],
+          ["LinkedIn", Boolean(health.linkedin?.connected)],
+          ["Indeed", Boolean(health.indeed?.connected)],
+          ["ChatGPT", Boolean(health.chatgpt?.connected)],
+          ["Gmail", Boolean(health.gmail?.connected)],
         ];
         hb.innerHTML = items.map(([k, ok]) =>
           `<span class="badge ${ok ? "badge-sent" : "badge-dismissed"}">${Reach.esc(k)}: ${ok ? "OK" : "Check"}</span>`

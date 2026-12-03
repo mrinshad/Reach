@@ -401,7 +401,16 @@
 - Included top 4-KPI strip (`sent_today`, `drafts_ready`, `needs_answers`, `tasks_queued`), bottom task drawer (200-line log cap, pause/resume/cancel/clear `scope=active|pending`), crash recovery dialog, shared dual-dismissal modal (`Dismiss Only` vs `Dismiss & Add to Dismissed Roles`), rate-limit safeguard banner, Apply > Questions "Answer with AI" button (`feed_then_answer`), and Experimental toggle gating Indeed.
 - Verified in real Playwright Firefox (`tests/integration/test_new_ui.py`) across 1440, 1024, 768, and 390px viewports with 0 JS errors, 0 horizontal overflow, 0 failed `/api/v2` calls, and 0 legacy `/api/*` calls.
 - Check passed: `70 passed` (pytest), `python3 run.py --check` exited 0.
-- Status: READY FOR USER REVIEW AT `/new` (User Stop Point #6 before Step 6.9 `/` switch).
+- Status: Initial build complete; pre-switch inspection caught 4 UI-to-API v2 schema key mismatches (remediated in Step 6.8b below).
+
+### [2026-12-03 22:55] Step 6.8b: Stage 6 Pre-Switch Inspection Remediation
+- Aligned `reach/web/core.js` task drawer (`active_tasks[0]`, `paused_tasks[0]`) and health dot (`h.database.connected`) with `/api/v2/activity/queue` and `/api/v2/activity/health` schemas, and added single-click disable guard on `#btnRecoveryResume`.
+- Aligned `reach/web/activity.js` run logs (`data.runs`, `counts.all`) and analytics bar chart (`a.timeline_applied`, `d.count`, `d.label`) with `/api/v2/activity/logs*` and `/api/v2/activity/analytics` schemas.
+- Aligned `reach/web/settings.js` health badges with `health.{database,linkedin,indeed,chatgpt,gmail}.connected`.
+- Gated `#crawlSource option[value='indeed']` behind `Reach.state.experimentalMode` (synced via `ReachJobs.syncExperimental()` when `#chkExperimentalApply` toggles), and wired `#kpiNeedsAnswers` chip directly to Apply › Questions.
+- Tightened `tests/integration/test_api_v2_contracts.py` (`runs`/`total` check) and `tests/integration/test_new_ui.py` (DOM verification for run logs, analytics bars, DB health badge, experimental `indeed` option gating, and `active_tasks` drawer controls).
+- Check passed: `70 passed` (pytest), `python3 run.py --check` exited 0.
+- Status: RE-CHECKING VIA FRESH STAGE 6 INSPECTOR BEFORE USER REVIEW AT `/new`.
 
 
 

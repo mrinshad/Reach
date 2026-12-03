@@ -124,7 +124,8 @@ window.Reach = (() => {
     try {
       const [h, cfg] = await Promise.all([api("/api/v2/activity/health"), api("/api/v2/settings")]);
       const dot = document.getElementById("healthDot");
-      if (dot) dot.className = h.db_ok === false ? "dot err" : "dot ok";
+      const dbDown = h.database ? !h.database.connected : (h.db_ok === false);
+      if (dot) dot.className = dbDown ? "dot err" : "dot ok";
       state.headless = Boolean(cfg.headless);
       updateHeadlessBtn();
       const sec = Number(cfg.status_sync_interval || 3);
@@ -159,9 +160,9 @@ window.Reach = (() => {
   async function refreshQueueDrawer() {
     try {
       const q = await api("/api/v2/activity/queue");
-      const active = q.active_task || null;
+      const active = (q.active_tasks && q.active_tasks[0]) || q.active_task || null;
       const queued = q.queue || [];
-      const paused = q.paused_task || null;
+      const paused = (q.paused_tasks && q.paused_tasks[0]) || q.paused_task || null;
 
       const summary = document.getElementById("drawerSummary");
       if (summary) {
@@ -240,13 +241,20 @@ window.Reach = (() => {
   }
 
   async function resumeRecovery() {
+    const btn = document.getElementById("btnRecoveryResume");
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
     try {
       const res = await api("/api/v2/activity/recovery/resume", { method: "POST" });
       document.getElementById("modalRecovery").classList.remove("open");
       toast(`Resumed ${res.resumed_count || 0} recovered task(s)`, "success");
       refreshQueueDrawer();
       document.getElementById("taskDrawer").classList.add("open");
-    } catch (e) { toast(e.message, "error"); }
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   async function discardRecovery() {

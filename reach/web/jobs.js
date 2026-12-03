@@ -289,9 +289,30 @@
       Reach.openDismissModal([...st.selected], () => { st.selected.clear(); fetchJobs(); });
     });
 
-    Reach.registerTab("jobs", () => { loadDropdowns(); fetchJobs(); });
+    function syncExperimental() {
+      const sel = document.getElementById("crawlSource");
+      const opt = sel?.querySelector("option[value='indeed']");
+      const enabled = Boolean(Reach.state.experimentalMode);
+      if (opt) {
+        opt.hidden = !enabled;
+        opt.disabled = !enabled;
+      }
+      if (!enabled && sel && sel.value === "indeed") sel.value = "linkedin_posts";
+    }
+
+    syncExperimental();
+    Reach.registerTab("jobs", () => { syncExperimental(); loadDropdowns(); fetchJobs(); });
   }
 
   document.addEventListener("DOMContentLoaded", wire);
-  window.ReachJobs = { reload: fetchJobs, generateOne, applyOne, markSpam };
+  window.ReachJobs = { reload: fetchJobs, generateOne, applyOne, markSpam, syncExperimental: () => {
+    const sel = document.getElementById("crawlSource");
+    const opt = sel?.querySelector("option[value='indeed']");
+    const enabled = Boolean(Reach.state.experimentalMode);
+    if (opt) {
+      opt.hidden = !enabled;
+      opt.disabled = !enabled;
+    }
+    if (!enabled && sel && sel.value === "indeed") sel.value = "linkedin_posts";
+  } };
 })();

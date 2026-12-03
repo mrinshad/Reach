@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Rebuild — Stage 6: Simplified UI Preview (`/new`)
 - **6.1–6.8 Unified 5-Tab Frontend (`reach/web/`)**: Built modular shell (`index.html`, `core.css`, `core.js`) and 5 stage tabs (`jobs`, `outreach`, `apply`, `activity`, `settings`) wired exclusively to `/api/v2/*` endpoints and mounted at `/new` alongside legacy `/`.
-  - Preserved `/sw.js` push notifications intact per user directive; added background-throttled polling, 4-KPI top strip, sequential task drawer, recovery dialog, shared dual-option dismissal modal, rate-limit banner, Apply › Questions "Answer with AI" (`feed_then_answer`), and Experimental Indeed switch.
-  - Verified responsive rendering across `1440px`, `1024px`, `768px`, and `390px` viewports in headless Firefox with zero JS errors or horizontal overflow (`70 passed`).
+  - Preserved `/sw.js` push notifications intact per user directive; added background-throttled polling, 4-KPI top strip, sequential task drawer (`active_tasks`/`paused_tasks` bound), recovery dialog double-click guard, shared dual-option dismissal modal, rate-limit banner, Apply › Questions "Answer with AI" (`feed_then_answer`), and Experimental toggle gating both the Indeed sub-tab and `#crawlSource` option.
+  - Verified live data binding (`runs`, `timeline_applied`, service health badges) and responsive rendering across `1440px`, `1024px`, `768px`, and `390px` viewports in headless Firefox with zero JS errors or horizontal overflow (`70 passed`).
 
 ### Rebuild — Stage 5: Roof and Doors Complete
 - **5.1 Route Map**: Mapped all 78 baseline routes (`86` HTTP entries) into 5 `/api/v2` routers (`jobs`, `outreach`, `apply`, `activity`, `settings`) in `docs/redesign/route_map.md`.

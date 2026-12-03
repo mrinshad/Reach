@@ -85,18 +85,53 @@ def test_new_ui_all_tabs_and_responsive_viewports(live_server_url):
             page.goto(f"{live_server_url}/new", wait_until="networkidle")
             page.wait_for_selector("#jobsTableBody tr")
 
-            # Walk all 5 tabs cleanly at 1440px
+            # Walk all 5 tabs cleanly at 1440px and assert real data binds to DOM
             for tab in ["jobs", "outreach", "apply", "activity", "settings"]:
                 page.click(f".nav-tab[data-tab='{tab}']")
                 page.wait_for_timeout(350)
                 assert page.locator(f"#tab-{tab}.active").count() == 1
 
-            # Verify Apply > Questions UI has "Answer with AI" button & Experimental Indeed toggle
+            # Activity: Run Logs table & Analytics chart must render real data (not empty fallback)
+            page.click(".nav-tab[data-tab='activity']")
+            page.wait_for_selector("#actLogsBody tr")
+            assert "No run logs found" not in page.locator("#actLogsBody").inner_text()
+            page.click("#activitySubTabs .sub-tab[data-sub='analytics']")
+            page.wait_for_selector("#analyticsChart .bar-col")
+            assert page.locator("#analyticsChart .bar-col").count() >= 1
+
+            # Settings: Health badges must show Database: OK + real service badges
+            page.click(".nav-tab[data-tab='settings']")
+            page.wait_for_selector("#settingsHealthBadges .badge")
+            assert "Database: OK" in page.locator("#settingsHealthBadges").inner_text()
+
+            # Verify Apply > Questions UI has "Answer with AI" button & Experimental Indeed gating
+            assert page.locator("#crawlSource option[value='indeed']").is_disabled()
             page.click(".nav-tab[data-tab='apply']")
             page.click("#applySubTabs .sub-tab[data-sub='questions']")
             assert page.locator("#btnQbAnswerAi").is_visible()
             page.click("#chkExperimentalApply")
             assert page.locator("#btnSubTabIndeed").is_visible()
+            page.click(".nav-tab[data-tab='jobs']")
+            assert not page.locator("#crawlSource option[value='indeed']").is_disabled()
+            # Reset experimental toggle back off so default state stays clean
+            page.click(".nav-tab[data-tab='apply']")
+            page.click("#chkExperimentalApply")
+
+            # Verify Task Drawer renders Pause & Cancel when active_tasks array is populated
+            def _mock_active_queue(route):
+                route.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    body='{"status":"running","active_tasks":[{"id":"t-1","name":"Mock Crawl"}],"paused_tasks":[],"queue":[],"logs":["line 1"]}',
+                )
+
+            page.route("**/api/v2/activity/queue", _mock_active_queue)
+            page.evaluate("document.getElementById('taskDrawer').classList.add('open'); Reach.refreshQueueDrawer();")
+            page.wait_for_selector("#drawerControls button")
+            drawer_text = page.locator("#drawerControls").inner_text()
+            assert "Pause" in drawer_text and "Cancel" in drawer_text
+            page.unroute("**/api/v2/activity/queue")
+            page.evaluate("document.getElementById('taskDrawer').classList.remove('open');")
 
             # Check every tab across all 4 responsive widths
             for width, height in [(1440, 900), (1024, 768), (768, 1024), (390, 844)]:
