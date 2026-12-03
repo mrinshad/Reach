@@ -23,21 +23,13 @@ from playwright.sync_api import Page, sync_playwright
 from reach.core.browser import launch_browser_context
 from reach.core.config import is_headless, load_config
 from reach.core.text import canonicalize_url, extract_emails, extract_phone_numbers
-from reach.screening import check_title_previously_dismissed, extract_experience, get_dismissed_role_titles
+from reach.screening.dismissed import check_title_previously_dismissed, get_dismissed_role_titles
+from reach.screening.experience import extract_experience
 from src.db.posts import upsert_post
 from src.db.settings import get_setting
 
 INDEED_BASE_URL = "https://www.indeed.com"
 INDEED_IN_BASE_URL = "https://in.indeed.com"
-
-PUBLIC_EMAIL_DOMAINS = {
-    "gmail.com", "googlemail.com", "hotmail.com", "outlook.com",
-    "yahoo.com", "yahoo.co.in", "yahoo.co.uk", "yahoo.com.br",
-    "live.com", "msn.com", "icloud.com", "me.com", "mac.com",
-    "proton.me", "protonmail.com", "aol.com", "zoho.com",
-    "mail.com", "yandex.com", "gmx.com", "rediffmail.com",
-    "indeed.com", "github.com",
-}
 
 
 def build_indeed_search_url(

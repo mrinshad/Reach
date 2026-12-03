@@ -25,7 +25,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.db.connection import get_connection
-from reach.outreach import is_valid_email_draft
+from reach.outreach.writer import is_valid_email_draft
 from reach.outreach.limits import MAX_DAILY_SEND_LIMIT, get_emails_sent_today
 
 API_BASE = "http://localhost:8000/api"

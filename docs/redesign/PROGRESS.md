@@ -336,6 +336,14 @@
 - Check passed: Every file in `reach/` is under 800 lines, all `src/services/` modules are pure import shims, all 52 tests pass, `python3 run.py --check` passes.
 - Status: PASSED.
 
+### [2026-12-03 19:13] Step 4.8: Inspection 4 Remediation (Shared Widget Calls & Direct Imports)
+- Refactored `reach/apply/screening_modal.py` and `reach/apply/indeed_apply.py` to actively use all `reach.apply.form_filler` widget helpers (`fill_text_field`, `fill_numeric_field`, `select_dropdown`, `select_radio`, `check_checkbox_group`, `check_checkbox`).
+- Removed unused duplicate `PUBLIC_EMAIL_DOMAINS` constant from `reach/sources/indeed.py` (canonical copy stays in `reach/screening/spam.py`).
+- Removed all stage `__init__.py` re-exports (`reach/{screening,sources,outreach,apply,track}/__init__.py`) and updated remaining callers to direct submodule imports (`REDESIGN_PLAN.md` Rule 1), enforced via `test_stage_init_no_reexports` in `tests/unit/test_architecture_imports.py`.
+- Added DOM widget test `test_form_filler_widget_helpers` in `tests/unit/test_apply.py`.
+- Check passed: All 54 pytest tests pass and `python3 run.py --check` passes.
+- Status: PASSED (pending Inspector 4 re-check).
+
 
 
 

@@ -25,7 +25,8 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from reach.core.db import get_connection, set_stage
 from reach.core.text import canonicalize_url, extract_emails, extract_phone_numbers
-from reach.screening import check_title_previously_dismissed, extract_experience, get_dismissed_role_titles
+from reach.screening.dismissed import check_title_previously_dismissed, get_dismissed_role_titles
+from reach.screening.experience import extract_experience
 from src.db import get_existing_post_identifiers, init_db, upsert_post
 
 INFOPARK_JOBS_URL = "https://infopark.in/companies-job"

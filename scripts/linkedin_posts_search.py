@@ -11,7 +11,7 @@ WORKSPACE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if WORKSPACE_ROOT not in sys.path:
     sys.path.insert(0, WORKSPACE_ROOT)
 
-from reach.screening import is_job_seeker_post
+from reach.screening.job_seeker import is_job_seeker_post
 from reach.sources.linkedin_posts import (
     LINKEDIN_BASE,
     build_posts_search_url,

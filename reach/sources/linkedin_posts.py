@@ -22,14 +22,10 @@ from playwright.sync_api import sync_playwright
 from reach.core.browser import extract_post_url_from_card, launch_browser_context
 from reach.core.config import is_headless
 from reach.core.text import canonicalize_url, extract_emails, extract_phone_numbers
-from reach.screening import (
-    JOB_SEEKER_PATTERNS,
-    check_comment_bait,
-    check_title_previously_dismissed,
-    extract_experience,
-    get_dismissed_role_titles,
-    is_job_seeker_post,
-)
+from reach.screening.dismissed import check_title_previously_dismissed, get_dismissed_role_titles
+from reach.screening.experience import extract_experience
+from reach.screening.job_seeker import JOB_SEEKER_PATTERNS, is_job_seeker_post
+from reach.screening.spam import check_comment_bait
 from src.db import get_existing_post_identifiers, get_setting, init_db, upsert_post
 
 LINKEDIN_BASE = "https://www.linkedin.com"

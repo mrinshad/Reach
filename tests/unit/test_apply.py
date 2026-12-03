@@ -9,8 +9,14 @@ from unittest.mock import MagicMock, patch
 from playwright.sync_api import sync_playwright
 
 from reach.apply.form_filler import (
+    check_checkbox,
+    check_checkbox_group,
+    fill_numeric_field,
+    fill_text_field,
     resolve_field_value,
     safe_click_button,
+    select_dropdown,
+    select_radio,
     is_submission_confirmed,
 )
 from reach.apply.rate_limit import (
@@ -64,6 +70,53 @@ def test_form_filler_resolve_field_value():
     # URL
     assert resolve_field_value("LinkedIn profile URL", "https://linkedin.com/in/rinshad") == "https://linkedin.com/in/rinshad"
     assert resolve_field_value("GitHub URL", "", is_dummy_mode=True) == "https://github.com/mrinshad"
+
+
+def test_form_filler_widget_helpers(browser_page):
+    """Exercise shared DOM widget helpers (text, numeric, select, radio, checkbox)."""
+    html = """
+    <form>
+      <input id="txt" type="text" />
+      <input id="num" type="number" />
+      <select id="sel">
+        <option value="">Select</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+      <fieldset id="rad">
+        <legend>Work authorized?</legend>
+        <input type="radio" id="r1" name="auth" value="Yes" /><label for="r1">Yes</label>
+        <input type="radio" id="r2" name="auth" value="No" /><label for="r2">No</label>
+      </fieldset>
+      <fieldset id="cbg">
+        <legend>Languages</legend>
+        <input type="checkbox" id="c1" value="Python" /><label for="c1">Python</label>
+        <input type="checkbox" id="c2" value="Go" /><label for="c2">Go</label>
+      </fieldset>
+      <input type="checkbox" id="tos" />
+    </form>
+    """
+    browser_page.set_content(html)
+
+    assert fill_text_field(browser_page.locator("#txt"), "Kochi", delay_ms=0) is True
+    assert browser_page.locator("#txt").input_value() == "Kochi"
+
+    assert fill_numeric_field(browser_page.locator("#num"), "45 years", max_val=10) is True
+    assert browser_page.locator("#num").input_value() == "10"
+
+    assert select_dropdown(browser_page.locator("#sel"), "Yes", ["Yes", "No"], prompt="Auth?") == "Yes"
+    assert browser_page.locator("#sel").input_value() == "yes"
+
+    assert select_radio(browser_page.locator("#rad"), "Yes", ["Yes", "No"], prompt="Work authorized?") == "Yes"
+    assert browser_page.locator("#r1").is_checked() is True
+
+    checked = check_checkbox_group(browser_page.locator("#cbg"), "Python", ["Python", "Go"], prompt="Languages")
+    assert checked == ["Python"]
+    assert browser_page.locator("#c1").is_checked() is True
+    assert browser_page.locator("#c2").is_checked() is False
+
+    assert check_checkbox(browser_page.locator("#tos"), check=True) is True
+    assert browser_page.locator("#tos").is_checked() is True
 
 
 def test_rate_limit_status_and_detection(browser_page):

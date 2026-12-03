@@ -81,12 +81,12 @@ def test_golden_standalone_logic(fixture_data):
 
 def test_reach_screening_parity_on_golden_posts(fixture_data):
     """Verify that reach.screening directly imported matches golden outputs."""
-    from reach.screening import (
-        extract_experience as reach_extract_exp,
-        is_job_seeker_post as reach_is_job_seeker,
+    from reach.screening.dismissed import (
         is_protected_tech_role as reach_is_protected,
         is_circumstantial_reason as reach_is_circumstantial,
     )
+    from reach.screening.experience import extract_experience as reach_extract_exp
+    from reach.screening.job_seeker import is_job_seeker_post as reach_is_job_seeker
     posts, golden = fixture_data
     golden_map = {g["id"]: g for g in golden["posts"]}
 

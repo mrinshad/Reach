@@ -12,20 +12,25 @@ from typing import Any, Dict, List, Optional, Tuple
 from playwright.sync_api import sync_playwright, Page
 
 from reach.apply.form_filler import (
+    check_checkbox,
+    check_checkbox_group,
+    fill_numeric_field,
+    fill_text_field,
     is_submission_confirmed,
     resolve_field_value,
+    select_dropdown,
+    select_radio,
     upload_resume,
 )
 from reach.apply.question_bank import (
     lookup_answer_for_question,
-    match_option_to_answer,
     upsert_screening_question,
 )
 from reach.core.browser import launch_browser_context
 from reach.core.config import is_headless, load_config
 from reach.core.text import extract_emails
 from reach.outreach.questions import ask_chatgpt_for_reason_for_applying
-from reach.screening import extract_experience
+from reach.screening.experience import extract_experience
 from reach.sources.indeed import (
     handle_cloudflare_or_captcha_pause,
     scrape_indeed_jobs,
@@ -214,7 +219,7 @@ def _handle_indeed_review_step(
                 if cb_lbl and cb_lbl.count() > 0:
                     cb_lbl.click(force=True)
                 else:
-                    cb.click(force=True)
+                    check_checkbox(cb)
                 logger("  ✓ Checked required confirmation checkbox on review page")
     except Exception:
         pass
@@ -321,12 +326,12 @@ def _process_indeed_questions(
                 )
                 inp = field.locator("textarea, input[type='text']").first
                 if inp.count() > 0:
-                    inp.fill(gen_reason)
+                    fill_text_field(inp, gen_reason, delay_ms=0)
                 continue
 
             ans, _ = lookup_answer_for_question(prompt)
 
-            # 1. Radios
+            # 1. Radios via shared form_filler
             radios = field.locator("input[type='radio']").all()
             if radios:
                 extracted_options = []
@@ -336,45 +341,20 @@ def _process_indeed_questions(
                     r_text = (r_lbl.inner_text() if r_lbl and r_lbl.count() > 0 else r.get_attribute("value") or "").strip()
                     if r_text and r_text not in extracted_options:
                         extracted_options.append(r_text)
-                matched = False
-                if ans:
-                    matched_opt_text = match_option_to_answer(ans, extracted_options, prompt)
-                    for r in radios:
-                        r_id = r.get_attribute("id") or ""
-                        r_lbl = field.locator(f"label[for='{r_id}']").first if r_id else None
-                        r_text = (r_lbl.inner_text() if r_lbl and r_lbl.count() > 0 else r.get_attribute("value") or "").strip()
-                        if (
-                            (matched_opt_text and r_text.lower() == matched_opt_text.lower())
-                            or ans.lower() == r_text.lower()
-                            or (ans.lower() in ("yes", "y", "true") and "yes" in r_text.lower())
-                            or (ans.lower() in ("no", "n", "false") and "no" in r_text.lower())
-                            or (ans.lower() in r_text.lower() and len(ans) > 3)
-                            or (r_text.lower() in ans.lower() and len(r_text) > 3)
-                        ):
-                            (r_lbl if r_lbl and r_lbl.count() > 0 else r).click(force=True)
-                            matched = True
-                            break
+                matched = bool(ans and select_radio(field, ans, extracted_options=extracted_options, prompt=prompt))
                 if not matched:
                     upsert_screening_question(prompt, sample_job=job_title, options=extracted_options)
                     unanswered_questions.append(prompt)
                 continue
 
-            # 2. Native <select>
+            # 2. Native <select> via shared form_filler
             sel = field.locator("select").first
             if sel.count() > 0:
                 extracted_options = [
                     opt.inner_text().strip() for opt in sel.locator("option").all()
                     if opt.inner_text().strip() and opt.inner_text().strip().lower() not in ("select an option", "select", "choose", "-- select --", "")
                 ]
-                matched = False
-                if ans:
-                    matched_opt_text = match_option_to_answer(ans, extracted_options, prompt)
-                    for opt in sel.locator("option").all():
-                        otxt = opt.inner_text().strip()
-                        if (matched_opt_text and otxt.lower() == matched_opt_text.lower()) or ans.lower() == otxt.lower() or ans.lower() in otxt.lower() or otxt.lower() in ans.lower():
-                            sel.select_option(value=opt.get_attribute("value"))
-                            matched = True
-                            break
+                matched = bool(ans and select_dropdown(sel, ans, extracted_options=extracted_options, prompt=prompt))
                 if not matched:
                     upsert_screening_question(prompt, sample_job=job_title, options=extracted_options)
                     unanswered_questions.append(prompt)
@@ -414,7 +394,7 @@ def _process_indeed_questions(
                 except Exception as err_sel:
                     logger(f"  Notice processing custom dropdown: {err_sel}")
 
-            # 4. Checkbox group
+            # 4. Checkbox group via shared form_filler
             checkboxes = field.locator("input[type='checkbox']").all()
             if len(checkboxes) > 1:
                 extracted_options = []
@@ -425,12 +405,7 @@ def _process_indeed_questions(
                     if cb_text and cb_text not in extracted_options:
                         extracted_options.append(cb_text)
                 if ans:
-                    for cb in checkboxes:
-                        cb_id = cb.get_attribute("id") or ""
-                        cb_lbl = field.locator(f"label[for='{cb_id}']").first if cb_id else None
-                        cb_text = (cb_lbl.inner_text() if cb_lbl and cb_lbl.count() > 0 else cb.get_attribute("value") or "").strip().lower()
-                        if ans.lower() in cb_text or cb_text in ans.lower():
-                            (cb_lbl if cb_lbl and cb_lbl.count() > 0 else cb).click(force=True)
+                    check_checkbox_group(field, ans, extracted_options, prompt=prompt)
                 else:
                     upsert_screening_question(prompt, sample_job=job_title, options=extracted_options)
                     unanswered_questions.append(prompt)
@@ -440,10 +415,16 @@ def _process_indeed_questions(
             inp = field.locator("input[type='text'], input[type='number'], textarea").first
             if inp.count() > 0 and not inp.input_value().strip():
                 if ans:
-                    clean_ans = resolve_field_value(
-                        prompt, ans, itype=inp.get_attribute("type") or "text", maxlength=inp.get_attribute("maxlength")
-                    )
-                    inp.fill(clean_ans)
+                    itype = inp.get_attribute("type") or "text"
+                    maxlength = inp.get_attribute("maxlength")
+                    clean_ans = resolve_field_value(prompt, ans, itype=itype, maxlength=maxlength)
+                    if itype.lower() == "number" and clean_ans.isdigit():
+                        fill_numeric_field(
+                            inp, clean_ans,
+                            max_len=int(maxlength) if maxlength and maxlength.isdigit() else None,
+                        )
+                    else:
+                        fill_text_field(inp, clean_ans, delay_ms=0)
                     logger(f"  ✓ Input answered from Question Bank for '{prompt[:40]}...': {clean_ans}")
                 else:
                     upsert_screening_question(prompt, sample_job=job_title)
@@ -540,7 +521,7 @@ def execute_indeed_apply(
 
         tos_cb = target_page.locator("input[type='checkbox'][name*='term'], input[type='checkbox'][id*='term'], input[type='checkbox'][aria-label*='term']").first
         if tos_cb.count() > 0 and not tos_cb.is_checked():
-            tos_cb.check(force=True)
+            check_checkbox(tos_cb)
             target_page.wait_for_timeout(1000)
 
         acc_btn = target_page.locator("button:has-text('Accept Terms'), button:has-text('Accept'), button:has-text('I agree'), button:has-text('Agree and continue')").first
@@ -568,7 +549,7 @@ def execute_indeed_apply(
                 gen_reason = ask_chatgpt_for_reason_for_applying(
                     target_page.context, jd_text=jd_text or post_data.get("full_text") or "", logger=logger
                 )
-                reason_box.fill(gen_reason)
+                fill_text_field(reason_box, gen_reason, delay_ms=0)
             if cont_anyway_btn.count() > 0 and cont_anyway_btn.is_visible():
                 cont_anyway_btn.click(force=True)
                 target_page.wait_for_timeout(3500)
@@ -602,7 +583,7 @@ def execute_indeed_apply(
             try:
                 phone_inp = target_page.locator("input[type='tel'], input#input-phoneNumber, input[name*='phone']").first
                 if phone_inp.count() > 0 and not phone_inp.input_value().strip():
-                    phone_inp.fill("9895612423")
+                    fill_numeric_field(phone_inp, "9895612423", max_len=10)
             except Exception:
                 pass
 

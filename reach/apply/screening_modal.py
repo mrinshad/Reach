@@ -8,11 +8,17 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 from playwright.sync_api import Page
 
-from reach.apply.form_filler import resolve_field_value
+from reach.apply.form_filler import (
+    check_checkbox_group,
+    fill_numeric_field,
+    fill_text_field,
+    resolve_field_value,
+    select_dropdown,
+    select_radio,
+)
 from reach.apply.question_bank import (
     lookup_answer_for_question,
     upsert_screening_question,
-    match_option_to_answer,
 )
 from reach.outreach.questions import ask_chatgpt_for_question_answer
 
@@ -459,44 +465,19 @@ def handle_screening_form_step(
                 clicked = False
                 if ans:
                     if is_checkbox_group:
-                        for part in [p.strip() for p in re.split(r'[,;|\n]', ans) if p.strip()]:
-                            matched_text = match_option_to_answer(part, extracted_options, prompt)
-                            if matched_text:
-                                for item in options_data:
-                                    if item.get("text") == matched_text and item.get("id"):
-                                        page.evaluate("""id => {
-                                            const el = document.getElementById(id);
-                                            if (el && !el.checked) {
-                                                el.click();
-                                                el.dispatchEvent(new Event('change', { bubbles: true }));
-                                            }
-                                        }""", item["id"])
-                                        clicked = True
-                                        answered.append(f"{prompt} -> {matched_text}")
-                                        logger(f"  ✓ Checkbox selected for '{prompt[:50]}': {matched_text}")
-                    else:
-                        matched_opt_text = match_option_to_answer(ans, extracted_options, prompt)
-                        target_id = next((item.get("id") for item in options_data if matched_opt_text and item.get("text") == matched_opt_text), None)
-                        if target_id:
-                            page.evaluate("""id => {
-                                const el = document.getElementById(id);
-                                if (el) {
-                                    el.click();
-                                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                                }
-                            }""", target_id)
+                        checked = check_checkbox_group(
+                            fs, ans, extracted_options, options_data=options_data, prompt=prompt
+                        )
+                        for matched_text in checked:
                             clicked = True
-                        if not clicked:
-                            ans_low = ans.lower().strip()
-                            for opt in fs.locator("div[role='radio']:visible, label:visible, .fb-radio-label:visible, .artdeco-radio-button__label:visible").all():
-                                p_el = opt.locator("p").first
-                                opt_txt = p_el.inner_text().strip().lower() if p_el.count() > 0 else opt.inner_text().strip().lower()
-                                if opt_txt and (opt_txt == ans_low or opt_txt in ans_low or ans_low in opt_txt):
-                                    opt.click(force=True)
-                                    clicked = True
-                                    break
-                        if clicked:
-                            selected_display = matched_opt_text if matched_opt_text else ans
+                            answered.append(f"{prompt} -> {matched_text}")
+                            logger(f"  ✓ Checkbox selected for '{prompt[:50]}': {matched_text}")
+                    else:
+                        selected_display = select_radio(
+                            fs, ans, extracted_options=extracted_options, options_data=options_data, prompt=prompt
+                        )
+                        if selected_display:
+                            clicked = True
                             answered.append(f"{prompt} -> {selected_display}")
                             logger(f"  ✓ Radio selected for '{prompt[:60]}': {selected_display}")
 
@@ -561,31 +542,11 @@ def handle_screening_form_step(
                     if bad_prompt:
                         return _unreasonable_result(bad_prompt)
 
-                matched_opt_val = None
                 if ans:
-                    best_opt_text = match_option_to_answer(ans, extracted_options, prompt)
-                    if best_opt_text:
-                        for opt in sel_opts:
-                            if opt.inner_text().strip().lower() == best_opt_text.lower():
-                                matched_opt_val = opt.get_attribute("value")
-                                break
-                    if matched_opt_val is None:
-                        ans_low = ans.lower().strip()
-                        for opt in sel_opts:
-                            otxt = opt.inner_text().strip().lower()
-                            oval = (opt.get_attribute("value") or "").strip().lower()
-                            if (
-                                otxt == ans_low or oval == ans_low
-                                or (ans_low and ans_low in otxt) or (otxt and otxt in ans_low)
-                                or (ans_low.replace("+", "") and ans_low.replace("+", "") in otxt)
-                            ):
-                                matched_opt_val = opt.get_attribute("value")
-                                break
-
-                    if matched_opt_val is not None:
-                        if sel.input_value() != matched_opt_val:
-                            sel.select_option(value=matched_opt_val)
-                        selected_display = best_opt_text if best_opt_text else ans
+                    selected_display = select_dropdown(
+                        sel, ans, extracted_options=extracted_options, prompt=prompt
+                    )
+                    if selected_display:
                         answered.append(f"{prompt} -> {selected_display}")
                         logger(f"  ✓ Dropdown selected for '{prompt}': {selected_display}")
                         page.wait_for_timeout(250)
@@ -667,37 +628,28 @@ def handle_screening_form_step(
                     if bad_prompt:
                         return _unreasonable_result(bad_prompt)
 
+                max_len_int = int(maxlength) if maxlength.isdigit() else None
+                max_val_int = int(max_attr) if max_attr.isdigit() else None
+                is_numeric_input = (itype == "number" or inputmode == "numeric")
+                is_city = any(k in prompt.lower() for k in ["city", "location"])
+
                 if ans:
                     fill_val = resolve_field_value(
                         prompt, raw_answer=ans, itype=itype, inputmode=inputmode,
                         maxlength=maxlength, max_attr=max_attr, pattern=pattern, is_dummy_mode=False
                     )
                     if inp.input_value().strip() != fill_val:
-                        inp.click(force=True)
-                        inp.fill("")
-                        inp.press_sequentially(fill_val, delay=15)
-                        if any(k in prompt.lower() for k in ["city", "location"]):
-                            page.wait_for_timeout(600)
-                            auto_options = page.locator("[data-floating-ui-portal] p, [data-floating-ui-portal] li, [data-floating-ui-portal] [role='option'], .basic-typeahead__selectable-list li, .search-typeahead-v2__hit").all()
-                            if auto_options:
-                                try:
-                                    auto_options[0].click(timeout=1500)
-                                except Exception:
-                                    inp.press("ArrowDown")
-                                    inp.press("Enter")
-                            else:
-                                inp.press("ArrowDown")
-                                inp.press("Enter")
+                        if is_numeric_input and not is_city and fill_val.isdigit():
+                            fill_numeric_field(inp, fill_val, max_len=max_len_int, max_val=max_val_int)
+                        else:
+                            fill_text_field(inp, fill_val, delay_ms=15, handle_city_typeahead=is_city)
                     answered.append(f"{prompt} -> {fill_val}")
                     logger(f"  ✓ Filled input for '{prompt}': {fill_val}")
                     page.wait_for_timeout(200)
                 else:
                     curr_val = inp.input_value().strip()
-                    if curr_val and maxlength and len(curr_val) > int(maxlength):
-                        clean_val = curr_val[:int(maxlength)]
-                        inp.click(force=True)
-                        inp.fill("")
-                        inp.press_sequentially(clean_val, delay=15)
+                    if curr_val and max_len_int and len(curr_val) > max_len_int:
+                        fill_text_field(inp, curr_val[:max_len_int], delay_ms=15)
                     if not is_basic and not curr_val and prompt not in unanswered:
                         upsert_screening_question(prompt, sample_job=job_label)
                         unanswered.append(prompt)
@@ -706,9 +658,10 @@ def handle_screening_form_step(
                             prompt, raw_answer=None, itype=itype, inputmode=inputmode,
                             maxlength=maxlength, max_attr=max_attr, pattern=pattern, is_dummy_mode=True
                         )
-                        inp.click(force=True)
-                        inp.fill("")
-                        inp.press_sequentially(fill_val, delay=15)
+                        if is_numeric_input and not is_city and fill_val.isdigit():
+                            fill_numeric_field(inp, fill_val, max_len=max_len_int, max_val=max_val_int)
+                        else:
+                            fill_text_field(inp, fill_val, delay_ms=15)
                         filled_placeholders.append(prompt)
                         logger(f"  ℹ️ Filled placeholder for '{prompt}': {fill_val} to advance step")
                         page.wait_for_timeout(200)

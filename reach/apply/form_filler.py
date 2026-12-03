@@ -10,6 +10,8 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from playwright.sync_api import Page, Locator
 
+from reach.apply.question_bank import match_option_to_answer
+
 
 def resolve_field_value(
     prompt: str,
@@ -174,8 +176,13 @@ def resolve_field_value(
     return val
 
 
-def fill_text_field(input_locator, value: str, delay_ms: int = 20) -> bool:
-    """Safely populate a text/textarea field."""
+def fill_text_field(
+    input_locator,
+    value: str,
+    delay_ms: int = 15,
+    handle_city_typeahead: bool = False,
+) -> bool:
+    """Safely populate a text/textarea field, optionally completing city typeahead."""
     try:
         if input_locator.count() == 0:
             return False
@@ -187,10 +194,27 @@ def fill_text_field(input_locator, value: str, delay_ms: int = 20) -> bool:
             inp.press_sequentially(value, delay=delay_ms)
         else:
             inp.fill(value)
+
+        if handle_city_typeahead:
+            page = inp.page
+            page.wait_for_timeout(600)
+            auto_options = page.locator(
+                "[data-floating-ui-portal] p, [data-floating-ui-portal] li, "
+                "[data-floating-ui-portal] [role='option'], .basic-typeahead__selectable-list li, .search-typeahead-v2__hit"
+            ).all()
+            if auto_options:
+                try:
+                    auto_options[0].click(timeout=1500)
+                except Exception:
+                    inp.press("ArrowDown")
+                    inp.press("Enter")
+            else:
+                inp.press("ArrowDown")
+                inp.press("Enter")
         return True
     except Exception:
         try:
-            inp.fill(value)
+            input_locator.first.fill(value)
             return True
         except Exception:
             return False
@@ -203,9 +227,7 @@ def fill_numeric_field(
     max_val: Optional[int] = None,
 ) -> bool:
     """Populate a numeric field with clean sanitized digits."""
-    digits = re.sub(r"\D", "", value or "")
-    if not digits:
-        digits = "0"
+    digits = re.sub(r"\D", "", value or "") or "0"
     if max_val is not None:
         try:
             digits = str(min(int(digits), max_val))
@@ -216,60 +238,182 @@ def fill_numeric_field(
     return fill_text_field(input_locator, digits, delay_ms=10)
 
 
-def select_dropdown(select_or_container, option_text: str) -> bool:
+def select_dropdown(
+    select_locator,
+    option_text: str,
+    extracted_options: Optional[List[str]] = None,
+    prompt: str = "",
+) -> Optional[str]:
     """
-    Select an option in a native <select> element or custom ARIA listbox/dropdown.
+    Match `option_text` against `<select>` options (or ARIA dropdown) using
+    `match_option_to_answer` plus substring fallback, and select the match.
+    Returns the display text selected, or None if no match succeeded.
     """
     try:
-        if select_or_container.count() == 0:
-            return False
-        el = select_or_container.first
-        tag = el.evaluate("e => e.tagName.toLowerCase()")
+        if select_locator.count() == 0:
+            return None
+        sel = select_locator.first
+        tag = sel.evaluate("e => e.tagName.toLowerCase()")
         if tag == "select":
-            try:
-                el.select_option(label=option_text)
-                return True
-            except Exception:
-                try:
-                    el.select_option(value=option_text)
-                    return True
-                except Exception:
-                    pass
+            sel_opts = sel.locator("option").all()
+            opts_list = extracted_options if extracted_options is not None else [
+                o.inner_text().strip() for o in sel_opts
+                if o.inner_text().strip() and o.inner_text().strip().lower() not in ("select", "select an option", "please select", "choose", "-- select --")
+            ]
+            best_opt_text = match_option_to_answer(option_text, opts_list, prompt)
+            matched_opt_val = None
+            matched_display = None
 
-        # Custom dropdown: click to expand, then select option
-        el.click(force=True)
+            if best_opt_text:
+                for opt in sel_opts:
+                    if opt.inner_text().strip().lower() == best_opt_text.lower():
+                        matched_opt_val = opt.get_attribute("value")
+                        matched_display = best_opt_text
+                        break
+
+            if matched_opt_val is None:
+                ans_low = (option_text or "").lower().strip()
+                for opt in sel_opts:
+                    otxt_raw = opt.inner_text().strip()
+                    otxt = otxt_raw.lower()
+                    oval = (opt.get_attribute("value") or "").strip().lower()
+                    if (
+                        otxt == ans_low or oval == ans_low
+                        or (ans_low and ans_low in otxt) or (otxt and otxt in ans_low)
+                        or (ans_low.replace("+", "") and ans_low.replace("+", "") in otxt)
+                    ):
+                        matched_opt_val = opt.get_attribute("value")
+                        matched_display = otxt_raw or option_text
+                        break
+
+            if matched_opt_val is not None:
+                if sel.input_value() != matched_opt_val:
+                    sel.select_option(value=matched_opt_val)
+                return matched_display or option_text
+            return None
+
+        # Custom dropdown fallback
+        sel.click(force=True)
         time.sleep(0.3)
-        option_locator = el.page.locator(
+        option_locator = sel.page.locator(
             f"[role='option']:has-text('{option_text}'), li:has-text('{option_text}')"
         ).first
         if option_locator.count() > 0 and option_locator.is_visible():
             option_locator.click(force=True)
-            return True
+            return option_text
     except Exception:
         pass
-    return False
+    return None
 
 
-def select_radio(field_locator, option_text: str) -> bool:
+def select_radio(
+    field_locator,
+    option_text: str,
+    extracted_options: Optional[List[str]] = None,
+    options_data: Optional[List[Dict[str, Any]]] = None,
+    prompt: str = "",
+) -> Optional[str]:
     """
-    Find and select matching radio button or its label inside a field container.
+    Find and click the matching radio button inside a container using Question Bank
+    option matching, DOM ID click (if options_data given), or label/value fallback.
+    Returns selected display string or None.
     """
     try:
-        if field_locator.count() == 0:
-            return False
-        radio_locator = field_locator.locator(
-            f"label:has-text('{option_text}'), input[type='radio'][value*='{option_text}' i]"
-        ).first
-        if radio_locator.count() > 0:
-            radio_locator.click(force=True)
-            return True
+        if field_locator.count() == 0 or not option_text:
+            return None
+        opts_list = extracted_options or []
+        matched_opt_text = match_option_to_answer(option_text, opts_list, prompt) if opts_list else None
+        clicked = False
+
+        if matched_opt_text and options_data:
+            target_id = next((item.get("id") for item in options_data if item.get("text") == matched_opt_text), None)
+            if target_id:
+                field_locator.page.evaluate("""id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.click();
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }""", target_id)
+                clicked = True
+
+        if not clicked:
+            ans_low = option_text.lower().strip()
+            for opt in field_locator.locator(
+                "div[role='radio']:visible, label:visible, .fb-radio-label:visible, .artdeco-radio-button__label:visible"
+            ).all():
+                p_el = opt.locator("p").first
+                opt_txt = (p_el.inner_text() if p_el.count() > 0 else opt.inner_text()).strip()
+                opt_low = opt_txt.lower()
+                if opt_low and (
+                    (matched_opt_text and opt_low == matched_opt_text.lower())
+                    or opt_low == ans_low
+                    or (ans_low in ("yes", "y", "true") and "yes" in opt_low)
+                    or (ans_low in ("no", "n", "false") and "no" in opt_low)
+                    or (len(ans_low) > 2 and (opt_low in ans_low or ans_low in opt_low))
+                ):
+                    opt.click(force=True)
+                    clicked = True
+                    matched_opt_text = matched_opt_text or opt_txt
+                    break
+
+        if not clicked:
+            for r in field_locator.locator("input[type='radio']").all():
+                val = (r.get_attribute("value") or "").strip()
+                v_low = val.lower()
+                if v_low and (v_low == ans_low or (matched_opt_text and v_low == matched_opt_text.lower())):
+                    r.click(force=True)
+                    clicked = True
+                    matched_opt_text = matched_opt_text or val
+                    break
+
+        return (matched_opt_text or option_text) if clicked else None
+    except Exception:
+        return None
+
+
+def check_checkbox_group(
+    field_locator,
+    answer: str,
+    extracted_options: List[str],
+    options_data: Optional[List[Dict[str, Any]]] = None,
+    prompt: str = "",
+) -> List[str]:
+    """Select one or more matching checkboxes in a multi-checkbox group."""
+    checked_labels: List[str] = []
+    if field_locator.count() == 0 or not answer:
+        return checked_labels
+    try:
+        for part in [p.strip() for p in re.split(r'[,;|\n]', answer) if p.strip()]:
+            matched_text = match_option_to_answer(part, extracted_options, prompt)
+            if options_data and matched_text:
+                for item in options_data:
+                    if item.get("text") == matched_text and item.get("id"):
+                        field_locator.page.evaluate("""id => {
+                            const el = document.getElementById(id);
+                            if (el && !el.checked) {
+                                el.click();
+                                el.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        }""", item["id"])
+                        checked_labels.append(matched_text)
+            else:
+                target_low = (matched_text or part).lower()
+                for cb in field_locator.locator("input[type='checkbox']").all():
+                    cb_id = cb.get_attribute("id") or ""
+                    cb_lbl = field_locator.locator(f"label[for='{cb_id}']").first if cb_id else None
+                    cb_text = (cb_lbl.inner_text() if cb_lbl and cb_lbl.count() > 0 else cb.get_attribute("value") or "").strip()
+                    if cb_text and (target_low in cb_text.lower() or cb_text.lower() in target_low):
+                        if not cb.is_checked():
+                            (cb_lbl if cb_lbl and cb_lbl.count() > 0 else cb).click(force=True)
+                        checked_labels.append(cb_text)
     except Exception:
         pass
-    return False
+    return checked_labels
 
 
 def check_checkbox(checkbox_locator, check: bool = True) -> bool:
-    """Check or uncheck a checkbox."""
+    """Check or uncheck a single checkbox."""
     try:
         if checkbox_locator.count() == 0:
             return False

@@ -57,3 +57,20 @@ def test_stages_do_not_import_api_or_cli():
                     assert target not in {"api", "cli"}, (
                         f"Architecture violation in {py_file}: stage '{stage}' must not import from '{target}' ({mod})"
                     )
+
+
+def test_stage_init_no_reexports():
+    """Stage __init__.py files must not import or re-export symbols (REDESIGN_PLAN Rule 1)."""
+    for stage in STAGE_NAMES:
+        init_file = REACH_DIR / stage / "__init__.py"
+        if not init_file.exists():
+            continue
+        tree = ast.parse(init_file.read_text(encoding="utf-8"), filename=str(init_file))
+        for node in ast.walk(tree):
+            assert not isinstance(node, (ast.Import, ast.ImportFrom)), (
+                f"Architecture violation in {init_file}: __init__.py must not re-export symbols"
+            )
+            if isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name) and target.id == "__all__":
+                        pytest.fail(f"Architecture violation in {init_file}: __all__ re-export is forbidden")
