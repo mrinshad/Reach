@@ -3,7 +3,7 @@ Apply Task Runners (reach/apply/runners.py).
 Dispatches single and batch LinkedIn Easy Apply and Indeed Apply tasks within TaskQueue.
 """
 
-from typing import List
+from typing import List, Optional
 
 from reach.apply.easy_apply import (
     apply_to_batch_easy_apply_posts,
@@ -13,6 +13,7 @@ from reach.apply.indeed_apply import (
     apply_to_batch_indeed_posts,
     apply_to_single_indeed_post,
 )
+from reach.apply.question_bank import answer_pending_questions
 from reach.core.queue import new_queue as task_manager, register_runner
 from src.db import get_post_by_id
 
@@ -77,7 +78,24 @@ def run_batch_indeed_apply(post_ids: List[str], pacing: str = "safe"):
         raise
 
 
+def run_answer_pending_questions(
+    limit: Optional[int] = None,
+    delay: float = 2.0,
+    headless: Optional[bool] = None,
+    feed_then_answer: bool = False,
+):
+    """Run DB-first ChatGPT answering for PENDING screening questions."""
+    return answer_pending_questions(
+        limit=limit,
+        headless=headless,
+        delay=delay,
+        feed_then_answer=feed_then_answer,
+        task_manager=task_manager,
+    )
+
+
 register_runner("run_single_easy_apply", run_single_easy_apply)
 register_runner("run_batch_easy_apply", run_batch_easy_apply)
 register_runner("run_single_indeed_apply", run_single_indeed_apply)
 register_runner("run_batch_indeed_apply", run_batch_indeed_apply)
+register_runner("run_answer_pending_questions", run_answer_pending_questions)

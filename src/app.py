@@ -12,6 +12,11 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api import api_router
+from reach.api.activity import router as v2_activity_router
+from reach.api.apply import router as v2_apply_router
+from reach.api.jobs import router as v2_jobs_router
+from reach.api.outreach import router as v2_outreach_router
+from reach.api.settings import router as v2_settings_router
 from src.api.models import (
     MAJOR_JOB_HUBS,
     DEFAULT_OPPORTUNITY_SUBJECT,
@@ -174,8 +179,13 @@ def serve_service_worker():
     raise HTTPException(status_code=404, detail="Service worker not found")
 
 
-# Mount all API routes
+# Mount legacy and v2 API routes
 app.include_router(api_router)
+app.include_router(v2_jobs_router)
+app.include_router(v2_outreach_router)
+app.include_router(v2_apply_router)
+app.include_router(v2_activity_router)
+app.include_router(v2_settings_router)
 
 __all__ = [
     "app",

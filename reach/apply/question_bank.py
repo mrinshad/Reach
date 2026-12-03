@@ -31,7 +31,9 @@ from reach.core.browser import launch_browser_context
 from reach.core.config import get_setting, is_headless
 from reach.core.db import get_connection
 from reach.outreach.chatgpt import (
+    ASSISTANT_MSG_SELECTOR,
     PROMPT_BOX_SELECTOR,
+    SEND_BTN_SELECTOR,
     dismiss_chatgpt_overlays,
     get_chatgpt_question_url,
     navigate_to_conversation,
@@ -276,12 +278,145 @@ def fetch_pending_questions(
     return questions
 
 
+def _submit_chatgpt_prompt_and_wait(page, prompt_text: str, max_wait: int = 90) -> str:
+    """Paste a batch prompt into ChatGPT and wait for streaming completion."""
+    dismiss_chatgpt_overlays(page)
+    page.wait_for_selector(PROMPT_BOX_SELECTOR, timeout=15000)
+    prompt_box = page.locator(PROMPT_BOX_SELECTOR).first
+    existing_count = page.locator(ASSISTANT_MSG_SELECTOR).count()
+
+    try:
+        page.evaluate(
+            """({sel, text}) => {
+                const el = document.querySelector(sel);
+                if (!el) return false;
+                el.focus();
+                document.execCommand('selectAll', false, null);
+                document.execCommand('insertText', false, text);
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            }""",
+            {"sel": PROMPT_BOX_SELECTOR, "text": prompt_text.strip()},
+        )
+    except Exception:
+        prompt_box.fill(prompt_text.strip())
+
+    page.wait_for_timeout(1000)
+    sent = False
+    start_btn = time.time()
+    while time.time() - start_btn < 6:
+        btn = page.locator(SEND_BTN_SELECTOR).first
+        if btn.count() > 0 and btn.is_visible():
+            try:
+                disabled = btn.evaluate("el => el.disabled || el.getAttribute('aria-disabled') === 'true'")
+                if not disabled:
+                    btn.click(timeout=3000)
+                    sent = True
+                    break
+            except Exception:
+                pass
+        time.sleep(0.4)
+
+    if not sent:
+        prompt_box.focus()
+        page.keyboard.press("Enter")
+
+    time.sleep(3)
+    elapsed = 0
+    while elapsed < max_wait:
+        time.sleep(2)
+        elapsed += 2
+        if page.is_closed():
+            return "(Page closed)"
+        try:
+            stop_btn = page.locator("button[aria-label*='Stop' i], button[data-testid='stop-button']")
+            if stop_btn.count() > 0 and stop_btn.first.is_visible():
+                continue
+        except Exception:
+            pass
+        try:
+            new_msgs = page.locator(ASSISTANT_MSG_SELECTOR)
+            if new_msgs.count() > existing_count or new_msgs.count() > 0:
+                last_msg = new_msgs.last
+                if len(last_msg.inner_text().strip()) > 10:
+                    time.sleep(2)
+                    return last_msg.inner_text().strip()
+        except Exception:
+            pass
+    return "(Response completed or timed out)"
+
+
+def feed_approved_questions(
+    page=None,
+    batch_size: int = 50,
+    headless: Optional[bool] = None,
+    dry_run: bool = False,
+    logger=print,
+) -> Dict[str, Any]:
+    """Feed approved ANSWERED screening questions from DB to ChatGPT Custom GPT."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT question_text, answer
+                FROM screening_questions
+                WHERE status = 'ANSWERED' AND answer IS NOT NULL AND answer != ''
+                ORDER BY updated_at ASC;
+            """)
+            pairs = [(r[0], r[1]) for r in cur.fetchall()]
+
+    total_q = len(pairs)
+    if total_q == 0 or dry_run:
+        logger(f"📚 Approved Q&A pairs in DB: {total_q}" + (" [DRY RUN]" if dry_run else ""))
+        return {"success": True, "fed": 0, "total": total_q, "dry_run": dry_run}
+
+    def _run_batches(target_page):
+        total_batches = (total_q + batch_size - 1) // batch_size
+        for b_idx in range(total_batches):
+            chunk = pairs[b_idx * batch_size : (b_idx + 1) * batch_size]
+            start_num = b_idx * batch_size + 1
+            header = (
+                f"Please learn, memorize, and update your profile memory and knowledge base with these verified screening questions and answers "
+                f"(Batch {b_idx + 1} of {total_batches}: Questions {start_num} to {start_num + len(chunk) - 1}).\n"
+                f"Whenever you encounter any of these screening questions (or similar phrasing) in future job applications, always answer with the exact verified answer provided below:\n\n"
+            )
+            body = "\n\n".join(f"{i}. Q: {q}\nA: {a}" for i, (q, a) in enumerate(chunk, start=start_num))
+            _submit_chatgpt_prompt_and_wait(target_page, header + body)
+            logger(f"  ✓ Fed approved Q&A batch {b_idx + 1}/{total_batches} ({len(chunk)} pairs)")
+            if b_idx < total_batches - 1:
+                time.sleep(3)
+
+        transition_prompt = (
+            "Feeding is done now, lets start questionire again. I hope you know the 3 types of "
+            "responses you should give and you'll follow the instrcutions which i gave you before "
+            "like not to generate anything except the answer"
+        )
+        _submit_chatgpt_prompt_and_wait(target_page, transition_prompt)
+
+    if page is not None:
+        _run_batches(page)
+    else:
+        chatgpt_url = get_chatgpt_question_url()
+        hl = is_headless() if headless is None else bool(headless)
+        with sync_playwright() as playwright:
+            context = launch_browser_context(playwright, headless=hl, sync_cookies_domains=["chatgpt.com", "openai.com"])
+            own_page = context.pages[0] if context.pages else context.new_page()
+            try:
+                navigate_to_conversation(own_page, url=chatgpt_url)
+                _run_batches(own_page)
+            finally:
+                context.close()
+
+    return {"success": True, "fed": total_q, "total": total_q}
+
+
 def answer_pending_questions(
     limit: Optional[int] = None,
     headless: Optional[bool] = None,
     delay: float = 2.0,
     dry_run: bool = False,
     question_ids: Optional[List[str]] = None,
+    feed_then_answer: bool = False,
     task_manager: Optional[Any] = None,
     logger=print,
 ) -> Dict[str, Any]:
@@ -347,6 +482,10 @@ def answer_pending_questions(
             navigate_to_conversation(page, url=chatgpt_url)
             dismiss_chatgpt_overlays(page)
             page.wait_for_selector(PROMPT_BOX_SELECTOR, timeout=15000)
+
+            if feed_then_answer:
+                logger("📚 Syncing approved Q&A pairs to ChatGPT before answering pending questions...")
+                feed_approved_questions(page=page, dry_run=dry_run, logger=logger)
 
             with get_connection() as conn:
                 with conn.cursor() as cur:

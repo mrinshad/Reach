@@ -360,6 +360,14 @@
   6. Corrected exact endpoint counts in every router section header (`52` v2 method endpoints across `48` v2 paths + `/` and `/sw.js`).
 - Status: PASSED.
 
+### [2026-12-03 22:24] Step 5.2: API v2 Routers Implemented & Verified
+- Created 5 modular FastAPI routers under `reach/api/` (`jobs.py`, `outreach.py`, `apply.py`, `activity.py`, `settings.py`) with co-located Pydantic models, reading and writing `stage`/`source`/`route` only (never old `posts.status`).
+- Added `feed_approved_questions()` and `feed_then_answer` option in `reach/apply/question_bank.py` plus `run_answer_pending_questions` in `reach/apply/runners.py`.
+- Mounted all 5 routers alongside legacy routes in `src/app.py` (grouped cleanly in `/docs` under `Jobs v2`, `Outreach v2`, `Apply v2`, `Activity v2`, `Settings v2`).
+- Added full `/api/v2` contract test suite in `tests/integration/test_api_v2_contracts.py` covering all 52 method endpoints across 48 paths.
+- Check passed: `61 passed` (pytest), `python3 run.py --check` exited 0, every file in `reach/api/` is <= 591 lines.
+- Status: PASSED.
+
 
 
 
