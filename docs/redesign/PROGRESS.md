@@ -342,7 +342,13 @@
 - Removed all stage `__init__.py` re-exports (`reach/{screening,sources,outreach,apply,track}/__init__.py`) and updated remaining callers to direct submodule imports (`REDESIGN_PLAN.md` Rule 1), enforced via `test_stage_init_no_reexports` in `tests/unit/test_architecture_imports.py`.
 - Added DOM widget test `test_form_filler_widget_helpers` in `tests/unit/test_apply.py`.
 - Check passed: All 54 pytest tests pass and `python3 run.py --check` passes.
-- Status: PASSED (pending Inspector 4 re-check).
+- Status: PASSED (Inspector 4 re-check returned PASS; fixed one flagged runtime kwarg mismatch `query=` -> `keywords=` in `reach/apply/indeed_apply.py:run_indeed_apply_crawler` with unit test coverage, updated `CHANGELOG.md` and `PROJECT_STATE.md`, ready to tag `stage-4-done`).
+
+### [2026-12-03 19:17] Stage 4 Inspection & Completion
+- Fresh Inspector 4 subagent (`fc71e227-54c8-4e51-bc58-4983d5d59e09`) verified PASS across all 6 criteria (`reach/` files <= 768 lines, 0 stage `__init__.py` re-exports, all `src/services/*.py` pure import shims, `form_filler` widget reuse across `screening_modal.py` and `indeed_apply.py`, DB baseline preserved, `REACH_DRY_RUN=1` active).
+- Fixed flagged `run_indeed_apply_crawler` kwarg mismatch (`query=keywords` -> `keywords=keywords`, forwarding `pacing`, `auto_apply`, `task_manager`) and added `test_indeed_crawler_wrapper_forwards_keywords` in `tests/unit/test_apply.py`.
+- Updated `CHANGELOG.md` and `PROJECT_STATE.md` (`M27`).
+- Status: PASSED — Stage 4 complete (`stage-4-done`).
 
 
 

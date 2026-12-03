@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Rebuild — Stage 4: Stage Pipelines Complete
+- **4.1 Screening Stage (`reach/screening/`)**: Moved job-seeker filter, spam & comment-bait detection, experience extraction, and dismissed roles logic into `reach/screening/{job_seeker,spam,experience,dismissed}.py`. Converted `src/db/dismissed_roles.py` and `src/services/experience_extractor.py` to shims.
+- **4.2 Sources Stage (`reach/sources/`)**: Moved LinkedIn posts, LinkedIn jobs, Indeed, and Infopark crawlers plus source registry and runner wrappers into `reach/sources/{linkedin_posts,linkedin_jobs,indeed,infopark,registry,runners}.py`. Unified URL canonicalization and email extraction with no duplicate `PUBLIC_EMAIL_DOMAINS`.
+- **4.3 Tracking Stage (`reach/track/`)**: Moved analytics, activity logs, health probes, interactive login, and task timing/ETA into `reach/track/{analytics,activity,health,timing}.py`; converted legacy `src/db/{analytics,activity_logs}.py` and `src/services/{health_service,timing_service}.py` to shims.
+- **4.4 Outreach Stage (`reach/outreach/`)**: Moved ChatGPT automation, email writer/parser, Gmail dispatcher, daily limit/cooldown guards, screening Q&A assistant, and outreach runners into `reach/outreach/{chatgpt,writer,gmail,limits,questions,runners}.py` with `REACH_DRY_RUN=1` stopping before Gmail Send.
+- **4.5–4.7 Apply & Question Bank Stage (`reach/apply/`)**: Split monolithic Easy Apply, Indeed SmartApply, shared widget helpers (`form_filler.py`: `fill_text_field`, `fill_numeric_field`, `select_dropdown`, `select_radio`, `check_checkbox_group`, `check_checkbox`, `resolve_field_value`), rate-limit safeguards (`rate_limit.py`), screening modal handler (`screening_modal.py`), Question Bank store/answering (`question_bank_store.py`, `question_bank_defaults.py`, `question_bank.py`), and apply runners into <=800-line modules; converted all `src/services/*.py` modules to pure import shims and deleted dead `src/services/chrome_connector.py`.
+- **4.8 Inspection 4 Verification & Fixes**: Connected shared `form_filler` widgets in both `screening_modal.py` and `indeed_apply.py`, removed all stage `__init__.py` re-exports in favor of direct submodule imports (enforced via AST test), fixed `run_indeed_apply_crawler` `keywords` forwarding, and tagged `stage-4-done`.
+
 ### Rebuild — Stage 3: Wiring and Plumbing Complete
 - **3.1 Expand Posts Table**: Authored `migrations/0002_expand_jobs_table.sql` adding `source`, `route`, and `stage` columns to `posts`. Backfilled 7,057 rows with 100% parity against baseline.
 - **3.2 Dual-Write Helper & Stage Consistency**: Built `set_stage()` in `reach/core/db.py` ensuring simultaneous synchronized updates to both legacy `status` and new `stage` columns. Integrated `check_stage_consistency()` into application startup and `run.py --check` (0 mismatches across all 7,057 rows).

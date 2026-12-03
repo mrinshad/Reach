@@ -119,6 +119,34 @@ def test_form_filler_widget_helpers(browser_page):
     assert browser_page.locator("#tos").is_checked() is True
 
 
+def test_indeed_crawler_wrapper_forwards_keywords():
+    """Verify run_indeed_apply_crawler forwards `keywords` (not `query`) to scrape_indeed_jobs."""
+    from reach.apply.indeed_apply import run_indeed_apply_crawler
+
+    with patch("reach.apply.indeed_apply.scrape_indeed_jobs", return_value={"discovered": 3}) as mock_scrape:
+        res = run_indeed_apply_crawler(
+            keywords="Python Engineer",
+            location="Kochi",
+            time_filter="7d",
+            cycles=2,
+            max_jobs=15,
+            pacing="slow",
+            auto_apply=True,
+        )
+    mock_scrape.assert_called_once_with(
+        keywords="Python Engineer",
+        location="Kochi",
+        time_filter="7d",
+        cycles=2,
+        max_jobs=15,
+        pacing="slow",
+        auto_apply=True,
+        task_manager=None,
+    )
+    assert res["success"] is True
+    assert res["discovered"] == 3
+
+
 def test_rate_limit_status_and_detection(browser_page):
     from reach.core.config import get_setting, set_setting
     orig_until = get_setting("easy_apply_paused_until", "0")

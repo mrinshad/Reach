@@ -659,11 +659,14 @@ def run_indeed_apply_crawler(
 ) -> Dict[str, Any]:
     """Delegate Indeed discovery crawl to canonical reach.sources.indeed.scrape_indeed_jobs."""
     res = scrape_indeed_jobs(
-        query=keywords,
+        keywords=keywords,
         location=location,
         time_filter=time_filter,
         cycles=cycles,
         max_jobs=max_jobs,
+        pacing=pacing,
+        auto_apply=auto_apply,
+        task_manager=task_manager,
     )
     return {"success": True, **res}
 
