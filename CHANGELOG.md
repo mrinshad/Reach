@@ -7,13 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Rebuild — Stage 5: API & CLI (In Progress)
+### Rebuild — Stage 5: Roof and Doors Complete
 - **5.1 Route Map**: Mapped all 78 baseline routes (`86` HTTP entries) into 5 `/api/v2` routers (`jobs`, `outreach`, `apply`, `activity`, `settings`) in `docs/redesign/route_map.md`.
   - *Deliberate decision*: Retired `/api/tasks/concurrency` and `/api/settings/concurrency` permanently in `/api/v2` because Reach runs on a single sequential queue per ADR 0003.
   - Kept `/sw.js` push notifications intact (will not be retired in Stage 6.8), preserved all legacy crawler/apply/dismiss/log/question payload parameters, kept `scope=active|pending` separation on queue clear, and mapped `revert` to restore previous stage (`discovered` if unknown).
-- **5.2 API v2 Routers (`reach/api/`)**: Built `jobs.py`, `outreach.py`, `apply.py`, `activity.py`, and `settings.py` (52 endpoints across 48 paths, grouped in `/docs`), co-locating Pydantic models, reading/writing canonical `stage`/`source`/`route`, and adding `POST /api/v2/apply/questions/answer` with `feed_then_answer` support. Verified with full integration contracts (`61 passed`).
+- **5.2 API v2 Routers (`reach/api/`)**: Built `jobs.py`, `outreach.py`, `apply.py`, `activity.py`, and `settings.py` (52 endpoints across 48 paths, grouped in `/docs`), co-locating Pydantic models, reading/writing canonical `stage`/`source`/`route`, and adding `POST /api/v2/apply/questions/answer` with `feed_then_answer` support.
 - **5.3 Unified CLI (`reach/cli.py`, `cli.py`)**: Added stdlib `argparse` CLI with `crawl`, `apply`, `pipeline`, `login`, `answer-questions`, and `maintenance` subcommands backed by canonical stage modules; updated `reach/sources/runners.py` subprocess execution to invoke `python3 -m reach.cli crawl <source>` instead of legacy `scripts/*.py`.
 - **5.4 Retire Legacy Scripts**: Recorded replacement ledger in `docs/redesign/retired_scripts.md` and deleted all 24 legacy Python scripts + 2 stale result JSON files from `scripts/`.
+- **5.5 Inspection 5 Remediation & Verification**: Aligned all 21 v2 enqueue calls to `TaskQueue.enqueue_task(runner=..., parameters=...)`, registered all 15 runners in `RUNNER_REGISTRY`, isolated queue contract tests in ephemeral schemas, and tagged `stage-5-done` (`68 passed`, `run.py --check` exit 0).
 
 ### Rebuild — Stage 4: Stage Pipelines Complete
 - **4.1 Screening Stage (`reach/screening/`)**: Moved job-seeker filter, spam & comment-bait detection, experience extraction, and dismissed roles logic into `reach/screening/{job_seeker,spam,experience,dismissed}.py`. Converted `src/db/dismissed_roles.py` and `src/services/experience_extractor.py` to shims.

@@ -388,7 +388,12 @@
 - Registered missing runners in `reach/outreach/runners.py` (`run_open_gmail_draft`, `run_send_single_draft`), `reach/sources/runners.py` (`run_scraper_by_source`), and `reach/track/health.py` (`run_interactive_login`).
 - Isolated `tests/unit/test_core_queue.py` and unmocked v2 enqueue contract tests (`test_v2_unmocked_enqueue_and_runner_registry`) in ephemeral PostgreSQL test schemas so a concurrently running local dev server on `reach_dev` cannot steal test tasks.
 - Check passed: `68 passed` (pytest), repeat queue+v2 contracts `12 passed`, `python3 run.py --check` exited 0.
-- Status: PASSED (pending Inspector 5 re-check).
+- Status: PASSED.
+
+### [2026-12-03 22:39] Stage 5 Inspection & Completion
+- Fresh Stage 5 Inspector Re-check (`04693c0b-823e-415f-9297-63fde8ffc31c`) verified PASS across all criteria at `e00ce7f` (`68 passed`, `run.py --check` exit 0, 15 runners registered, 0 `runner_func=`/`args=` in `reach/api/`, 52 v2 OpenAPI endpoints grouped in `/docs`, CLI dry-runs pass, `scripts/` retired).
+- Updated `CHANGELOG.md` and `PROJECT_STATE.md` (`M28`) and tagged `stage-5-done`.
+- Status: PASSED — Stage 5 complete (`stage-5-done`).
 
 
 

@@ -8,7 +8,7 @@ This living document tracks the active operational state, architectural mileston
 
 - **Repository**: Reach (`Byten/linkedInScrapper`)
 - **System Purpose**: Autonomous multi-platform job crawler, generative AI outreach writer, LinkedIn Easy Apply manager, and automated Gmail dispatcher.
-- **Active Branch**: `redesign` (Rebuild: Stage 4 complete, Stage 5 starting)
+- **Active Branch**: `redesign` (Rebuild: Stage 5 complete, Stage 6 starting)
 - **Primary Runtime**: Python 3.10+ / FastAPI / Playwright / PostgreSQL / Vanilla ES Modules / CSS Variables
 - **Active Database**: `reach_dev` (Dry-run mode: `REACH_DRY_RUN=1`)
 
@@ -45,6 +45,7 @@ This living document tracks the active operational state, architectural mileston
 | **M25** | System Rebuild — Stage 2: Core Frame | Complete | `reach/` skeleton package, `core/text.py` with canonical regex/URL rules, `core/db.py` connection pool & migration runner (`0001_baseline.sql`), `core/config.py` single source of truth in DB, `core/browser.py` OS app-data profile & DOM URL extraction |
 | **M26** | System Rebuild — Stage 3: Wiring & Plumbing | Complete | Post table expansion (`source`, `route`, `stage`), `set_stage()` dual-write with 0 mismatches, question bank tombstones as single source of truth, `tasks` table migration & `activity_logs` view, single-worker sequential database queue engine in `reach/core/queue.py`, legacy queue and multi-lane toggle removal |
 | **M27** | System Rebuild — Stage 4: Pipeline Stages | Complete | Moved screening, sources, track, outreach, apply, Question Bank & runners into `reach/{screening,sources,outreach,apply,track}/`; shared `form_filler` widgets; removed stage `__init__` re-exports; converted all `src/services/*.py` to pure import shims; verified `REACH_DRY_RUN=1` and 55 pytest checks |
+| **M28** | System Rebuild — Stage 5: Roof and Doors (API v2 & CLI) | Complete | Mapped all 78 baseline routes; implemented 5 `/api/v2` routers (`jobs`, `outreach`, `apply`, `activity`, `settings` = 52 endpoints across 48 paths); registered all 15 runners cleanly; built stdlib `argparse` CLI (`reach/cli.py`, `cli.py`); retired 24 legacy scripts in `scripts/`; verified with 68 pytest checks |
 
 ---
 
