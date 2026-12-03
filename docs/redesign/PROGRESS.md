@@ -311,6 +311,13 @@
 - Check passed: All 45 tests pass, offline selector snapshot tests pass.
 - Status: PASSED.
 
+### [2026-12-03 18:53] Step 4.5c: Split easy_apply into easy_apply, screening_modal, rate_limit
+- Split `reach/apply/easy_apply_legacy.py` cleanly into `reach/apply/easy_apply.py` (542 lines), `reach/apply/screening_modal.py` (723 lines), and `reach/apply/rate_limit.py` (160 lines), deleting `reach/apply/easy_apply_legacy.py`.
+- Preserved exact production behavior: explicit empty handling, DB-first Question Bank lookup + ChatGPT fallback (`OK` -> `AI_SUGGESTED`, `WTF` -> `UNREASONABLE`, `DONT_KNOW` -> `PENDING`), daily limit tomorrow-1am cooldown calculation, and `REACH_DRY_RUN=1` stop-before-Submit protection.
+- Added unit and modal fixture tests in `tests/unit/test_apply.py` (5 tests).
+- Check passed: All 50 pytest tests pass (including modal snapshots and `screening_questions` persistence verification), `python3 run.py --check` passes.
+- Status: PASSED.
+
 
 
 

@@ -84,7 +84,8 @@ def resolve_field_value(
         # A. Notice Period
         if "notice" in p_low or "in days" in p_low or "days" in p_low:
             if ans and not is_dummy_mode:
-                if any(w in ans.lower() for w in ["immediate", "ready", "0", "zero", "none"]):
+                low_ans = ans.lower().strip()
+                if any(w in low_ans.split() for w in ["immediate", "ready", "0", "zero", "none"]) or low_ans in ("0", "zero", "none", "immediate"):
                     val = "0"
                 else:
                     digits = re.findall(r"\d+", ans)
