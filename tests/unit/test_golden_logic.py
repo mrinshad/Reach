@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from src.db.posts import canonicalize_job_url
-from scripts.linkedin_posts_search import is_job_seeker_post
+from reach.screening.job_seeker import is_job_seeker_post
 from src.services.experience_extractor import extract_experience, extract_phone_numbers
 from src.db.dismissed_roles import is_protected_tech_role, is_circumstantial_reason
 from src.services.chatgpt_service import parse_email_response, is_valid_email_draft, clean_chatgpt_answer

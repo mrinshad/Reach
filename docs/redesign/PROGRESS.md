@@ -375,6 +375,13 @@
 - Check passed: `python3 -m reach crawl infopark --dry-run`, `python3 -m reach pipeline --dry-run`, `python3 -m reach answer-questions --dry-run`, `python3 -m reach maintenance db-check`, and `tests/unit/test_cli.py` all pass cleanly.
 - Status: PASSED.
 
+### [2026-12-03 22:28] Step 5.4: Legacy Scripts Retired
+- Documented every script's CLI/test/code replacement in `docs/redesign/retired_scripts.md`.
+- Removed all 24 `.py` scripts and 2 stale `.json` dumps from `scripts/` (including `test_firefox_chatgpt.py`, now replaced by `reach login chatgpt` and `tests/unit/test_selectors_offline.py`).
+- Updated `tests/unit/test_golden_logic.py` to import `is_job_seeker_post` directly from `reach.screening.job_seeker`.
+- Check passed: `67 passed` (pytest), `python3 run.py --check` exited 0.
+- Status: PASSED (pending Inspection 5).
+
 
 
 
