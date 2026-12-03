@@ -327,6 +327,15 @@
 - Check passed: All 52 tests pass, `python3 scripts/batch_answer_questions_via_chatgpt.py --dry-run --limit 5` succeeds, `python3 run.py --check` passes.
 - Status: PASSED.
 
+### [2026-12-03 19:04] Step 4.7: Finalize Stage Modules and Shims for src/services
+- Moved Indeed SmartApply execution to `reach/apply/indeed_apply.py` (787 lines), delegating crawling/Cloudflare to `reach.sources.indeed` and form handling to `reach.apply.form_filler`.
+- Moved task timing/ETA estimation to `reach/track/timing.py` (210 lines) and interactive service login to `reach/track/health.py` (`run_interactive_login`).
+- Moved background task runners into `reach/outreach/runners.py` (485 lines), `reach/sources/runners.py` (323 lines), and `reach/apply/runners.py` (83 lines).
+- Enhanced `reach/core/browser.py` (257 lines) with cross-platform `sync_cookies_domains`, `open_or_get_tab`, and webdriver masking; converted `src/services/firefox_connector.py`, `src/services/timing_service.py`, `src/services/indeed_apply_service.py`, and `src/services/automation_tasks.py` to pure import shims.
+- Removed dead `src/services/chrome_connector.py` (recoverable from git).
+- Check passed: Every file in `reach/` is under 800 lines, all `src/services/` modules are pure import shims, all 52 tests pass, `python3 run.py --check` passes.
+- Status: PASSED.
+
 
 
 

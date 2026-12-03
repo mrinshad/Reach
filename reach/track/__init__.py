@@ -32,6 +32,16 @@ from reach.track.health import (
     check_database_health,
     check_firefox_session_cookies,
     get_system_health,
+    run_interactive_login,
+)
+from reach.track.timing import (
+    DEFAULT_TASK_BASELINES,
+    compute_task_timing_estimate,
+    estimate_queued_task,
+    format_duration_short,
+    format_time_estimate,
+    get_cached_benchmarks,
+    resolve_task_benchmark_key,
 )
 
 __all__ = [
@@ -59,4 +69,13 @@ __all__ = [
     "check_firefox_session_cookies",
     "check_database_health",
     "get_system_health",
+    "run_interactive_login",
+    # Timing
+    "DEFAULT_TASK_BASELINES",
+    "get_cached_benchmarks",
+    "resolve_task_benchmark_key",
+    "format_time_estimate",
+    "format_duration_short",
+    "compute_task_timing_estimate",
+    "estimate_queued_task",
 ]

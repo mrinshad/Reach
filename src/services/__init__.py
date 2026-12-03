@@ -61,17 +61,6 @@ from .firefox_connector import (
     open_or_get_tab,
 )
 
-from .chrome_connector import (
-    DEFAULT_CDP_PORT,
-    CDP_DATA_DIR,
-    is_cdp_available,
-    is_chrome_running,
-    prepare_cdp_profile,
-    launch_chrome_with_cdp,
-    connect_to_chrome,
-    list_open_tabs,
-)
-
 from .health_service import (
     check_database_health,
     check_firefox_session_cookies,
@@ -139,14 +128,6 @@ __all__ = [
     "cleanup_stale_profile_locks",
     "launch_firefox_context",
     "open_or_get_tab",
-    "DEFAULT_CDP_PORT",
-    "CDP_DATA_DIR",
-    "is_cdp_available",
-    "is_chrome_running",
-    "prepare_cdp_profile",
-    "launch_chrome_with_cdp",
-    "connect_to_chrome",
-    "list_open_tabs",
     "check_database_health",
     "check_firefox_session_cookies",
     "get_system_health",
