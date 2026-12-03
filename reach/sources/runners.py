@@ -20,13 +20,13 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(_
 
 def run_scraper_subprocess_with_timeout(
     task_name: str,
-    script_path: str,
+    cmd_args: List[str],
     inactivity_timeout_seconds: float = 90.0,
     finish_message: str = "Scraping finished successfully.",
     extra_env: Optional[Dict[str, str]] = None,
     cwd: Optional[str] = None,
 ):
-    """Execute a scraping script in a subprocess monitored with an inactivity watchdog."""
+    """Execute a crawler via `python3 -u ...` subprocess monitored with an inactivity watchdog."""
     task_manager.start_task(task_name, total_items=1)
     try:
         task_manager.log(f"Starting {task_name} (inactivity timeout: {int(inactivity_timeout_seconds)}s)...")
@@ -36,7 +36,7 @@ def run_scraper_subprocess_with_timeout(
             env.update({k: str(v) for k, v in extra_env.items() if v is not None})
 
         proc = subprocess.Popen(
-            [sys.executable, "-u", script_path],
+            [sys.executable, "-u", *cmd_args],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -136,11 +136,10 @@ def run_scraper_subprocess_with_timeout(
 
 
 def run_infopark_scraper():
-    """Run the Infopark Jobs Scraper via subprocess with 90-second inactivity timeout."""
-    script_path = os.path.join(PROJECT_ROOT, "scripts", "infopark_jobs_search.py")
+    """Run the Infopark Jobs Scraper via CLI subprocess with 90-second inactivity timeout."""
     run_scraper_subprocess_with_timeout(
         task_name="Infopark Jobs Scraper",
-        script_path=script_path,
+        cmd_args=["-m", "reach.cli", "crawl", "infopark"],
         inactivity_timeout_seconds=90.0,
         finish_message="Infopark jobs scraping finished successfully.",
     )
@@ -152,8 +151,7 @@ def run_linkedin_scraper(
     time_filter: Optional[str] = None,
     cycles: Optional[int] = None,
 ):
-    """Run the LinkedIn Posts Scraper via subprocess with 90-second inactivity timeout."""
-    script_path = os.path.join(PROJECT_ROOT, "scripts", "linkedin_posts_search.py")
+    """Run the LinkedIn Posts Scraper via CLI subprocess with 90-second inactivity timeout."""
     task_label = f"LinkedIn Posts Scraper ({location.strip()})" if (location and location.strip()) else "LinkedIn Posts Scraper"
 
     extra_env: Dict[str, str] = {"HEADLESS": "true" if is_headless() else "false"}
@@ -168,7 +166,7 @@ def run_linkedin_scraper(
 
     run_scraper_subprocess_with_timeout(
         task_name=task_label,
-        script_path=script_path,
+        cmd_args=["-m", "reach.cli", "crawl", "linkedin_posts"],
         inactivity_timeout_seconds=90.0,
         finish_message="LinkedIn scraping finished successfully.",
         extra_env=extra_env,
@@ -183,8 +181,7 @@ def run_linkedin_easy_apply_scraper(
     pacing: Optional[str] = None,
     max_jobs: Optional[int] = None,
 ):
-    """Run the LinkedIn Job Portal & Easy Apply crawler via subprocess with 180s inactivity watchdog."""
-    script_path = os.path.join(PROJECT_ROOT, "scripts", "linkedin_job_search.py")
+    """Run the LinkedIn Job Portal & Easy Apply crawler via CLI subprocess with 180s inactivity watchdog."""
     task_label = f"LinkedIn Easy Apply Collector ({location.strip()})" if (location and location.strip()) else "LinkedIn Easy Apply Collector"
     limit_val = max_jobs if (max_jobs and max_jobs > 0) else 50
     extra_env = {
@@ -204,7 +201,7 @@ def run_linkedin_easy_apply_scraper(
 
     run_scraper_subprocess_with_timeout(
         task_name=task_label,
-        script_path=script_path,
+        cmd_args=["-m", "reach.cli", "crawl", "linkedin_jobs"],
         inactivity_timeout_seconds=180.0,
         finish_message="LinkedIn Easy Apply crawling finished successfully.",
         extra_env=extra_env,
@@ -219,8 +216,7 @@ def run_indeed_apply_scraper(
     pacing: Optional[str] = None,
     max_jobs: Optional[int] = None,
 ):
-    """Run Indeed Job Search & Indeed Apply crawler via subprocess with 180s inactivity watchdog."""
-    script_path = os.path.join(PROJECT_ROOT, "scripts", "indeed_job_search.py")
+    """Run Indeed Job Search & Indeed Apply crawler via CLI subprocess with 180s inactivity watchdog."""
     task_label = f"Indeed Apply Collector ({location.strip()})" if (location and location.strip()) else "Indeed Apply Collector"
     limit_val = max_jobs if (max_jobs and max_jobs > 0) else 50
     extra_env = {
@@ -240,7 +236,7 @@ def run_indeed_apply_scraper(
 
     run_scraper_subprocess_with_timeout(
         task_name=task_label,
-        script_path=script_path,
+        cmd_args=["-m", "reach.cli", "crawl", "indeed"],
         inactivity_timeout_seconds=180.0,
         finish_message="Indeed Apply crawling and in-stream JD harvesting finished successfully.",
         extra_env=extra_env,

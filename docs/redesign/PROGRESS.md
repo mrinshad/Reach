@@ -368,6 +368,13 @@
 - Check passed: `61 passed` (pytest), `python3 run.py --check` exited 0, every file in `reach/api/` is <= 591 lines.
 - Status: PASSED.
 
+### [2026-12-03 22:27] Step 5.3: Unified CLI Implemented (`reach/cli.py`)
+- Built standard-library `argparse` CLI in `reach/cli.py` (+ `reach/__main__.py` and top-level `cli.py`) supporting `crawl`, `apply`, `pipeline`, `login`, `answer-questions`, and `maintenance` subcommands calling stage functions directly (zero old `posts.status` queries).
+- Updated `reach/sources/runners.py` subprocess crawlers to run `[sys.executable, "-u", "-m", "reach.cli", "crawl", <source>]` instead of legacy `scripts/*.py` wrappers.
+- Added `tests/unit/test_cli.py` covering all 6 CLI subcommands (`--dry-run` and mock login dispatch).
+- Check passed: `python3 -m reach crawl infopark --dry-run`, `python3 -m reach pipeline --dry-run`, `python3 -m reach answer-questions --dry-run`, `python3 -m reach maintenance db-check`, and `tests/unit/test_cli.py` all pass cleanly.
+- Status: PASSED.
+
 
 
 

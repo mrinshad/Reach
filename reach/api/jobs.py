@@ -519,11 +519,11 @@ def trigger_crawl(payload: CrawlPayload):
         if src == "infopark":
             runner_func, args = run_infopark_scraper, ()
         elif src == "linkedin_posts":
-            runner_func, args = run_linkedin_scraper, (q, loc, tf, cyc, mj)
+            runner_func, args = run_linkedin_scraper, (q, loc, tf, cyc)
         elif src == "linkedin_jobs":
-            runner_func, args = run_linkedin_easy_apply_scraper, (q, loc or "India", tf, cyc, mj)
+            runner_func, args = run_linkedin_easy_apply_scraper, (q, loc or "India", tf, cyc, pac, mj)
         elif src == "indeed":
-            runner_func, args = run_indeed_apply_scraper, (q, loc or "India", tf, cyc, mj, pac)
+            runner_func, args = run_indeed_apply_scraper, (q, loc or "India", tf, cyc, pac, mj)
         else:
             runner_func, args = run_scraper_by_source, (src, q, loc, tf, cyc, mj)
 
