@@ -350,6 +350,16 @@
 - Updated `CHANGELOG.md` and `PROJECT_STATE.md` (`M27`).
 - Status: PASSED — Stage 4 complete (`stage-4-done`).
 
+### [2026-12-03 22:17] Step 5.1: API v2 Route Map Approved & Committed
+- Updated `docs/redesign/route_map.md` per user approval with all 6 adjustments:
+  1. Kept `/sw.js` push/notifications active (do not retire in Stage 6.8 unless directed).
+  2. Documented deliberate retirement of `/api/tasks/concurrency` and `/api/settings/concurrency` (ADR 0003 sequential queue) in `CHANGELOG.md` and `PROGRESS.md`.
+  3. Mapped `revert` (`POST /api/v2/jobs/revert`) to restore previous stage (`discovered` if unknown), not `draft`.
+  4. Kept `tasks/clear` vs `queue/clear` distinct via `scope="active"|"pending"` on `POST /api/v2/activity/queue/clear`.
+  5. Documented preservation of all legacy payload parameters (`cycles`, `max_jobs`, `pacing`, `location`, `time_filter`, `items`, `all_screened`, `all_ready`, `add_to_dismissed_roles`, `clear_all`/`delete-all`, `feed_then_answer`).
+  6. Corrected exact endpoint counts in every router section header (`52` v2 method endpoints across `48` v2 paths + `/` and `/sw.js`).
+- Status: PASSED.
+
 
 
 

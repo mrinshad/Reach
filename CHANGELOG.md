@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Rebuild — Stage 5: API & CLI (In Progress)
+- **5.1 Route Map**: Mapped all 78 baseline routes (`86` HTTP entries) into 5 `/api/v2` routers (`jobs`, `outreach`, `apply`, `activity`, `settings`) in `docs/redesign/route_map.md`.
+  - *Deliberate decision*: Retired `/api/tasks/concurrency` and `/api/settings/concurrency` permanently in `/api/v2` because Reach runs on a single sequential queue per ADR 0003.
+  - Kept `/sw.js` push notifications intact (will not be retired in Stage 6.8), preserved all legacy crawler/apply/dismiss/log/question payload parameters, kept `scope=active|pending` separation on queue clear, and mapped `revert` to restore previous stage (`discovered` if unknown).
+
 ### Rebuild — Stage 4: Stage Pipelines Complete
 - **4.1 Screening Stage (`reach/screening/`)**: Moved job-seeker filter, spam & comment-bait detection, experience extraction, and dismissed roles logic into `reach/screening/{job_seeker,spam,experience,dismissed}.py`. Converted `src/db/dismissed_roles.py` and `src/services/experience_extractor.py` to shims.
 - **4.2 Sources Stage (`reach/sources/`)**: Moved LinkedIn posts, LinkedIn jobs, Indeed, and Infopark crawlers plus source registry and runner wrappers into `reach/sources/{linkedin_posts,linkedin_jobs,indeed,infopark,registry,runners}.py`. Unified URL canonicalization and email extraction with no duplicate `PUBLIC_EMAIL_DOMAINS`.
