@@ -1,0 +1,611 @@
+/* ==========================================================================
+   REACH V2 REUSABLE UI COMPONENTS (reach/web/components.css)
+   Palette-driven cards, buttons, badges, inputs, custom number steppers,
+   dark checkboxes, switches, file pickers, tables, empty states, modals.
+   ========================================================================== */
+
+/* Cards & Containers */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Text Fields, Selects & File Inputs */
+.field,
+select,
+input[type="text"],
+input[type="number"],
+input[type="url"],
+input[type="email"],
+input[type="file"],
+textarea {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 7px 11px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 100%;
+  min-width: 0;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+select:hover,
+input[type="text"]:hover,
+input[type="number"]:hover,
+input[type="url"]:hover,
+input[type="email"]:hover,
+textarea:hover {
+  background: var(--bg-input-hover);
+  border-color: var(--border-strong);
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-primary-soft);
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-stack label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.form-stack input:not([type="checkbox"]),
+.form-stack select,
+.form-stack textarea {
+  width: 100%;
+}
+
+.toolbar select {
+  max-width: 220px;
+}
+
+/* Unified Dark Select Chevron */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23a3b3c9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+/* Styled File Picker */
+input[type="file"] {
+  padding: 5px 10px;
+  color: var(--text-dim);
+}
+
+input[type="file"]::file-selector-button {
+  appearance: none;
+  margin-right: 10px;
+  padding: 5px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Custom Dark Checkboxes (replaces stark white native browser boxes) */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  cursor: pointer;
+  transition: background-color 0.14s, border-color 0.14s, transform 0.08s;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--accent-indigo);
+  background: var(--bg-surface-hover);
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 5' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 13px 13px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Reusable Toggle Switch Pill (.reach-switch) */
+.reach-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  user-select: none;
+}
+
+.reach-switch input[type="checkbox"] {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-medium);
+  background-image: none;
+}
+
+.reach-switch input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.reach-switch input[type="checkbox"]:checked {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background-image: none;
+}
+
+.reach-switch input[type="checkbox"]:checked::after {
+  transform: translateX(16px);
+  background: #ffffff;
+}
+
+/* Reusable Custom Number Stepper (.num-stepper) — Replaces Browser Up/Down Arrows */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.num-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--bg-input);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  min-height: var(--control-h);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.num-stepper:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-primary-soft);
+}
+
+.form-stack .num-stepper {
+  width: 100%;
+}
+
+.num-stepper-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.03);
+  border-right: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.num-stepper input[type="number"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  padding: 6px 6px;
+  width: 56px;
+  min-width: 44px;
+  flex: 1;
+}
+
+.num-stepper input[type="number"]:focus {
+  box-shadow: none;
+}
+
+.num-stepper-btn {
+  appearance: none;
+  border: 0;
+  background: var(--bg-card);
+  color: var(--text-dim);
+  width: 30px;
+  min-width: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.num-stepper-btn:first-of-type {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.num-stepper-btn:last-of-type {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.num-stepper-btn:hover {
+  background: var(--accent-primary-soft);
+  color: var(--text-main);
+}
+
+.num-stepper-btn:active {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+/* Reusable Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 6px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:hover { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+.btn-primary:hover {
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+}
+
+.btn-emerald {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald-border);
+  color: var(--accent-emerald-text);
+}
+.btn-amber {
+  background: var(--accent-amber-soft);
+  border-color: var(--accent-amber-border);
+  color: var(--accent-amber-text);
+}
+.btn-rose {
+  background: var(--accent-rose-soft);
+  border-color: var(--accent-rose-border);
+  color: var(--accent-rose-text);
+}
+.btn-sm {
+  min-height: var(--control-h-sm);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Reusable Semantic Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.badge-new { background: var(--accent-primary-soft); color: var(--accent-primary-text); border-color: var(--accent-primary-border); }
+.badge-drafted { background: var(--accent-amber-soft); color: var(--accent-amber-text); border-color: var(--accent-amber-border); }
+.badge-needs_answers { background: var(--accent-cyan-soft); color: var(--accent-cyan-text); border-color: var(--accent-cyan-border); }
+.badge-sent, .badge-applied { background: var(--accent-emerald-soft); color: var(--accent-emerald-text); border-color: var(--accent-emerald-border); }
+.badge-dismissed, .badge-external { background: var(--accent-rose-soft); color: var(--accent-rose-text); border-color: var(--accent-rose-border); }
+
+/* Reusable Sub-Tabs */
+.sub-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+  background: var(--bg-input);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  max-width: 100%;
+}
+
+.sub-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.sub-tab:hover { color: var(--text-main); }
+.sub-tab.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-medium);
+}
+
+/* Tables & Mobile Card Transform */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.reach-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.reach-table th {
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  white-space: nowrap;
+}
+
+.reach-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.reach-table tr:hover td {
+  background: var(--bg-surface-hover);
+}
+
+/* Reusable Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.empty-state strong {
+  color: var(--text-main);
+  font-size: 14px;
+}
+
+.empty-state span {
+  font-size: 12px;
+  color: var(--text-muted);
+  max-width: 420px;
+}
+
+/* Modals & Snackbar */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-backdrop);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 80;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-dialog {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-head, .modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--border-subtle);
+  justify-content: flex-end;
+}
+
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+.snackbar {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 90;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-medium);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  display: none;
+}
+.snackbar.open { display: block; }
+
+@media (max-width: 768px) {
+  .table-wrap {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .reach-table thead { display: none; }
+
+  .reach-table,
+  .reach-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .reach-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reach-table tr:hover td {
+    background: transparent;
+  }
+
+  .reach-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    border: 0;
+    padding: 0;
+    max-width: none !important;
+    word-break: break-word;
+  }
+
+  .reach-table td[data-label]:not([data-label=""]):not([data-label="Select"])::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding-top: 2px;
+  }
+
+  .reach-table td:nth-child(2) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .reach-table td:nth-child(2)::before {
+    display: none;
+  }
+
+  .reach-table td:last-child {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .reach-table .btn-sm {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+}

@@ -1,4 +1,11 @@
 (() => {
+  const VALID_SUBS = new Set(["logs", "jobs_history", "analytics"]);
+  function _initialSub() {
+    const [hashTab, hashSub] = (window.location.hash || "").replace(/^#/, "").split("/");
+    const saved = (hashTab === "activity" && VALID_SUBS.has(hashSub)) ? hashSub : localStorage.getItem("reach_v2_sub_activity");
+    return VALID_SUBS.has(saved) ? saved : "logs";
+  }
+
   const st = {
     sub: "logs",
     logs: [],
@@ -8,7 +15,9 @@
   };
 
   function switchSub(sub) {
+    if (!VALID_SUBS.has(sub)) sub = "logs";
     st.sub = sub;
+    Reach.setSubTabHash?.("activity", sub);
     document.querySelectorAll("#activitySubTabs .sub-tab").forEach((b) => b.classList.toggle("active", b.dataset.sub === sub));
     document.querySelectorAll(".act-subpanel").forEach((p) => p.classList.toggle("active", p.id === `sub-${sub}`));
     if (sub === "logs") fetchLogs();
@@ -35,10 +44,10 @@
   function renderLogs() {
     const tbody = document.getElementById("actLogsBody");
     if (!tbody) return;
-    tbody.innerHTML = st.logs.length
+    const rowsHtml = st.logs.length
       ? st.logs.map((r) => `
           <tr>
-            <td><input type="checkbox" class="act-log-cb" data-id="${Reach.esc(r.id)}" ${st.selectedLogs.has(r.id) ? "checked" : ""} /></td>
+            <td><input type="checkbox" class="act-log-cb" data-id="${Reach.esc(r.id)}" ${st.selectedLogs.has(r.id) ? "checked" : ""} aria-label="Select run log" /></td>
             <td>
               <div style="font-weight:600;">${Reach.esc(r.task_name || r.task_type)}</div>
               <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);">${Reach.esc(r.id)}</div>
@@ -51,7 +60,9 @@
               <button class="btn btn-sm btn-amber" onclick="ReachActivity.retryLogs(['${Reach.esc(r.id)}'])">Retry</button>
             </td>
           </tr>`).join("")
-      : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No run logs found.</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 6, { title: "No run logs found" });
 
     tbody.querySelectorAll(".act-log-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {
@@ -97,10 +108,10 @@
   function renderJobHistory() {
     const tbody = document.getElementById("actJobsBody");
     if (!tbody) return;
-    tbody.innerHTML = st.histJobs.length
+    const rowsHtml = st.histJobs.length
       ? st.histJobs.map((j) => `
           <tr>
-            <td><input type="checkbox" class="act-job-cb" data-id="${Reach.esc(j.id)}" ${st.selectedJobs.has(j.id) ? "checked" : ""} /></td>
+            <td><input type="checkbox" class="act-job-cb" data-id="${Reach.esc(j.id)}" ${st.selectedJobs.has(j.id) ? "checked" : ""} aria-label="Select history job" /></td>
             <td>
               <div style="font-weight:600;">${Reach.esc(j.author_headline || "Role")}</div>
               <div style="font-size:12px;color:var(--text-dim);">${Reach.esc(j.author_name || "")}</div>
@@ -114,7 +125,9 @@
               <button class="btn btn-sm btn-emerald" onclick="ReachActivity.restoreJobs(['${Reach.esc(j.id)}'])">Restore</button>
             </td>
           </tr>`).join("")
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No job history rows found.</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 5, { title: "No job history rows found" });
 
     tbody.querySelectorAll(".act-job-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {
@@ -169,6 +182,7 @@
             const lbl = d.label || String(d.date || d.day || "").slice(5);
             return `<div class="bar-col" title="${Reach.esc(d.date || lbl)}: ${val}"><span style="font-size:10px;color:var(--text-dim)">${val}</span><div class="bar-fill" style="height:${h}px"></div><span class="bar-lbl">${Reach.esc(lbl)}</span></div>`;
           }).join("");
+          chart.scrollLeft = chart.scrollWidth;
         }
       }
     } catch (e) { Reach.toast(e.message, "error"); }
@@ -209,6 +223,7 @@
     });
     document.getElementById("analyticsDays")?.addEventListener("change", fetchAnalytics);
 
+    st.sub = _initialSub();
     Reach.registerTab("activity", () => switchSub(st.sub));
   }
 

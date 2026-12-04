@@ -1,4 +1,12 @@
 (() => {
+  const VALID_SUBS = new Set(["easy_apply", "questions", "indeed"]);
+  function _initialSub() {
+    const [hashTab, hashSub] = (window.location.hash || "").replace(/^#/, "").split("/");
+    const saved = (hashTab === "apply" && VALID_SUBS.has(hashSub)) ? hashSub : localStorage.getItem("reach_v2_sub_apply");
+    if (saved === "indeed" && !Reach.state.experimentalMode) return "easy_apply";
+    return VALID_SUBS.has(saved) ? saved : "easy_apply";
+  }
+
   const st = {
     sub: "easy_apply",
     easyStage: "new",
@@ -12,7 +20,10 @@
   };
 
   function switchSub(sub) {
+    if (!VALID_SUBS.has(sub)) sub = "easy_apply";
+    if (sub === "indeed" && !Reach.state.experimentalMode) sub = "easy_apply";
     st.sub = sub;
+    Reach.setSubTabHash?.("apply", sub);
     document.querySelectorAll("#applySubTabs .sub-tab").forEach((b) => b.classList.toggle("active", b.dataset.sub === sub));
     document.querySelectorAll(".apply-subpanel").forEach((p) => p.classList.toggle("active", p.id === `sub-${sub}`));
     if (sub === "easy_apply") fetchEasy();
@@ -45,10 +56,10 @@
   function renderEasy() {
     const tbody = document.getElementById("easyTableBody");
     if (!tbody) return;
-    tbody.innerHTML = st.easyItems.length
+    const rowsHtml = st.easyItems.length
       ? st.easyItems.map((j) => `
           <tr>
-            <td><input type="checkbox" class="easy-cb" data-id="${Reach.esc(j.id)}" ${st.easySelected.has(j.id) ? "checked" : ""} /></td>
+            <td><input type="checkbox" class="easy-cb" data-id="${Reach.esc(j.id)}" ${st.easySelected.has(j.id) ? "checked" : ""} aria-label="Select Easy Apply job" /></td>
             <td>
               <div style="font-weight:600;">${Reach.esc(j.author_headline || "Role")}</div>
               <div style="font-size:12px;color:var(--text-dim);">${Reach.esc(j.author_name || "")}</div>
@@ -61,7 +72,12 @@
               <button class="btn btn-sm btn-rose" onclick="Reach.openDismissModal(['${Reach.esc(j.id)}'], ReachApply.reloadEasy)">Dismiss</button>
             </td>
           </tr>`).join("")
-      : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No Easy Apply jobs in "${Reach.esc(st.easyStage)}".</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 6, {
+      title: `No Easy Apply jobs in "${st.easyStage}"`,
+      hint: "Use Jobs crawl launcher (LinkedIn Easy Apply) or Bulk CSV Crawl to populate this queue.",
+    });
 
     tbody.querySelectorAll(".easy-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {
@@ -86,7 +102,7 @@
   }
 
   async function fetchQuestions() {
-    const status = document.getElementById("qbFilterStatus")?.value || "PENDING";
+    const status = document.getElementById("qbFilterStatus")?.value || "ALL";
     const search = document.getElementById("qbSearch")?.value.trim() || "";
     const qs = new URLSearchParams();
     if (status && status !== "ALL") qs.set("status", status);
@@ -94,6 +110,10 @@
     try {
       const data = await Reach.api(`/api/v2/apply/questions?${qs.toString()}`);
       st.qbItems = data.questions || [];
+      const sumEl = document.getElementById("qbCountsSummary");
+      if (sumEl) {
+        sumEl.textContent = `Total: ${data.total_count ?? st.qbItems.length} • Answered: ${data.answered_count ?? 0} • Pending: ${data.pending_count ?? 0}`;
+      }
       renderQuestions();
     } catch (e) { Reach.toast(e.message, "error"); }
   }
@@ -101,12 +121,12 @@
   function renderQuestions() {
     const tbody = document.getElementById("qbTableBody");
     if (!tbody) return;
-    tbody.innerHTML = st.qbItems.length
+    const rowsHtml = st.qbItems.length
       ? st.qbItems.map((q) => {
           const opts = (q.options || []).slice(0, 6).join(", ");
           return `
             <tr>
-              <td><input type="checkbox" class="qb-cb" data-key="${Reach.esc(q.key)}" ${st.qbSelected.has(q.key) ? "checked" : ""} /></td>
+              <td><input type="checkbox" class="qb-cb" data-key="${Reach.esc(q.key)}" ${st.qbSelected.has(q.key) ? "checked" : ""} aria-label="Select question" /></td>
               <td>
                 <div style="font-weight:600;">${Reach.esc(q.question)}</div>
                 <div style="font-size:11px;color:var(--text-muted);">Seen ${q.occurrences || 1}x</div>
@@ -121,7 +141,12 @@
               </td>
             </tr>`;
         }).join("")
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No screening questions match.</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 5, {
+      title: "No screening questions in this filter",
+      hint: "Switch Status to ALL to review saved answers, or add a custom question.",
+    });
 
     tbody.querySelectorAll(".qb-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {
@@ -157,10 +182,10 @@
   function renderIndeed() {
     const tbody = document.getElementById("indeedTableBody");
     if (!tbody) return;
-    tbody.innerHTML = st.indeedItems.length
+    const rowsHtml = st.indeedItems.length
       ? st.indeedItems.map((j) => `
           <tr>
-            <td><input type="checkbox" class="indeed-cb" data-id="${Reach.esc(j.id)}" ${st.indeedSelected.has(j.id) ? "checked" : ""} /></td>
+            <td><input type="checkbox" class="indeed-cb" data-id="${Reach.esc(j.id)}" ${st.indeedSelected.has(j.id) ? "checked" : ""} aria-label="Select Indeed job" /></td>
             <td>
               <div style="font-weight:600;">${Reach.esc(j.author_headline || "Role")}</div>
               <div style="font-size:12px;color:var(--text-dim);">${Reach.esc(j.author_name || "")}</div>
@@ -173,7 +198,12 @@
               <button class="btn btn-sm btn-rose" onclick="Reach.openDismissModal(['${Reach.esc(j.id)}'], ReachApply.reloadIndeed)">Dismiss</button>
             </td>
           </tr>`).join("")
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No Indeed jobs in "${Reach.esc(st.indeedStage)}".</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 5, {
+      title: `No Indeed jobs in "${st.indeedStage}"`,
+      hint: "Run Collect Indeed Jobs above to gather new Indeed listings.",
+    });
 
     tbody.querySelectorAll(".indeed-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {
@@ -319,7 +349,12 @@
       renderIndeed();
     });
 
+    st.sub = _initialSub();
     Reach.registerTab("apply", () => switchSub(st.sub));
+    if (Reach.state.activeTab !== "apply") {
+      document.querySelectorAll("#applySubTabs .sub-tab").forEach((b) => b.classList.toggle("active", b.dataset.sub === st.sub));
+      document.querySelectorAll(".apply-subpanel").forEach((p) => p.classList.toggle("active", p.id === `sub-${st.sub}`));
+    }
   }
 
   document.addEventListener("DOMContentLoaded", wire);

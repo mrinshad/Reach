@@ -81,21 +81,21 @@
   function renderTable() {
     const tbody = document.getElementById("jobsTableBody");
     if (!tbody) return;
-    tbody.innerHTML = st.items.length
+    const rowsHtml = st.items.length
       ? st.items.map((j) => {
           const checked = st.selected.has(j.id) ? "checked" : "";
           const emails = (j.contact_emails || []).slice(0, 2).join(", ") || "—";
           const expStr = j.raw_experience || (j.min_experience != null ? `${j.min_experience}y` : "—");
           return `
             <tr data-id="${Reach.esc(j.id)}">
-              <td><input type="checkbox" class="job-row-cb" data-id="${Reach.esc(j.id)}" ${checked} /></td>
+              <td><input type="checkbox" class="job-row-cb" data-id="${Reach.esc(j.id)}" ${checked} aria-label="Select job" /></td>
               <td class="job-open-cell" style="cursor:pointer;">
                 <div style="font-weight:600;">${Reach.esc(j.author_headline || "Role")}</div>
                 <div style="font-size:12px;color:var(--text-dim);">${Reach.esc(j.author_name || "Unknown")}</div>
               </td>
               <td>
-                <span class="badge">${Reach.esc(j.source || "—")}</span>
-                <span class="badge">${Reach.esc(j.route || "—")}</span>
+                <span class="badge">${Reach.esc(j.source || "web")}</span>
+                <span class="badge">${Reach.esc(j.route || "email")}</span>
               </td>
               <td><span class="badge badge-${Reach.esc(j.stage)}">${Reach.esc(j.stage)}</span></td>
               <td style="font-size:12px;">
@@ -109,7 +109,13 @@
               </td>
             </tr>`;
         }).join("")
-      : `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:24px;">No jobs found.</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 7, {
+      title: "No jobs match your filters",
+      hint: "Try resetting stage/source filters or run a crawl above.",
+      actionHtml: `<button class="btn btn-sm" onclick="document.getElementById('btnJobsReset')?.click()">Reset Filters</button>`,
+    });
 
     tbody.querySelectorAll(".job-row-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {

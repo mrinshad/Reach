@@ -8,8 +8,8 @@
 
 .outreach-drawer {
   position: sticky;
-  top: 72px;
-  max-height: calc(100vh - 96px);
+  top: calc(var(--top-strip-h) + 12px);
+  max-height: calc(100vh - var(--top-strip-h) - var(--drawer-bar-h) - 24px);
   overflow-y: auto;
 }
 
@@ -18,10 +18,9 @@
   overflow-y: auto;
   font-size: 12px;
   color: var(--text-dim);
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 8px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 4px 8px 0;
   white-space: pre-wrap;
   margin-bottom: 10px;
 }

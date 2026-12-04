@@ -93,11 +93,34 @@ window.Reach = (() => {
     }
   }
 
-  function switchTab(tab) {
-    if (!tab) return;
+  const VALID_TABS = new Set(["jobs", "outreach", "apply", "activity", "settings"]);
+
+  function _readHashTarget() {
+    const raw = (window.location.hash || "").replace(/^#/, "").trim();
+    if (!raw) return { tab: null, sub: null };
+    const [tab, sub] = raw.split("/");
+    return { tab: VALID_TABS.has(tab) ? tab : null, sub: sub || null };
+  }
+
+  function _syncHash(tab, sub = null) {
+    if (!VALID_TABS.has(tab)) return;
+    const savedSub = sub || localStorage.getItem(`reach_v2_sub_${tab}`) || "";
+    const targetHash = savedSub ? `#${tab}/${savedSub}` : `#${tab}`;
+    if (window.location.hash !== targetHash) {
+      try { window.history.replaceState(null, "", targetHash); } catch {}
+    }
+  }
+
+  function switchTab(tab, opts = {}) {
+    if (!VALID_TABS.has(tab)) return;
     state.activeTab = tab;
     localStorage.setItem("reach_v2_tab", tab);
-    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    if (opts.syncHash !== false) _syncHash(tab, opts.sub || null);
+    document.querySelectorAll(".nav-tab").forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle("active", active);
+      if (active) b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    });
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
     const hook = state.tabHooks[tab];
     if (typeof hook === "function") hook();
@@ -332,6 +355,8 @@ window.Reach = (() => {
     });
     document.addEventListener("visibilitychange", restartPolling);
 
+    window.ReachUI?.enhanceSteppers();
+    window.ReachUI?.syncStickyOffsets();
     registerServiceWorker();
     renderNotifications();
     refreshTopStrip();
@@ -340,8 +365,18 @@ window.Reach = (() => {
     checkRecovery();
     restartPolling();
 
-    const savedTab = localStorage.getItem("reach_v2_tab") || "jobs";
-    switchTab(state.tabHooks[savedTab] ? savedTab : "jobs");
+    window.addEventListener("hashchange", () => {
+      const { tab } = _readHashTarget();
+      if (tab && tab !== state.activeTab) switchTab(tab, { syncHash: false });
+    });
+
+    const hashTarget = _readHashTarget();
+    const storedTab = localStorage.getItem("reach_v2_tab");
+    const initialTab = hashTarget.tab || (VALID_TABS.has(storedTab) ? storedTab : "jobs");
+    if (hashTarget.tab && hashTarget.sub) {
+      localStorage.setItem(`reach_v2_sub_${hashTarget.tab}`, hashTarget.sub);
+    }
+    switchTab(initialTab);
   }
 
   return {
@@ -350,6 +385,10 @@ window.Reach = (() => {
     esc,
     toast,
     switchTab,
+    setSubTabHash: (tab, sub) => {
+      if (sub) localStorage.setItem(`reach_v2_sub_${tab}`, sub);
+      if (state.activeTab === tab) _syncHash(tab, sub);
+    },
     registerTab,
     refreshTopStrip,
     refreshHealthAndSettings,

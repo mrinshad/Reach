@@ -12,6 +12,11 @@
   gap: 10px;
 }
 
+.settings-roles-wrap {
+  max-height: 540px;
+  overflow-y: auto;
+}
+
 @media (max-width: 1024px) {
   .settings-grid { grid-template-columns: 1fr; }
 }

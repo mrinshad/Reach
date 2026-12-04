@@ -53,6 +53,9 @@ def test_new_ui_route_and_legacy_preserved():
     assert "<!-- @partial" not in r_root.text
 
     assert client.get("/index.html").status_code == 200
+    assert client.get("/assets/tokens.css").status_code == 200
+    assert client.get("/assets/components.css").status_code == 200
+    assert client.get("/assets/components.js").status_code == 200
     assert client.get("/assets/core.css").status_code == 200
     assert client.get("/assets/jobs.js").status_code == 200
     assert client.get("/sw.js").status_code == 200
@@ -105,11 +108,21 @@ def test_new_ui_all_tabs_and_responsive_viewports(live_server_url):
             page.wait_for_selector("#settingsHealthBadges .badge")
             assert "Database: OK" in page.locator("#settingsHealthBadges").inner_text()
 
-            # Verify Apply > Questions UI has "Answer with AI" button & Experimental Indeed gating
+            # Verify Apply > Questions defaults to Status: ALL (showing saved Q&A), has "Answer with AI" button, & persists across reload
             assert page.locator("#crawlSource option[value='indeed']").is_disabled()
             page.click(".nav-tab[data-tab='apply']")
             page.click("#applySubTabs .sub-tab[data-sub='questions']")
+            page.wait_for_selector("#qbTableBody .qb-ans-input")
+            assert page.locator("#qbTableBody .qb-ans-input").count() > 0
             assert page.locator("#btnQbAnswerAi").is_visible()
+
+            # Reloading the page must preserve Apply tab + Questions subtab permanently
+            page.reload(wait_until="networkidle")
+            assert page.locator("#tab-apply.active").count() == 1
+            assert page.locator("#sub-questions.active").count() == 1
+            assert page.locator("#qbTableBody .qb-ans-input").count() > 0
+            assert page.locator("#btnQbAnswerAi").is_visible()
+
             page.click("#chkExperimentalApply")
             assert page.locator("#btnSubTabIndeed").is_visible()
             page.click(".nav-tab[data-tab='jobs']")
@@ -117,6 +130,13 @@ def test_new_ui_all_tabs_and_responsive_viewports(live_server_url):
             # Reset experimental toggle back off so default state stays clean
             page.click(".nav-tab[data-tab='apply']")
             page.click("#chkExperimentalApply")
+
+            # Reusable custom number stepper works (+ / - buttons on #crawlCycles)
+            page.click(".nav-tab[data-tab='jobs']")
+            assert page.locator(".num-stepper .num-stepper-btn").count() >= 2
+            plus_btn = page.locator("#crawlCycles").locator("xpath=..").locator("button[aria-label^='Increase']")
+            plus_btn.click()
+            assert page.locator("#crawlCycles").input_value() == "9"
 
             # Verify Task Drawer renders Pause & Cancel when active_tasks array is populated
             def _mock_active_queue(route):

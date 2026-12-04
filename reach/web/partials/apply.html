@@ -14,9 +14,9 @@
     <button class="sub-tab" data-sub="indeed" id="btnSubTabIndeed" style="display:none;">Indeed (Experimental)</button>
   </div>
 
-  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);cursor:pointer;">
+  <label class="reach-switch">
     <input type="checkbox" id="chkExperimentalApply" />
-    Experimental (Indeed)
+    <span>Experimental (Indeed)</span>
   </label>
 </div>
 
@@ -64,17 +64,19 @@
   <div class="toolbar" style="justify-content:space-between;">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <select id="qbFilterStatus">
+        <option value="ALL" selected>Status: ALL</option>
         <option value="PENDING">Status: PENDING</option>
         <option value="AI_SUGGESTED">Status: AI_SUGGESTED</option>
         <option value="ANSWERED">Status: ANSWERED</option>
         <option value="UNREASONABLE">Status: UNREASONABLE</option>
-        <option value="ALL">Status: ALL</option>
       </select>
       <input type="text" id="qbSearch" placeholder="Search question text..." style="min-width:210px;" />
+      <span id="qbCountsSummary" style="font-size:12px;color:var(--text-dim);"></span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-dim);">
-        <input type="checkbox" id="qbFeedFirst" /> Feed Approved First
+      <label class="reach-switch">
+        <input type="checkbox" id="qbFeedFirst" />
+        <span>Feed Approved First</span>
       </label>
       <button class="btn btn-sm btn-primary" id="btnQbAnswerAi" type="button">Answer with AI</button>
       <button class="btn btn-sm" id="btnQbAddModal" type="button">+ Add Question</button>

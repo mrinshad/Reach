@@ -28,14 +28,14 @@
   function renderTable() {
     const tbody = document.getElementById("outreachTableBody");
     if (!tbody) return;
-    tbody.innerHTML = st.items.length
+    const rowsHtml = st.items.length
       ? st.items.map((j) => {
           const checked = st.selected.has(j.id) ? "checked" : "";
-          const activeStyle = j.id === st.activeId ? "background:rgba(99,102,241,0.12);" : "";
+          const activeStyle = j.id === st.activeId ? "background:var(--accent-primary-soft);" : "";
           const email = (j.contact_emails || [])[0] || "—";
           return `
             <tr data-id="${Reach.esc(j.id)}" style="${activeStyle}">
-              <td><input type="checkbox" class="outreach-cb" data-id="${Reach.esc(j.id)}" ${checked} /></td>
+              <td><input type="checkbox" class="outreach-cb" data-id="${Reach.esc(j.id)}" ${checked} aria-label="Select outreach draft" /></td>
               <td class="outreach-open" style="cursor:pointer;">
                 <div style="font-weight:600;">${Reach.esc(j.author_name || "Recruiter")}</div>
                 <div style="font-size:12px;color:var(--text-dim);">${Reach.esc(j.author_headline || "")}</div>
@@ -45,7 +45,12 @@
               <td style="font-size:12px;color:var(--text-dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;">${Reach.esc(j.generated_subject || "(No subject yet)")}</td>
             </tr>`;
         }).join("")
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No items found.</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 5, {
+      title: `No items in "${st.stage}"`,
+      hint: "Switch to Needs Draft to generate emails, or launch + Direct Outreach.",
+    });
 
     tbody.querySelectorAll(".outreach-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {

@@ -150,12 +150,40 @@ def _crawl_labels(source_id: str, query: Optional[str], location: Optional[str],
     return f"{short_name} ({snippet})", short_name, snippet
 
 
+def _hydrate_job_metadata(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Ensure legacy rows missing canonical `source` or `route` still expose clean values."""
+    if not row.get("source"):
+        raw_src = (detect_post_source(row.get("id"), row.get("post_url")) or "").lower()
+        pid = (row.get("id") or "").lower()
+        if "infopark" in raw_src or pid.startswith("infopark_"):
+            row["source"] = "infopark"
+        elif "easy apply" in raw_src or pid.startswith("easy_apply_"):
+            row["source"] = "linkedin_jobs"
+        elif "indeed" in raw_src or pid.startswith("ind_"):
+            row["source"] = "indeed"
+        elif "linkedin" in raw_src:
+            row["source"] = "linkedin_posts"
+        else:
+            row["source"] = "manual"
+    if not row.get("route"):
+        src = row["source"]
+        if src == "linkedin_jobs":
+            row["route"] = "easy_apply"
+        elif src == "indeed" and not row.get("contact_emails"):
+            row["route"] = "indeed_apply"
+        elif row.get("contact_emails"):
+            row["route"] = "email"
+        else:
+            row["route"] = "external"
+    return row
+
+
 def _get_job_stage_row(job_id: str) -> Optional[Dict[str, Any]]:
     with get_connection(DEFAULT_DB_URL) as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(f"SELECT {JOB_SELECT_COLUMNS} FROM posts WHERE id = %s;", (job_id,))
             row = cur.fetchone()
-            return dict(row) if row else None
+            return _hydrate_job_metadata(dict(row)) if row else None
 
 
 def _blacklist_titles_for_ids(job_ids: List[str], reason: Optional[str]) -> None:
@@ -296,7 +324,7 @@ def list_jobs(
                 f"SELECT {JOB_SELECT_COLUMNS} FROM posts {where_sql} ORDER BY {order_clause} LIMIT %s OFFSET %s;",
                 tuple(params + [limit, offset]),
             )
-            items = [dict(r) for r in cur.fetchall()]
+            items = [_hydrate_job_metadata(dict(r)) for r in cur.fetchall()]
 
     return {"items": items, "posts": items, "total": total, "limit": limit, "offset": offset}
 

@@ -51,16 +51,18 @@
   function renderDismissedRoles() {
     const tbody = document.getElementById("dismissedTableBody");
     if (!tbody) return;
-    tbody.innerHTML = st.roles.length
+    const rowsHtml = st.roles.length
       ? st.roles.map((r) => `
           <tr>
-            <td><input type="checkbox" class="dr-cb" data-id="${Reach.esc(r.id)}" ${st.selected.has(r.id) ? "checked" : ""} /></td>
+            <td><input type="checkbox" class="dr-cb" data-id="${Reach.esc(r.id)}" ${st.selected.has(r.id) ? "checked" : ""} aria-label="Select dismissed role" /></td>
             <td style="font-weight:600;">${Reach.esc(r.role_title || r.title)}</td>
             <td><span class="badge">${Reach.esc(r.source || "manual")}</span></td>
             <td>${r.occurrences ?? 1}</td>
             <td><button class="btn btn-sm btn-rose" onclick="ReachSettings.deleteRoles(['${Reach.esc(r.id)}'])">Delete</button></td>
           </tr>`).join("")
-      : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No dismissed roles found.</td></tr>`;
+      : "";
+
+    ReachUI.renderTableState(tbody, rowsHtml, 5, { title: "No dismissed roles found" });
 
     tbody.querySelectorAll(".dr-cb").forEach((cb) => {
       cb.addEventListener("change", (ev) => {

@@ -39,9 +39,12 @@
         </div>
         <div class="two-col">
           <label>Polling Interval (sec) <input type="number" min="1" max="30" id="cfgPollInterval" /></label>
-          <label style="flex-direction:row;align-items:center;gap:8px;padding-top:18px;">
-            <input type="checkbox" id="cfgHeadless" /> Run Headless Mode
-          </label>
+          <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+            <label class="reach-switch" style="flex-direction:row;align-items:center;gap:10px;color:var(--text-main);">
+              <input type="checkbox" id="cfgHeadless" />
+              <span>Run Headless Mode</span>
+            </label>
+          </div>
         </div>
         <div style="display:flex;justify-content:flex-end;">
           <button class="btn btn-primary" type="submit">Save Settings</button>
@@ -84,7 +87,7 @@
       </select>
     </div>
 
-    <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
+    <div class="table-wrap settings-roles-wrap">
       <table class="reach-table">
         <thead>
           <tr>

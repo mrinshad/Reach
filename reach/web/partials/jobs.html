@@ -1,7 +1,7 @@
 <div class="jobs-header card" style="margin-bottom:14px;">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
     <div>
-      <h2 style="margin:0;font-size:16px;">Jobs &amp; Discovery</h2>
+      <h2 style="margin:0;font-size:18px;">Jobs &amp; Discovery</h2>
       <span style="font-size:12px;color:var(--text-dim);">Unified pipeline list &bull; Filter by source, route, stage, experience, or location</span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -25,8 +25,8 @@
       <option value="7d">Last 7 days</option>
       <option value="30d">Last 30 days</option>
     </select>
-    <input type="number" id="crawlCycles" placeholder="Cycles" min="1" max="30" style="width:82px;" title="Scroll cycles" />
-    <input type="number" id="crawlMaxJobs" placeholder="Max" min="1" max="200" style="width:82px;" title="Max jobs" />
+    <input type="number" id="crawlCycles" placeholder="Auto" min="1" max="30" data-label="Cycles" data-default="8" title="Scroll cycles" />
+    <input type="number" id="crawlMaxJobs" placeholder="Auto" min="1" max="200" data-label="Max" data-default="30" title="Max jobs" />
     <button class="btn btn-primary" type="submit" id="btnLaunchCrawl">Run Crawl</button>
   </form>
 </div>
