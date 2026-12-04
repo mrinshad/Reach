@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### V2 Cutover & Cleanup (`V2` branch)
+- **Root Cutover (`/new` -> `/`)**: Promoted the rebuilt 5-tab UI from `/new` directly to `/`, moved static assets from `/new-assets` to `/assets`, copied `sw.js` to `reach/web/sw.js`, updated the FastAPI root entrypoint to `reach/app.py`, and pointed `run.py` to `reach.app:app`.
+- **Legacy Removal**: Moved remaining posts CRUD and source ingestion helpers into `reach/core/posts.py` and `reach/sources/store.py`, removed `src/` (legacy APIs, shims, and V1 `src/static/`), `scripts/`, `scratch/`, `artifacts/`, `SYSTEM_AUDIT.md`, `graphify-out/`, `docs/file_architecture.md`, `docs/workflows.md`, `docs/implementation_plan.md`, `docs/redesign/baseline/`, and V1 `/api/*` contract test snapshots (`tests/integration/test_api_contracts.py`, `tests/fixtures/api_contract_snapshot.json`).
+- **Tests & CI**: Updated test imports to `reach.*` and `/`, replaced hardcoded `906`/`1511` baseline assertions in `tests/unit/test_core_db.py` with dynamic checks compatible with both `reach_dev` and fresh CI DBs, and enabled CI for branch `V2`.
+
 ### Rebuild — Stage 6: Simplified UI Preview (`/new`)
 - **6.1–6.8 Unified 5-Tab Frontend (`reach/web/`)**: Built modular shell (`index.html`, `core.css`, `core.js`) and 5 stage tabs (`jobs`, `outreach`, `apply`, `activity`, `settings`) wired exclusively to `/api/v2/*` endpoints and mounted at `/new` alongside legacy `/`.
   - Preserved `/sw.js` push notifications intact per user directive; added background-throttled polling, 4-KPI top strip, sequential task drawer (`active_tasks`/`paused_tasks` bound), recovery dialog double-click guard, shared dual-option dismissal modal, rate-limit banner, Apply › Questions "Answer with AI" (`feed_then_answer`), and Experimental toggle gating both the Indeed sub-tab and `#crawlSource` option.

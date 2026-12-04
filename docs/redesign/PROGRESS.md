@@ -410,7 +410,16 @@
 - Gated `#crawlSource option[value='indeed']` behind `Reach.state.experimentalMode` (synced via `ReachJobs.syncExperimental()` when `#chkExperimentalApply` toggles), and wired `#kpiNeedsAnswers` chip directly to Apply › Questions.
 - Tightened `tests/integration/test_api_v2_contracts.py` (`runs`/`total` check) and `tests/integration/test_new_ui.py` (DOM verification for run logs, analytics bars, DB health badge, experimental `indeed` option gating, and `active_tasks` drawer controls).
 - Check passed: `70 passed` (pytest), `python3 run.py --check` exited 0.
-- Status: RE-CHECKING VIA FRESH STAGE 6 INSPECTOR BEFORE USER REVIEW AT `/new`.
+- Status: PASSED (Fresh Stage 6 Pre-Switch Inspector `1657493f-9196-48ee-9e14-c89a903cfe31` returned `VERDICT: PASS`).
+
+### [2026-12-04 06:26] V2 Branch Cutover & Legacy Cleanup (Branch `V2`)
+- Created branch `V2` (leaving `main` untouched at `5d974d7` / V1).
+- Promoted rebuilt 5-tab UI from `/new` directly to `/` (`reach/app.py`, `reach/web/index.html`, `/assets/*`, `/sw.js` via `reach/web/sw.js`), and pointed `run.py` to `reach.app:app`.
+- Moved remaining `src.db.posts` helpers into `reach/core/posts.py` (zero stage imports) and `reach/sources/store.py` (with source/route/stage backfill on insert); updated all `reach/` imports away from `src.*`.
+- Deleted `src/` (all legacy APIs, shims, and V1 `src/static/`), `scripts/`, `scratch/`, `artifacts/`, `SYSTEM_AUDIT.md`, `graphify-out/`, `docs/file_architecture.md`, `docs/implementation_plan.md`, `docs/workflows.md`, `docs/redesign/baseline/`, `tests/integration/test_api_contracts.py`, and `tests/fixtures/api_contract_snapshot.json`.
+- Updated `tests/unit/{test_smoke,test_core_db,test_golden_logic}.py`, `tests/integration/{test_api_v2_contracts,test_new_ui}.py`, `.github/workflows/ci.yml`, `AGENTS.md`, `docs/AGENTS.md`, `PROJECT_STATE.md`, `CHANGELOG.md`, and `README.md`.
+- Check passed: `68 passed` (pytest including Playwright Firefox checks at `/`), `python3 run.py --check` exited 0, `python3 -m reach maintenance db-check` exited 0.
+- Status: READY TO COMMIT AND PUSH `V2`.
 
 
 

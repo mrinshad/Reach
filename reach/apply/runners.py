@@ -15,7 +15,7 @@ from reach.apply.indeed_apply import (
 )
 from reach.apply.question_bank import answer_pending_questions
 from reach.core.queue import new_queue as task_manager, register_runner
-from src.db import get_post_by_id
+from reach.core.posts import get_post_by_id
 
 
 def run_single_easy_apply(post_id: str):

@@ -1,7 +1,7 @@
 """
-Stage 6 integration tests for the rebuilt 5-tab UI at `/new`.
-Verifies HTML rendering, zero legacy API calls, zero console errors,
-and responsive layout across 1440, 1024, 768, and 390px viewports.
+Integration tests for the rebuilt 5-tab V2 UI served at `/`.
+Verifies HTML rendering, assets, service worker, zero legacy API calls,
+zero console errors, and responsive layout across 1440, 1024, 768, and 390px viewports.
 """
 
 import socket
@@ -13,7 +13,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright
 
-from src.app import app
+from reach.app import app
 
 client = TestClient(app)
 
@@ -45,21 +45,22 @@ def live_server_url():
 
 
 def test_new_ui_route_and_legacy_preserved():
-    """Confirm /new, /new-assets/*, /, and /sw.js all return 200 OK."""
-    r_new = client.get("/new")
-    assert r_new.status_code == 200
-    assert "Reach" in r_new.text
-    assert "/new-assets/core.js" in r_new.text
-    assert "<!-- @partial" not in r_new.text
+    """Confirm /, /index.html, /assets/*, and /sw.js return 200 OK while /new is retired."""
+    r_root = client.get("/")
+    assert r_root.status_code == 200
+    assert "Reach" in r_root.text
+    assert "/assets/core.js" in r_root.text
+    assert "<!-- @partial" not in r_root.text
 
-    assert client.get("/new-assets/core.css").status_code == 200
-    assert client.get("/new-assets/jobs.js").status_code == 200
-    assert client.get("/").status_code == 200
+    assert client.get("/index.html").status_code == 200
+    assert client.get("/assets/core.css").status_code == 200
+    assert client.get("/assets/jobs.js").status_code == 200
     assert client.get("/sw.js").status_code == 200
+    assert client.get("/new").status_code == 404
 
 
 def test_new_ui_all_tabs_and_responsive_viewports(live_server_url):
-    """Render /new in Firefox across 1440, 1024, 768, 390px with 0 page errors and 0 legacy calls."""
+    """Render / in Firefox across 1440, 1024, 768, 390px with 0 page errors and 0 legacy calls."""
     with sync_playwright() as p:
         browser = p.firefox.launch(headless=True)
         try:
@@ -82,7 +83,7 @@ def test_new_ui_all_tabs_and_responsive_viewports(live_server_url):
                 else None,
             )
 
-            page.goto(f"{live_server_url}/new", wait_until="networkidle")
+            page.goto(f"{live_server_url}/", wait_until="networkidle")
             page.wait_for_selector("#jobsTableBody tr")
 
             # Walk all 5 tabs cleanly at 1440px and assert real data binds to DOM

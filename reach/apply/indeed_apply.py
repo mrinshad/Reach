@@ -35,7 +35,8 @@ from reach.sources.indeed import (
     handle_cloudflare_or_captcha_pause,
     scrape_indeed_jobs,
 )
-from src.db.posts import get_post_by_id, update_post_status, upsert_post
+from reach.core.posts import get_post_by_id, update_post_status
+from reach.sources.store import upsert_post
 
 
 def harvest_jd_text_and_emails(

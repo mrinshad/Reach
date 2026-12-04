@@ -8,7 +8,7 @@ This living document tracks the active operational state, architectural mileston
 
 - **Repository**: Reach (`Byten/linkedInScrapper`)
 - **System Purpose**: Autonomous multi-platform job crawler, generative AI outreach writer, LinkedIn Easy Apply manager, and automated Gmail dispatcher.
-- **Active Branch**: `redesign` (Rebuild: Stage 5 complete, Stage 6 `/new` UI ready for review before Step 6.9 switch)
+- **Active Branch**: `V2` (V2 simplified 5-tab UI at `/`, `/api/v2/*` backend in `reach/`, legacy `src/` & `scripts/` removed; `main` preserved untouched)
 - **Primary Runtime**: Python 3.10+ / FastAPI / Playwright / PostgreSQL / Vanilla ES Modules / CSS Variables
 - **Active Database**: `reach_dev` (Dry-run mode: `REACH_DRY_RUN=1`)
 
@@ -46,6 +46,7 @@ This living document tracks the active operational state, architectural mileston
 | **M26** | System Rebuild — Stage 3: Wiring & Plumbing | Complete | Post table expansion (`source`, `route`, `stage`), `set_stage()` dual-write with 0 mismatches, question bank tombstones as single source of truth, `tasks` table migration & `activity_logs` view, single-worker sequential database queue engine in `reach/core/queue.py`, legacy queue and multi-lane toggle removal |
 | **M27** | System Rebuild — Stage 4: Pipeline Stages | Complete | Moved screening, sources, track, outreach, apply, Question Bank & runners into `reach/{screening,sources,outreach,apply,track}/`; shared `form_filler` widgets; removed stage `__init__` re-exports; converted all `src/services/*.py` to pure import shims; verified `REACH_DRY_RUN=1` and 55 pytest checks |
 | **M28** | System Rebuild — Stage 5: Roof and Doors (API v2 & CLI) | Complete | Mapped all 78 baseline routes; implemented 5 `/api/v2` routers (`jobs`, `outreach`, `apply`, `activity`, `settings` = 52 endpoints across 48 paths); registered all 15 runners cleanly; built stdlib `argparse` CLI (`reach/cli.py`, `cli.py`); retired 24 legacy scripts in `scripts/`; verified with 68 pytest checks |
+| **M29** | V2 Cutover & Legacy Cleanup (`V2` branch) | Complete | Promoted rebuilt 5-tab UI from `/new` to `/`, moved FastAPI root to `reach/app.py` and posts DB/store to `reach/core/posts.py` & `reach/sources/store.py`, removed `src/`, `scripts/`, `scratch/`, `artifacts/`, legacy `/api/*` tests/docs, preserving `main` untouched |
 
 ---
 
@@ -53,12 +54,11 @@ This living document tracks the active operational state, architectural mileston
 
 | Layer | Primary Files | Responsibilities |
 | :--- | :--- | :--- |
-| **REST API** | `src/api/posts.py`, `src/api/tasks.py`, `src/api/stats.py`, `src/api/settings.py` | FastAPI endpoints, FIFO task triggers, status polling, settings |
-| **Automation Services** | `src/services/automation_tasks.py`, `src/services/easy_apply_service.py`, `src/services/chatgpt_service.py`, `src/services/gmail_service.py` | Browser automation runners, watchdog monitors, rate limit safeguards |
-| **Database** | `src/db/connection.py`, `src/db/posts.py`, `src/db/question_bank.py`, `src/db/activity_logs.py`, `src/db/settings.py`, `src/db/analytics.py` | Connection pooling, table migrations, relational CRUD operations |
-| **Client UI (JS)** | `src/static/js/` (`app.js`, `state.js`, `api.js`, `easy_apply.js`, `question_bank.js`, `review.js`, `discovered.js`, `tasks.js`) | Modular ES components, state management, UI rendering, event listeners |
-| **Styles (CSS)** | `src/static/css/` (`variables.css`, `base.css`, `layout.css`, `sidebar.css`, `easy_apply.css`, `question_bank.css`, etc.) | Design tokens, component stylesheets, responsive layout |
-| **Templates** | `src/static/partials/` (`sidebar.html`, `topbar.html`, `tab_easy_apply.html`, `tab_question_bank.html`, `modals.html`, etc.) | Component partials dynamically compiled into `src/static/index.html` |
+| **App & REST API v2** | `reach/app.py`, `reach/api/{jobs,outreach,apply,activity,settings}.py` | FastAPI root serving `/`, `/assets`, `/sw.js`, and 5 `/api/v2/*` routers |
+| **Core Infrastructure** | `reach/core/{config,db,posts,text,browser,queue}.py` | Settings in DB, pooled PostgreSQL & migrations, posts CRUD, canonical text rules, Firefox profile & DOM extractors, sequential task queue |
+| **Pipeline Stages** | `reach/{screening,sources,outreach,apply,track}/*.py` | Job-seeker/spam/role screening, multi-source crawlers + `store.py`, ChatGPT + Gmail outreach, Easy Apply/Indeed/Question Bank, activity logs/analytics/health |
+| **Unified CLI** | `reach/cli.py`, `cli.py` | Argparse subcommands (`crawl`, `apply`, `pipeline`, `login`, `answer-questions`, `maintenance`) |
+| **Frontend Workspace (`reach/web/`)** | `index.html`, `sw.js`, `core.{css,js}`, `partials/{jobs,outreach,apply,activity,settings}.html`, `{jobs,outreach,apply,activity,settings}.{css,js}` | 5-tab V2 dark UI at `/`, 4-KPI strip, sequential task drawer, Web Push notifications |
 
 ---
 

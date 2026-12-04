@@ -2,12 +2,13 @@ import json
 from pathlib import Path
 import pytest
 
-from src.db.posts import canonicalize_job_url
+from reach.core.text import canonicalize_url as canonicalize_job_url, extract_phone_numbers
 from reach.screening.job_seeker import is_job_seeker_post
-from src.services.experience_extractor import extract_experience, extract_phone_numbers
-from src.db.dismissed_roles import is_protected_tech_role, is_circumstantial_reason
-from src.services.chatgpt_service import parse_email_response, is_valid_email_draft, clean_chatgpt_answer
-from src.services.question_bank_service import match_option_to_answer
+from reach.screening.experience import extract_experience
+from reach.screening.dismissed import is_protected_tech_role, is_circumstantial_reason
+from reach.outreach.writer import parse_email_response, is_valid_email_draft
+from reach.outreach.questions import clean_chatgpt_answer
+from reach.apply.question_bank import match_option_to_answer
 
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
 

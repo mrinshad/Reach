@@ -378,175 +378,56 @@ Reach utilizes a clean, decoupled modular architecture with domain-specific back
 
 ```text
 reach-job-automation/
-├── AGENTS.md                 # Primary Agent navigation map & feature routing matrix
-├── .agents/
-│   └── rules/
-│       └── codebase_map.md   # Antigravity hierarchical workspace rule
-├── config.example.json       # Template configuration
-├── config.json               # Local user configuration (git-ignored)
-├── requirements.txt          # Python dependencies
-├── run.py                    # Server startup & network binding
+├── AGENTS.md                 # Primary Agent navigation map & V2 routing matrix
+├── PROJECT_STATE.md          # Living project state & milestone ledger
+├── CHANGELOG.md              # Version history & rebuild changelog
+├── run.py                    # Server startup (`reach.app:app`) & `--check` probe
+├── cli.py                    # Top-level CLI entrypoint (`reach.cli`)
+├── config.example.json       # Initial seed configuration template
+├── config.json               # Legacy seed file (DB settings table is source of truth)
+├── requirements.txt          # Production Python dependencies
+├── requirements-dev.txt      # Development & test dependencies (`pytest`, `httpx`)
 ├── .env.example              # Environment variables template
-├── .gitignore                # Open-source git-ignore rules
-├── docs/
-│   ├── AGENTS.md             # Documentation directory guide
-│   ├── file_architecture.md  # Detailed module & API registry
-│   ├── implementation_plan.md# System implementation milestones
-│   └── workflows.md          # Technical workflows & DOM selectors
-├── resumes/                  # User resumes directory (git-ignored)
-├── scripts/
-│   ├── AGENTS.md             # Background crawlers guide
-│   ├── linkedin_posts_search.py      # LinkedIn feed scraper with watchdog
-│   ├── infopark_jobs_search.py       # Infopark Kochi portal scraper
-│   ├── process_posts_with_chatgpt.py # Batch ChatGPT generator
-│   └── prepare_gmail_draft.py        # Gmail compose launcher
-└── src/
-    ├── AGENTS.md             # Backend & automation navigation guide
-    ├── app.py                # FastAPI server, static mounts & template assembly
-    ├── config.py             # Database-backed configuration & headless helper
-    ├── api/                  # Modular REST API Routers
-    │   ├── AGENTS.md         # API router directory guide
-    │   ├── __init__.py       # Combined api_router aggregator
-    │   ├── models.py         # Pydantic request/response schemas
-    │   ├── posts.py          # /api/posts CRUD, spam, review, outreach routes
-    │   ├── tasks.py          # /api/tasks execution, FIFO queue, scrapers
-    │   ├── stats.py          # /api/stats, /api/analytics, /api/health
-    │   └── settings.py       # /api/settings, /api/settings/headless
-    ├── db/                   # Database Access Layer
-    │   ├── AGENTS.md         # Database schema & query guide
-    │   ├── __init__.py       # Re-exports for db functions & symbols
-    │   ├── connection.py     # Connection pool & schema initialization
-    │   ├── settings.py       # Key-value persistent settings queries
-    │   ├── posts.py          # Posts CRUD, deduplication, anti-spam
-    │   └── analytics.py      # Aggregations, daily velocity, reasons
-    ├── services/             # Background Workers & Automation Services
-    │   ├── AGENTS.md         # Automation workers & connectors guide
-    │   ├── __init__.py       # Re-exports for services
-    │   ├── automation_tasks.py # FIFO task queue manager & scraper registry
-    │   ├── chatgpt_service.py# ChatGPT web automation & draft parsing
-    │   ├── firefox_connector.py# Headed / Headless Firefox context
-    │   ├── chrome_connector.py # Chrome CDP connector (reference)
-    │   ├── gmail_service.py  # Gmail draft & direct email sending
-    │   ├── health_service.py # Multi-system health diagnostics
-    └── static/
-        ├── AGENTS.md         # Frontend DOM elements & JS router
-        ├── app.js            # Main bootstrapper & module coordinator (~60 lines)
-        ├── index_layout.html # Master layout with component include markers
-        ├── index.html        # Auto-synchronized complete single-page HTML
-        ├── sw.js             # Root-scoped Service Worker for web push alerts
-        ├── style.css         # Master manifest importing modular stylesheets
-        ├── js/               # Modular Client JavaScript Modules
-        │   ├── AGENTS.md     # JavaScript module guide & symbol index
-        │   ├── state.js      # Global state stores, active tab, filters
-        │   ├── utils.js      # Time formatting, escaping, clipboard, badges
-        │   ├── notifications.js # Toasts, Web Audio chimes, Web Push
-        │   ├── sidebar.js    # Sidebar collapse, navigation, badge counters
-        │   ├── api.js        # Generic fetch API client wrapper
-        │   ├── discovered.js # Discovered jobs table, filters, sorting
-        │   ├── review.js     # Review workspace, JD regeneration, drafts
-        │   ├── history.js    # Sent & cancelled tables, restore actions
-        │   ├── crawler.js    # Crawler source selector & triggering
-        │   ├── tasks.js      # Task drawer polling & terminal stream
-        │   ├── modals.js     # 7 dialog modals management & dialog helpers
-        │   └── analytics.js  # Dashboard charts, metrics, headless toggle
-        ├── css/              # Modular CSS Stylesheets
-        │   ├── AGENTS.md     # CSS selector, tokens & class index
-        │   ├── variables.css # Design tokens, colors, typography
-        │   ├── base.css      # Resets, buttons, badges, skeleton
-        │   ├── layout.css    # 100vh app shell, topbar, activity bell
-        │   ├── sidebar.css   # Collapsible sidebar, 44x44 icons, crawler card
-        │   ├── dashboard.css # Analytics KPI cards, charts, headless toggle
-        │   ├── discovered.css# 2-tier search toolbar, data table, pagination
-        │   ├── review.css    # Review queue, candidate card, draft editor
-        │   ├── history.css   # Sent/cancelled tables, cancellation pills
-        │   ├── tasks.css     # Task drawer, progress bar, terminal stream
-        │   ├── modals.css    # Pinned modal dialogs, diagnostics & toasts
-        │   └── responsive.css# Mobile drawer, compact headers & touch styles
-        └── partials/         # HTML Component Partials
-            ├── AGENTS.md     # HTML partials element guide
-            ├── sidebar.html        # Left navigation sidebar component
-            ├── topbar.html         # Header topbar component
-            ├── task_drawer.html    # Live task drawer component
-            ├── tab_analytics.html  # Dashboard overview tab component
-            ├── tab_discovered.html # Discovered jobs tab component
-            ├── tab_review.html     # Review & drafts workspace tab component
-            ├── tab_sent.html       # Outreach history tab component
-            └── modals.html         # All 7 dialog modals & alert dialogs
+├── .gitignore                # Git ignore rules
+├── migrations/               # Numbered SQL schema migrations (`0001`..`0004`)
+├── resumes/                  # Uploaded user resumes (git-ignored)
+├── docs/                     # Documentation, DESIGN tokens, ADRs & redesign specs
+├── tests/                    # Unit, golden-logic, offline selector & v2/UI tests
+└── reach/
+    ├── app.py                # FastAPI root serving `/`, `/assets`, `/sw.js`, `/api/v2/*`
+    ├── cli.py                # Unified argparse CLI (`crawl`, `apply`, `pipeline`, `login`, ...)
+    ├── core/                 # Core config, DB pool/migrations, posts CRUD, text rules, Firefox profile & queue
+    ├── screening/            # Job-seeker filter, spam detection, experience extraction & dismissed roles
+    ├── sources/              # Source crawlers (LinkedIn Posts/Jobs, Infopark, Indeed), store & registry
+    ├── outreach/             # ChatGPT Custom GPT drafting, writer/parser, Gmail dispatch & limits
+    ├── apply/                # Shared form filler, Easy Apply, screening modal, rate-limit & Question Bank
+    ├── track/                # Activity run logs, analytics aggregations, health checks & timing
+    ├── api/                  # 5 FastAPI v2 routers (`jobs`, `outreach`, `apply`, `activity`, `settings`)
+    └── web/                  # 5-tab V2 dark UI (`index.html`, `sw.js`, `core.{css,js}`, `partials/`)
 ```
 
 ---
 
-## 🔌 API Overview
+## 🔌 API v2 Overview (`/api/v2/*` — Interactive Docs at `/docs`)
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Live connectivity status for LinkedIn, ChatGPT, Gmail, Infopark, and PostgreSQL |
-| `GET` | `/api/stats` | Top-bar summary counters (`applied`, `drafts_ready`, `pending`, `total_sourced`) |
-| `GET` | `/api/analytics` | Aggregated metrics, velocity timeline, conversion stages, and rejection breakdown |
-| `GET` | `/api/notifications` | Active in-app notification center activity feed |
-| `GET` | `/api/scrapers` | List of registered website scrapers (`linkedin`, `infopark`, etc.) |
-| `POST` | `/api/scrape` | Enqueue scraper background task by source with optional query and location |
-| `POST` | `/api/scrape/linkedin` | Enqueue LinkedIn feed crawler with optional location |
-| `POST` | `/api/scrape/infopark` | Enqueue Infopark Kochi crawler |
-| `GET` | `/api/tasks/status` | Real-time task execution state, log stream, and pending FIFO queue summary |
-| `POST` | `/api/tasks/clear` | Reset active task status to idle |
-| `POST` | `/api/tasks/queue/cancel/{id}` | Cancel a specific pending task from the sequential queue |
-| `POST` | `/api/tasks/queue/clear` | Clear all pending tasks from the sequential queue |
-| `GET` | `/api/posts` | Paginated & filtered job posts (`status`, `gen_status`, `source`, `location`, `sort_by`, etc.) |
-| `GET` | `/api/posts/{id}` | Retrieve full details of a single job post |
-| `PUT` | `/api/posts/{id}` | Update job post attributes (subject, body, email, company, notes) |
-| `POST` | `/api/posts/manual` | Manually ingest a raw job description |
-| `POST` | `/api/direct-outreach` | Direct opportunity cold outreach with DB tracking and automated Gmail dispatch |
-| `POST` | `/api/posts/{id}/move-to-review` | Move a post to Review & Drafts workspace |
-| `POST` | `/api/posts/{id}/spam` | 1-click action to mark a post as Spam / Scam and archive in Sent & History |
-| `POST` | `/api/posts/{id}/reject` | Cancel application with pre-made chip or custom reason |
-| `POST` | `/api/posts/{id}/revert` | Restore a sent or cancelled post back to active drafts/discovered |
-| `POST` | `/api/posts/{id}/mark-sent`| Mark application as sent with timestamp |
-| `GET` | `/api/reasons` | Dynamic list of cancellation/rejection reasons with real-time post counts |
-| `GET` | `/api/locations` | Distinct job locations present across discovered posts |
-| `GET` | `/sw.js` | Root-scoped Service Worker for mobile browser notifications |
-| `POST` | `/api/generate-email/{id}` | Enqueue ChatGPT email generation for a post (supports `?force=true` override) |
-| `POST` | `/api/generate-batch` | Enqueue ChatGPT email generation for selected post IDs |
-| `POST` | `/api/open-gmail/{id}` | Enqueue opening Gmail compose with resume attached in Playwright Firefox |
-| `POST` | `/api/send-direct/{id}` | Enqueue direct email dispatch via Gmail without manual clicking |
-| `POST` | `/api/send-batch` | Enqueue batch direct dispatch across selected drafts sequentially |
-| `POST` | `/api/resume/upload` | Upload and activate replacement resume PDF |
-| `GET` | `/api/settings` | Retrieve active application configuration (DB + config.json) |
-| `POST` | `/api/settings` | Update configuration (`chatgpt_url`, `search_query`, `headless_mode`) |
-| `POST` | `/api/settings/headless` | 1-click toggle between Headless Mode and Headed Mode |
-| `POST` | `/api/scrape/easy-apply` | Enqueue LinkedIn Easy Apply scraper with configurable `cycles` and `pacing` |
-| `POST` | `/api/scrape/easy-apply/batch` | Enqueue batch Easy Apply scraper across multiple roles and locations |
-| `POST` | `/api/easy-apply/{id}` | Enqueue autonomous Easy Apply submission for a specific job post |
-| `GET` | `/api/easy-apply/questions` | Aggregate deduplicated screening questions with filtering (`category`, `search`, `status`, `sort_by`) |
-| `POST` | `/api/easy-apply/questions/create` | Manually insert a custom question and answer into the Question Bank |
-| `POST` | `/api/easy-apply/questions/answers` | Persist question answers in PostgreSQL `screening_questions` table |
-| `DELETE` | `/api/easy-apply/questions/{key}` | Delete a single screening question from the Question Bank |
-| `POST` | `/api/easy-apply/questions/delete-batch` | Delete multiple screening questions in bulk |
-| `GET` | `/api/easy-apply/rate-limit-status` | Check active safeguard pause cooldown state, message, and remaining timer |
-| `POST` | `/api/easy-apply/rate-limit-resume` | Clear safeguard pause and resume Easy Apply automation |
-| `GET` | `/api/activity-logs` | Retrieve chronological history of all scraper runs and background tasks |
-| `GET` | `/api/activity-logs/{id}` | Retrieve terminal stdout/stderr logs for a specific activity run |
-| `DELETE` | `/api/activity-logs/{id}` | Delete an unretrievable, stopped, or unwanted run record from history |
-| `POST` | `/api/activity-logs/{id}/retry` | In-place retry of a failed/stopped task (updates existing record without duplicates) |
+| Router Prefix | Responsibility |
+| :--- | :--- |
+| `/api/v2/jobs` | Unified job discovery list, stage transitions, manual JD creation, spam, dual dismissal, restore & crawler triggers |
+| `/api/v2/outreach` | AI email draft generation (single & batch), draft editing, Gmail compose, direct dispatch & direct outreach |
+| `/api/v2/apply` | LinkedIn Easy Apply / Indeed Apply batch & single triggers, rate-limit status/resume & Question Bank CRUD + AI answering |
+| `/api/v2/activity` | Topbar KPI stats, service health probes, sequential queue state/pause/resume/cancel/clear, crash recovery, run logs & analytics |
+| `/api/v2/settings` | DB settings read/save, headless toggle, resume PDF upload, dismissed roles blacklist CRUD & Playwright service login |
+| `GET /` · `GET /sw.js` | Simplified 5-tab workspace shell and root-scoped Web Push Service Worker |
 
 ---
 
 ## 🤝 Adding New Website Scrapers
 
-Adding a new scraper to Reach requires only 3 simple steps:
-1. Create your scraper script in `scripts/your_scraper.py` using `src.db.upsert_post`.
-2. Add a runner function in `src/services/automation_tasks.py`.
-3. Register it in `SCRAPER_REGISTRY`:
-   ```python
-   SCRAPER_REGISTRY["indeed"] = {
-       "id": "indeed",
-       "name": "Indeed Jobs",
-       "icon": "🌐",
-       "description": "Scrapes today's software engineer postings on Indeed",
-       "runner": run_indeed_scraper,
-   }
-   ```
-The UI dropdown automatically discovers the new scraper and makes it available for 1-click crawling.
+Adding a new scraper in Reach V2 takes 3 clean steps:
+1. Add your scraper module under `reach/sources/your_scraper.py` calling `reach.sources.store.upsert_post`.
+2. Add a runner wrapper in `reach/sources/runners.py` and register it in `reach.core.queue.RUNNER_REGISTRY`.
+3. Register the source metadata in `reach/sources/registry.py` (`SCRAPER_REGISTRY`).
+The crawler launcher and `python3 -m reach crawl <source>` automatically pick up registered sources.
 
 ---
 

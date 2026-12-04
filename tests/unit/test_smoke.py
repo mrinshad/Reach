@@ -6,5 +6,5 @@ def test_environment_dry_run():
 
 def test_app_imports():
     """Verify that core app modules can be imported."""
-    import src.app
-    assert src.app.app is not None
+    import reach.app
+    assert reach.app.app is not None

@@ -25,8 +25,8 @@ from reach.core.config import is_headless, load_config
 from reach.core.text import canonicalize_url, extract_emails, extract_phone_numbers
 from reach.screening.dismissed import check_title_previously_dismissed, get_dismissed_role_titles
 from reach.screening.experience import extract_experience
-from src.db.posts import upsert_post
-from src.db.settings import get_setting
+from reach.core.config import get_setting
+from reach.sources.store import upsert_post
 
 INDEED_BASE_URL = "https://www.indeed.com"
 INDEED_IN_BASE_URL = "https://in.indeed.com"

@@ -59,7 +59,7 @@ from reach.apply.screening_modal import (
     dismiss_easy_apply_modal,
     handle_screening_form_step,
 )
-from src.db.posts import get_post_by_id, update_post_status
+from reach.core.posts import get_post_by_id, update_post_status
 
 
 def execute_easy_apply(

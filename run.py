@@ -26,15 +26,16 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         print("Running Reach boot and database verification check...")
         try:
-            from src.db.connection import get_db_connection, init_db
-            from src.app import app
-            init_db()
-            from reach.core.db import check_stage_consistency
+            from reach.core.db import check_stage_consistency, get_connection, run_migrations
+            from reach.app import app
+
+            _ = app
+            run_migrations()
             mismatches = check_stage_consistency()
             if mismatches > 0:
                 print(f"❌ Reach check failed: {mismatches} stage/status mismatches found in posts table.", file=sys.stderr)
                 sys.exit(1)
-            with get_db_connection() as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cur:
                     cur.execute("SELECT 1;")
                     cur.fetchone()
@@ -48,11 +49,11 @@ if __name__ == "__main__":
     port = 8000
 
     print("=" * 70)
-    print("  Reach — Job Outreach Automation Hub")
+    print("  Reach — Job Outreach Automation Hub (v2)")
     print(f"  Mac (Local):     http://localhost:{port}")
     print(f"  Phone (Wi-Fi):   http://{local_ip}:{port}  <-- Open on Phone")
     print("  Automation Mode: Strictly Headed (headless=False)")
     print("=" * 70)
 
     # Bind to 0.0.0.0 so external devices on the same Wi-Fi can connect
-    uvicorn.run("src.app:app", host="0.0.0.0", port=port, reload=True)
+    uvicorn.run("reach.app:app", host="0.0.0.0", port=port, reload=True)

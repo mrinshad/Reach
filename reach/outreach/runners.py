@@ -34,7 +34,7 @@ from reach.outreach.writer import (
     send_followup_and_get_email,
     send_jd_and_get_email,
 )
-from src.db import (
+from reach.core.posts import (
     get_post_by_id,
     get_posts_by_ids,
     mark_post_sent,

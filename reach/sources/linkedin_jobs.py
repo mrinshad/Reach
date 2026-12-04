@@ -21,8 +21,9 @@ from reach.core.browser import launch_browser_context
 from reach.core.config import is_headless, load_config
 from reach.screening.dismissed import check_title_previously_dismissed, get_dismissed_role_titles
 from reach.screening.experience import extract_experience
-from src.db.posts import update_post_status, upsert_post
-from src.db.settings import get_setting
+from reach.core.config import get_setting
+from reach.core.posts import update_post_status
+from reach.sources.store import upsert_post
 
 LINKEDIN_BASE = "https://www.linkedin.com"
 

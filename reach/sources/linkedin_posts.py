@@ -26,7 +26,9 @@ from reach.screening.dismissed import check_title_previously_dismissed, get_dism
 from reach.screening.experience import extract_experience
 from reach.screening.job_seeker import JOB_SEEKER_PATTERNS, is_job_seeker_post
 from reach.screening.spam import check_comment_bait
-from src.db import get_existing_post_identifiers, get_setting, init_db, upsert_post
+from reach.core.config import get_setting
+from reach.core.db import run_migrations as init_db
+from reach.sources.store import get_existing_post_identifiers, upsert_post
 
 LINKEDIN_BASE = "https://www.linkedin.com"
 

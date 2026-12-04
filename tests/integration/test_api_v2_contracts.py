@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from src.app import app
+from reach.app import app
 from reach.core.config import DEFAULT_DB_URL, get_setting, set_setting
 from reach.core.db import get_connection
 from reach.core.queue import new_queue

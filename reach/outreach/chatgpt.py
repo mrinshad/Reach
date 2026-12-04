@@ -64,7 +64,7 @@ def get_default_chatgpt_url() -> str:
     except Exception:
         pass
     try:
-        from src.config import load_config
+        from reach.core.config import load_config
         val = load_config().get("chatgpt_url")
         if val:
             return val
@@ -82,7 +82,7 @@ def get_chatgpt_question_url() -> str:
     except Exception:
         pass
     try:
-        from src.config import load_config
+        from reach.core.config import load_config
         val = load_config().get("chatgpt_question_url")
         if val and val.strip():
             return val.strip()
